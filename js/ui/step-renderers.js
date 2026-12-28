@@ -1,0 +1,778 @@
+(function (root) {
+  'use strict';
+
+  const NS = (root.SoundMath = root.SoundMath || {});
+  const UI = NS.UI;
+  const $ = UI.$;
+  const X_MIN = -6;
+  const X_MAX = 6;
+
+  function buildSliderPanel(presetId, keys, paramsObj, onParamChange) {
+    const sCard = document.createElement('div');
+    sCard.className = 'sub-card slider-list';
+    keys.forEach(function (key) {
+      const row = UI.createSliderRow(presetId, key, paramsObj, onParamChange);
+      if (row) sCard.appendChild(row);
+    });
+    return sCard;
+  }
+
+  function handleTableRowClick(ctx, x, y) {
+    NS.audio.ensureContext();
+    ctx.step.currentX = x;
+    ctx.step.displayX = x;
+    ctx.step.traced = true;
+    ctx.updateReadout(x);
+    ctx.checkMission();
+    if (NS.isFiniteReal(y) && NS.viewportGainFactor(y) > 0) {
+      NS.audio.playStepNote(y, x, { duration: 0.35 });
+      ctx.renderer.addRipple(x, y, 'var(--curve-1)');
+    }
+  }
+
+  function attachScaffoldFadeBar(st, ctrl, ctx, tableHost) {
+    const hasFadeLayers = Array.isArray(st.fadeLayers) && st.fadeLayers.length > 0;
+    const hasFadeTable = !!st.fadeTable && !!tableHost;
+    if (!hasFadeLayers && !hasFadeTable) return;
+
+    const cs = ctx.step;
+    if (hasFadeTable && cs.scaffoldsFaded) {
+      tableHost.style.display = 'none';
+    }
+
+    const bar = document.createElement('div');
+    bar.className = 'scaffold-fade-bar';
+
+    const txt = document.createElement('span');
+    txt.textContent = '🧩 דהיית פיגומים: עזרי הראייה כבויים כדי לאמן זיהוי עצמאי.';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-secondary';
+    btn.style.cssText = 'min-height:32px;padding:4px 12px;font-size:0.78rem';
+    const syncBtn = function () {
+      const faded = !!cs.scaffoldsFaded;
+      btn.textContent = faded ? '💡 הצג רמז חזותי' : '🙈 הסתר רמז חזותי';
+      txt.textContent = faded
+        ? '🧩 דהיית פיגומים: עזרי הראייה כבויים כדי לאמן זיהוי עצמאי.'
+        : '💡 הרמז החזותי פעיל — נסו להסתיר אותו שוב לזיהוי עצמאי.';
+      if (hasFadeTable) tableHost.style.display = faded ? 'none' : '';
+    };
+    syncBtn();
+
+    btn.addEventListener('click', function () {
+      ctx.toggleScaffolds();
+      syncBtn();
+    });
+
+    bar.appendChild(txt);
+    bar.appendChild(btn);
+    ctrl.appendChild(bar);
+  }
+
+  function attachPredictionCard(st, ctrl, ctx) {
+    if (!st.predict) return;
+    const cs = ctx.step;
+    cs.predictionLocked = true;
+    cs.predictionRevealed = false;
+    const card = UI.createPredictionCard(st.predict, {
+      onPredict: function () {
+        cs.predictionLocked = false;
+        ctx.syncPlayLabels();
+      },
+      onReveal: function (isCorrect) {
+        cs.predictionRevealed = true;
+        if (ctx.recordPrediction) ctx.recordPrediction(isCorrect);
+        if (!st.missionText) ctx.markStepDone();
+      }
+    });
+    cs.onAudioObserved = card.markListened;
+    cs.onAudioCompleted = card.reveal;
+    ctrl.appendChild(card.el);
+    ctx.syncPlayLabels();
+  }
+
+  function renderListenOrExplore(st, ctrl, ctx) {
+    const cs = ctx.step;
+    cs.presetId = st.presetId;
+    cs.params = Object.assign({}, st.params);
+    cs.fnA = NS.makePresetFn(cs.presetId, cs.params);
+    cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
+    $('stageEqA').innerHTML = NS.formatPresetEquationHTML(cs.presetId, cs.params, 'f');
+    $('btnCourseReset').style.display = 'inline-flex';
+    ctx.updateReadout(X_MIN);
+
+    attachPredictionCard(st, ctrl, ctx);
+
+    const hasSliders = Array.isArray(st.sliders) && st.sliders.length > 0;
+    const tableHost = st.showMiniTable ? document.createElement('div') : null;
+    const renderMiniTable = function () {
+      if (!tableHost) return;
+      tableHost.innerHTML = '';
+      tableHost.appendChild(UI.buildMiniTable(cs.fnA, [-2, -1, 0, 1, 2, 3], function (x, y) {
+        handleTableRowClick(ctx, x, y);
+      }));
+    };
+
+    attachScaffoldFadeBar(st, ctrl, ctx, tableHost);
+
+    const onParamChange = function () {
+      cs.fnA = NS.makePresetFn(cs.presetId, cs.params);
+      cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
+      $('stageEqA').innerHTML = NS.formatPresetEquationHTML(cs.presetId, cs.params, 'f');
+      renderMiniTable();
+      ctx.refreshPianoHits();
+      ctx.updateReadout(cs.currentX);
+      ctx.checkMission();
+      if (!cs.isPlaying) {
+        NS.audio.ensureContext();
+        const yn = cs.fnA(cs.currentX);
+        if (NS.isFiniteReal(yn) && NS.viewportGainFactor(yn) > 0) {
+          NS.audio.playStepNote(yn, cs.currentX, { duration: 0.16 });
+        }
+      }
+    };
+
+    if (hasSliders && st.showMiniTable) {
+      const split = document.createElement('div');
+      split.className = 'explore-split';
+      split.appendChild(buildSliderPanel(cs.presetId, st.sliders, cs.params, onParamChange));
+      renderMiniTable();
+      split.appendChild(tableHost);
+      ctrl.appendChild(split);
+    } else if (hasSliders) {
+      ctrl.appendChild(buildSliderPanel(cs.presetId, st.sliders, cs.params, onParamChange));
+    } else if (st.showMiniTable) {
+      renderMiniTable();
+      ctrl.appendChild(tableHost);
+    }
+
+    if (st.tip) {
+      const tip = document.createElement('div');
+      tip.className = 'insight-box insight-neuro';
+      tip.innerHTML = '<div class="insight-heading">💡 טיפ מהפרופסורים</div><div>' + st.tip + '</div>';
+      ctrl.appendChild(tip);
+    }
+  }
+
+  function renderDuetListen(st, ctrl, ctx) {
+    const cs = ctx.step;
+    cs.fnA = NS.makePresetFn(st.fnA.presetId, st.fnA.params);
+    cs.fnB = NS.makePresetFn(st.fnB.presetId, st.fnB.params);
+    cs.intersections = NS.findIntersections(cs.fnA, cs.fnB, X_MIN, X_MAX);
+    $('stageEqA').innerHTML = '<span style="color:var(--curve-1)">' + NS.formatPresetEquationHTML(st.fnA.presetId, st.fnA.params, 'f') + '</span>';
+    $('stageEqB').style.display = 'block';
+    $('stageEqB').innerHTML = '<span style="color:var(--curve-2)">' + NS.formatPresetEquationHTML(st.fnB.presetId, st.fnB.params, 'g') + '</span>';
+
+    attachPredictionCard(st, ctrl, ctx);
+
+    const box = document.createElement('div');
+    box.className = 'insight-box insight-math';
+    const hitsHtml = cs.intersections.length
+      ? cs.intersections.map(function (pt) {
+          return '<bdi dir="ltr">(' + NS.formatSignedLTR(pt.x, 2) + ', ' + NS.formatSignedLTR(pt.y, 2) + ')</bdi>';
+        }).join(' , ')
+      : 'אין נקודות חיתוך (מרווח קבוע)';
+    box.innerHTML = '<div class="insight-heading">🎯 נקודות אוניסון (חיתוך)</div><div>' + hitsHtml + '</div>';
+    ctrl.appendChild(box);
+    ctx.updateReadout(X_MIN);
+  }
+
+  function renderExploreGallery(st, ctrl, ctx) {
+    const cs = ctx.step;
+    attachScaffoldFadeBar(st, ctrl, ctx, null);
+
+    const grid = document.createElement('div');
+    grid.className = 'gallery-grid';
+
+    function selectItem(idx) {
+      ctx.stopAllAudio();
+      cs.galleryIdx = idx;
+      const item = st.items[idx];
+      cs.presetId = item.presetId;
+      cs.params = Object.assign({}, item.params);
+      cs.fnA = NS.makePresetFn(item.presetId, item.params);
+      cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
+      cs.currentX = X_MIN;
+      cs.displayX = X_MIN;
+      cs.traced = false;
+      $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
+      grid.querySelectorAll('.gallery-btn').forEach(function (b, i) { b.classList.toggle('active', i === idx); });
+      ctx.updateReadout(X_MIN);
+    }
+
+    st.items.forEach(function (it, idx) {
+      const btn = document.createElement('button');
+      btn.className = 'gallery-btn' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = '<div class="gallery-btn-eq ltr-math">' + it.label + '</div><div class="gallery-btn-desc">' + it.desc + '</div>';
+      btn.addEventListener('click', function () { selectItem(idx); });
+      grid.appendChild(btn);
+    });
+    ctrl.appendChild(grid);
+    selectItem(0);
+  }
+
+  function renderPairs(st, ctrl, ctx) {
+    const cs = ctx.step;
+    $('btnCoursePlayB').style.display = 'inline-flex';
+    cs.fnA = NS.makePresetFn(st.fnA.presetId, st.fnA.params);
+    cs.fnB = NS.makePresetFn(st.fnB.presetId, st.fnB.params);
+    $('stageEqA').innerHTML = 'A מול B — מוסתר';
+
+    const card = document.createElement('div');
+    card.className = 'sub-card';
+    const correctIdx = st.correct === 'A' ? 0 : 1;
+    const optFeedback = st.wrongFeedback
+      ? (st.correct === 'A' ? [null, st.wrongFeedback] : [st.wrongFeedback, null])
+      : null;
+
+    card.appendChild(UI.createAssessedQuestion({
+      prompt: st.question,
+      options: ['בחירה בצליל A', 'בחירה בצליל B'],
+      optionKeys: ['A', 'B'],
+      isPairGrid: true,
+      correctIndex: correctIdx,
+      optionFeedback: optFeedback,
+      explanation: st.explanation,
+      requireConfidence: true,
+      selfExplain: st.selfExplain,
+      onReveal: function (res) {
+        if (cs.answered) return;
+        cs.answered = true;
+        cs.revealed = true;
+        if (res.ok) NS.audio.playEarcon('success', 0);
+        $('stageEqA').innerHTML = '<span style="color:var(--curve-1)">A: ' + NS.formatPresetEquationHTML(st.fnA.presetId, st.fnA.params, 'f') + '</span>';
+        $('stageEqB').style.display = 'block';
+        $('stageEqB').innerHTML = '<span style="color:var(--curve-2)">B: ' + NS.formatPresetEquationHTML(st.fnB.presetId, st.fnB.params, 'g') + '</span>';
+        if (ctx.recordAssessment) {
+          ctx.recordAssessment({ concept: st.concept, ok: res.ok, confidenceLevel: res.confidenceLevel });
+        }
+      },
+      onSelfExplain: function (seOk) {
+        if (ctx.recordSelfExplain) ctx.recordSelfExplain(seOk);
+      },
+      onComplete: function () {
+        ctx.markStepDone();
+      }
+    }));
+
+    ctrl.appendChild(card);
+  }
+
+  function renderQuiz(st, ctrl, ctx) {
+    const cs = ctx.step;
+    if (st.duetQuiz) {
+      cs.fnA = NS.makePresetFn(st.fnA.presetId, st.fnA.params);
+      cs.fnB = NS.makePresetFn(st.fnB.presetId, st.fnB.params);
+      cs.intersections = NS.findIntersections(cs.fnA, cs.fnB, X_MIN, X_MAX);
+      $('stageEqA').innerHTML = 'דואט מסתורי — האזינו';
+    } else {
+      cs.fnA = NS.makePresetFn(st.presetId, st.params);
+      $('stageEqA').innerHTML = 'f(x) = ?';
+    }
+
+    const q = NS.shuffleQuestion({
+      options: st.options,
+      correctIndex: st.correctIndex,
+      explanation: st.explanation,
+      optionFeedback: st.optionFeedback
+    });
+
+    const card = document.createElement('div');
+    card.className = 'sub-card';
+    card.appendChild(UI.createAssessedQuestion({
+      prompt: st.prompt,
+      options: q.options,
+      correctIndex: q.correctIndex,
+      optionFeedback: q.optionFeedback,
+      explanation: q.explanation,
+      requireConfidence: true,
+      selfExplain: st.selfExplain,
+      onReveal: function (res) {
+        if (cs.answered) return;
+        cs.answered = true;
+        cs.revealed = true;
+        cs.currentX = X_MAX;
+        if (res.ok) NS.audio.playEarcon('success', 0);
+
+        if (st.duetQuiz) {
+          $('stageEqA').innerHTML = '<span style="color:var(--curve-1)">' + NS.formatPresetEquationHTML(st.fnA.presetId, st.fnA.params, 'f') + '</span>';
+          $('stageEqB').style.display = 'block';
+          $('stageEqB').innerHTML = '<span style="color:var(--curve-2)">' + NS.formatPresetEquationHTML(st.fnB.presetId, st.fnB.params, 'g') + '</span>';
+        } else {
+          $('stageEqA').innerHTML = NS.formatPresetEquationHTML(st.presetId, st.params, 'f');
+        }
+        if (ctx.recordAssessment) {
+          ctx.recordAssessment({ concept: st.concept, ok: res.ok, confidenceLevel: res.confidenceLevel });
+        }
+      },
+      onSelfExplain: function (seOk) {
+        if (ctx.recordSelfExplain) ctx.recordSelfExplain(seOk);
+      },
+      onComplete: function () {
+        ctx.markStepDone();
+      }
+    }));
+
+    ctrl.appendChild(card);
+  }
+
+  function renderTune(st, ctrl, ctx) {
+    const cs = ctx.step;
+    $('btnCoursePlayB').style.display = 'inline-flex';
+    $('btnCoursePlayDuet').style.display = 'inline-flex';
+    cs.presetId = st.presetId;
+    cs.fnA = NS.makePresetFn(st.presetId, st.targetParams);
+    cs.yourParams = Object.assign({}, st.startParams);
+    cs.yourFn = NS.makePresetFn(st.presetId, cs.yourParams);
+    $('stageEqA').innerHTML = 'מטרה: <bdi dir="ltr">?</bdi>';
+    $('stageEqB').style.display = 'block';
+    $('stageEqB').innerHTML = '<span style="color:var(--curve-2)">' + NS.formatPresetEquationHTML(st.presetId, cs.yourParams, 'g') + '</span>';
+    ctx.updateReadout(cs.currentX);
+
+    const card = document.createElement('div');
+    card.className = 'sub-card';
+    card.innerHTML = '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-muted)">' + st.hint + '</p>';
+
+    const pctLabel = document.createElement('span');
+    pctLabel.textContent = 'נבדק בלחיצה בלבד';
+    pctLabel.style.color = 'var(--text-muted)';
+    const barFill = document.createElement('div');
+    barFill.className = 'accuracy-fill';
+
+    const sliderKeys = NS.getPresetById(st.presetId).sliders.map(function (s) { return s.key; });
+    const sliders = buildSliderPanel(st.presetId, sliderKeys, cs.yourParams, function () {
+      cs.yourFn = NS.makePresetFn(st.presetId, cs.yourParams);
+      $('stageEqB').innerHTML = '<span style="color:var(--curve-2)">' + NS.formatPresetEquationHTML(st.presetId, cs.yourParams, 'g') + '</span>';
+      ctx.updateReadout(cs.currentX);
+      // Sealed leak: do NOT reveal live % while dragging
+      pctLabel.textContent = 'נבדק בלחיצה בלבד';
+      pctLabel.style.color = 'var(--text-muted)';
+      barFill.style.width = '0%';
+    });
+    sliders.className = 'slider-list';
+    card.appendChild(sliders);
+
+    const meterHead = document.createElement('div');
+    meterHead.style.cssText = 'display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-top:12px';
+    meterHead.innerHTML = '<span>מד התאמה הרמונית:</span>';
+    meterHead.appendChild(pctLabel);
+    const meter = document.createElement('div');
+    meter.className = 'accuracy-meter';
+    meter.appendChild(barFill);
+    card.appendChild(meterHead);
+    card.appendChild(meter);
+
+    const fb = document.createElement('div');
+    fb.className = 'insight-box insight-math';
+    fb.style.display = 'none';
+
+    let firstCheckLogged = false;
+    const checkBtn = document.createElement('button');
+    checkBtn.className = 'btn-primary';
+    checkBtn.style.marginTop = '10px';
+    checkBtn.textContent = '✓ בדוק התאמה וחשוף';
+    checkBtn.addEventListener('click', function () {
+      NS.audio.ensureContext();
+      const rms = NS.computeRMS(cs.fnA, cs.yourFn, -4.5, 4.5, 160);
+      const pct = NS.rmsToAccuracyPct(rms);
+      if (!firstCheckLogged) {
+        firstCheckLogged = true;
+        if (ctx.recordAssessment) {
+          ctx.recordAssessment({ concept: st.concept || 'slope', ok: pct >= 90, confidenceLevel: null });
+        }
+      }
+      pctLabel.textContent = pct + '%';
+      pctLabel.style.color = pct >= 90 ? 'var(--success)' : 'var(--text-primary)';
+      barFill.style.width = pct + '%';
+      fb.style.display = 'block';
+      if (pct >= 90) {
+        cs.revealed = true;
+        $('stageEqA').innerHTML = 'מטרה: ' + NS.formatPresetEquationHTML(st.presetId, st.targetParams, 'f');
+        fb.innerHTML = '<strong>🎉 מעולה (' + pct + '%)!</strong> כיוונתם את הישר באוזן בלבד!';
+        NS.audio.playEarcon('success', 0);
+        ctx.markStepDone();
+      } else {
+        fb.innerHTML = '<strong>התאמה נוכחית: ' + pct + '%.</strong> לחצו ״השווה בדואט״ כדי לשמוע היכן הקולות מתפצלים.';
+      }
+    });
+
+    card.appendChild(checkBtn);
+    card.appendChild(fb);
+    ctrl.appendChild(card);
+  }
+
+  function renderExamQuestion(ctrl, ctx) {
+    ctx.stopAllAudio();
+    ctrl.innerHTML = '';
+    const cs = ctx.step;
+    const item = cs.examItems[cs.examIdx];
+    cs.fnA = NS.makePresetFn(item.presetId, item.params);
+    cs.answered = false;
+    cs.revealed = false;
+    cs.currentX = X_MIN;
+    $('stageEqA').innerHTML = 'שאלה ' + (cs.examIdx + 1) + ' מתוך ' + cs.examItems.length + ' · <bdi dir="ltr">f(x) = ?</bdi>';
+
+    const card = document.createElement('div');
+    card.className = 'sub-card';
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.82rem;color:var(--text-muted)">' +
+      '<span>מבחן סיום · שאלה ' + (cs.examIdx + 1) + '/' + cs.examItems.length + '</span>' +
+      '<span>ניקוד: <strong>' + cs.examScore + '/' + cs.examItems.length + '</strong></span></div>';
+
+    const nextQBtn = document.createElement('button');
+    nextQBtn.className = 'btn-primary';
+    nextQBtn.style.cssText = 'display:none;margin-top:10px';
+    nextQBtn.textContent = cs.examIdx < cs.examItems.length - 1 ? 'לשאלה הבאה במבחן ←' : 'סיום המבחן והצגת תעודה 🏆';
+    nextQBtn.addEventListener('click', function () {
+      if (cs.examIdx < cs.examItems.length - 1) {
+        cs.examIdx++;
+        renderExamQuestion(ctrl, ctx);
+      } else {
+        if (ctx.setExamResult) ctx.setExamResult(cs.examScore, cs.examItems.length);
+        ctx.markStepDone();
+        ctx.goToLessonStep(8, 2);
+      }
+    });
+
+    card.appendChild(UI.createAssessedQuestion({
+      prompt: item.prompt,
+      options: item.options,
+      correctIndex: item.correctIndex,
+      optionFeedback: item.optionFeedback,
+      explanation: item.explanation,
+      requireConfidence: true,
+      selfExplain: null,
+      onReveal: function (res) {
+        if (cs.answered) return;
+        cs.answered = true;
+        cs.revealed = true;
+        cs.currentX = X_MAX;
+        if (res.ok) {
+          cs.examScore++;
+          NS.audio.playEarcon('success', 0);
+        }
+        $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
+        if (ctx.recordAssessment) {
+          ctx.recordAssessment({ concept: item.concept, ok: res.ok, confidenceLevel: res.confidenceLevel });
+        }
+      },
+      onComplete: function () {
+        nextQBtn.style.display = 'inline-flex';
+      }
+    }));
+
+    card.appendChild(nextQBtn);
+    ctrl.appendChild(card);
+    ctx.syncPlayLabels();
+  }
+
+  function renderWarmupQuestion(ctrl, ctx) {
+    ctx.stopAllAudio();
+    ctrl.innerHTML = '';
+    const cs = ctx.step;
+    const item = cs.warmupItems[cs.warmupIdx];
+    const cfg = item.config || {};
+
+    cs.scaleMode = cfg.scaleMode || 'continuous';
+    cs.playMode = cfg.playMode || 'continuous';
+    cs.warmupDuet = !!item.duetQuiz;
+    cs.answered = false;
+    cs.revealed = false;
+    cs.currentX = X_MIN;
+    cs.displayX = X_MIN;
+    cs.traced = false;
+    cs.lastStepInt = -999;
+    cs.lastBeatInt = -999;
+    cs.intersections = [];
+    cs.fnB = null;
+
+    NS.audio.setScaleMode(cs.scaleMode);
+    NS.audio.setAnchorEnabled(!!cfg.anchor);
+    NS.audio.signTimbreEnabled = cfg.signTimbre !== false;
+    NS.audio.earconsEnabled = cfg.earcons !== false;
+    NS.audio.metronomeEnabled = !!cfg.metronome;
+
+    if (item.duetQuiz) {
+      cs.fnA = NS.makePresetFn(item.fnA.presetId, item.fnA.params);
+      cs.fnB = NS.makePresetFn(item.fnB.presetId, item.fnB.params);
+      cs.intersections = NS.findIntersections(cs.fnA, cs.fnB, X_MIN, X_MAX);
+    } else {
+      cs.fnA = NS.makePresetFn(item.presetId, item.params);
+    }
+
+    $('stageEqA').innerHTML = 'חימום זיכרון ' + (cs.warmupIdx + 1) + '/' + cs.warmupItems.length + ' · מאחורי הווילון';
+    $('stageEqB').style.display = 'none';
+
+    const shuffled = NS.shuffleQuestion({
+      options: item.options,
+      correctIndex: item.correctIndex,
+      explanation: item.explanation,
+      optionFeedback: item.optionFeedback
+    });
+
+    const card = document.createElement('div');
+    card.className = 'sub-card';
+
+    const headRow = document.createElement('div');
+    headRow.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:0.82rem;color:var(--text-muted)';
+
+    const leftInfo = document.createElement('div');
+    leftInfo.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px';
+    leftInfo.innerHTML =
+      '<strong>🔄 חימום אחזור מרווח · שאלה ' + (cs.warmupIdx + 1) + ' מתוך ' + cs.warmupItems.length + '</strong>' +
+      '<span class="badge">חזרה מ-שיעור ' + item.sourceLesson + '</span>';
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'btn-secondary';
+    skipBtn.style.cssText = 'min-height:28px;padding:2px 10px;font-size:0.74rem';
+    skipBtn.textContent = 'דלג לשיעור ←';
+    skipBtn.addEventListener('click', function () {
+      if (ctx.finishWarmup) ctx.finishWarmup(true);
+    });
+
+    headRow.appendChild(leftInfo);
+    headRow.appendChild(skipBtn);
+    card.appendChild(headRow);
+
+    const nextWBtn = document.createElement('button');
+    nextWBtn.type = 'button';
+    nextWBtn.className = 'btn-primary';
+    nextWBtn.style.cssText = 'display:none;margin-top:10px';
+    const isLastWarmup = cs.warmupIdx >= cs.warmupItems.length - 1;
+    nextWBtn.textContent = isLastWarmup ? '🔥 סיום חימום וכניסה לשיעור ←' : 'לשאלת החימום הבאה ←';
+    nextWBtn.addEventListener('click', function () {
+      if (!isLastWarmup) {
+        cs.warmupIdx++;
+        renderWarmupQuestion(ctrl, ctx);
+      } else if (ctx.finishWarmup) {
+        ctx.finishWarmup(false);
+      }
+    });
+
+    card.appendChild(UI.createAssessedQuestion({
+      prompt: item.prompt,
+      options: shuffled.options,
+      correctIndex: shuffled.correctIndex,
+      optionFeedback: shuffled.optionFeedback,
+      explanation: shuffled.explanation,
+      requireConfidence: false,
+      selfExplain: null,
+      onReveal: function (res) {
+        if (cs.answered) return;
+        cs.answered = true;
+        cs.revealed = true;
+        cs.currentX = X_MAX;
+        if (res.ok) NS.audio.playEarcon('success', 0);
+
+        if (item.duetQuiz) {
+          $('stageEqA').innerHTML = '<span style="color:var(--curve-1)">' + NS.formatPresetEquationHTML(item.fnA.presetId, item.fnA.params, 'f') + '</span>';
+          $('stageEqB').style.display = 'block';
+          $('stageEqB').innerHTML = '<span style="color:var(--curve-2)">' + NS.formatPresetEquationHTML(item.fnB.presetId, item.fnB.params, 'g') + '</span>';
+        } else {
+          $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
+        }
+        if (ctx.recordAssessment) {
+          ctx.recordAssessment({ concept: item.concept, ok: res.ok, confidenceLevel: null });
+        }
+      },
+      onComplete: function () {
+        nextWBtn.style.display = 'inline-flex';
+      }
+    }));
+
+    card.appendChild(nextWBtn);
+    ctrl.appendChild(card);
+    ctx.syncPlayLabels();
+  }
+
+  function renderWarmup(st, ctrl, ctx) {
+    const cs = ctx.step;
+    cs.warmupIdx = 0;
+    cs.warmupItems = st.items || [];
+    if (!cs.warmupItems.length) {
+      if (ctx.finishWarmup) ctx.finishWarmup(true);
+      return;
+    }
+    renderWarmupQuestion(ctrl, ctx);
+  }
+
+  function renderFinalExam(st, ctrl, ctx) {
+    const cs = ctx.step;
+    cs.examIdx = 0;
+    cs.examScore = 0;
+    cs.examItems = [
+      NS.getDetectiveQuestion(1, 10 + Math.floor(Math.random() * 5)),
+      NS.getDetectiveQuestion(2, 10 + Math.floor(Math.random() * 5)),
+      NS.getDetectiveQuestion(2, 20 + Math.floor(Math.random() * 5)),
+      NS.getDetectiveQuestion(3, 10 + Math.floor(Math.random() * 5))
+    ];
+    renderExamQuestion(ctrl, ctx);
+  }
+
+  function renderGraduation(st, ctrl, ctx) {
+    ctx.markStepDone();
+    const wrap = document.createElement('div');
+    wrap.className = 'grad-card';
+    const scoreBanner = (typeof ctx.lastExamScore === 'number' && ctx.lastExamTotal > 0)
+      ? '<div style="margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);font-weight:800;font-size:0.95rem">' +
+        '🏆 ציון מבחן הסיום: <span class="ltr-math">' + ctx.lastExamScore + ' / ' + ctx.lastExamTotal + '</span></div>'
+      : '';
+
+    wrap.innerHTML =
+      '<div class="grad-emoji">🎓</div>' +
+      '<h3 style="margin:0 0 6px;font-size:1.35rem">סיימתם את קורס ״צלילי הפונקציות״!</h3>' +
+      '<p style="margin:0 auto;max-width:520px;color:var(--text-secondary)">למדתם להקשיב לגובה, גוון, שיפוע, מרווחים, אוניסון, פרבולה, שפיץ, אסימפטוטות ואת הרטט האינסופי.</p>' +
+      scoreBanner;
+
+    // Learner Mastery & Metacognitive Calibration Dashboard
+    if (ctx.analytics && Array.isArray(NS.CONCEPT_META)) {
+      const dash = document.createElement('div');
+      dash.className = 'mastery-dashboard';
+
+      // 1. Mastery by mathematical concept
+      const masterySec = document.createElement('div');
+      masterySec.className = 'mastery-section';
+      masterySec.innerHTML = '<h4 class="mastery-section-title">📊 שליטה לפי מושג מתמטי</h4>';
+      const list = document.createElement('div');
+      list.className = 'mastery-list';
+
+      let weakestMeta = null;
+      let weakestPct = 101;
+      let firstUnattempted = null;
+
+      NS.CONCEPT_META.forEach(function (meta) {
+        const c = (ctx.analytics.concepts && ctx.analytics.concepts[meta.id]) || { correct: 0, total: 0 };
+        const hasData = c.total > 0;
+        const pct = hasData ? Math.round((c.correct / c.total) * 100) : 0;
+
+        if (!hasData && !firstUnattempted) {
+          firstUnattempted = meta;
+        } else if (hasData && pct < 80 && pct < weakestPct) {
+          weakestPct = pct;
+          weakestMeta = meta;
+        }
+
+        const fillCls = !hasData ? '' : pct >= 80 ? 'strong' : pct >= 55 ? 'medium' : 'weak';
+        const row = document.createElement('div');
+        row.className = 'mastery-row';
+        row.innerHTML =
+          '<span class="mastery-label">' + meta.title + '</span>' +
+          '<div class="mastery-bar-track"><div class="mastery-bar-fill ' + fillCls + '" style="width:' + (hasData ? pct : 0) + '%"></div></div>' +
+          '<span class="mastery-val ltr-math">' + (hasData ? (pct + '% (' + c.correct + '/' + c.total + ')') : 'טרם נבדק') + '</span>';
+        list.appendChild(row);
+      });
+
+      masterySec.appendChild(list);
+      dash.appendChild(masterySec);
+
+      // 2. Confidence calibration + POE & Self-Explanation stats
+      const calSec = document.createElement('div');
+      calSec.className = 'mastery-section calibration-box';
+      calSec.innerHTML = '<h4 class="mastery-section-title">🧭 כיול מטה-קוגניטיבי (ביטחון מול דיוק)</h4>';
+
+      const cal = NS.Storage.computeCalibration(ctx.analytics.confidence);
+      const calMsg = document.createElement('div');
+      calMsg.style.cssText = 'font-size:0.86rem;line-height:1.55;color:var(--text-secondary)';
+      if (cal.status === 'insufficient') {
+        calMsg.textContent = 'ענו על לפחות 2 שאלות עם דירוג ביטחון כדי לקבל ניתוח כיול אישי (עד כה נרשמו ' + cal.count + ').';
+      } else if (cal.status === 'calibrated') {
+        calMsg.innerHTML = '<strong>🎯 כיול מדויק!</strong> ביטחון ממוצע <bdi dir="ltr">' + cal.meanConfidence + '%</bdi> מול דיוק בפועל <bdi dir="ltr">' + cal.meanAccuracy + '%</bdi> — אתם יודעים היטב מתי אתם שולטים ומתי כדאי לעצור לבדוק.';
+      } else if (cal.status === 'overconfident') {
+        calMsg.innerHTML = '<strong>⚠️ נטייה לביטחון-יתר:</strong> ביטחון ממוצע <bdi dir="ltr">' + cal.meanConfidence + '%</bdi> מול דיוק בפועל <bdi dir="ltr">' + cal.meanAccuracy + '%</bdi>. טיפ: נסו להקשיב פעם נוספת ולתת לחיזוי להוביל לפני סימון ״בטוח מאוד״.';
+      } else {
+        calMsg.innerHTML = '<strong>🌟 נטייה לביטחון-חסר:</strong> דיוק בפועל <bdi dir="ltr">' + cal.meanAccuracy + '%</bdi> גבוה מהביטחון הממוצע <bdi dir="ltr">' + cal.meanConfidence + '%</bdi> — אתם יודעים יותר ממה שנדמה לכם!';
+      }
+      calSec.appendChild(calMsg);
+
+      const pills = document.createElement('div');
+      pills.className = 'stat-pills-row';
+      const pred = ctx.analytics.predictions || { correct: 0, total: 0 };
+      const se = ctx.analytics.selfExplain || { correct: 0, total: 0 };
+      pills.innerHTML =
+        '<span class="stat-pill">🔮 חיזויים: <bdi dir="ltr">' + pred.correct + '/' + pred.total + '</bdi></span>' +
+        '<span class="stat-pill">🧠 הסבר-עצמי: <bdi dir="ltr">' + se.correct + '/' + se.total + '</bdi></span>' +
+        '<span class="stat-pill">💡 רמזים שנפתחו: <bdi dir="ltr">' + (ctx.analytics.hintsUsed || 0) + '</bdi></span>';
+      calSec.appendChild(pills);
+      dash.appendChild(calSec);
+
+      // 3. Targeted next-step recommendation ("Where to next?")
+      const recTarget = weakestMeta || firstUnattempted;
+      if (recTarget) {
+        const recBox = document.createElement('div');
+        recBox.className = 'mastery-section';
+        recBox.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px';
+        const recText = document.createElement('div');
+        recText.style.cssText = 'font-size:0.86rem;color:var(--text-secondary)';
+        recText.innerHTML = weakestMeta
+          ? '<strong>🎯 המלצה לחיזוק ממוקד:</strong> כדאי לחזור על <strong>' + recTarget.title + '</strong>.'
+          : '<strong>🎯 המלצה להמשך:</strong> טרם תרגלתם את <strong>' + recTarget.title + '</strong>.';
+        const recBtn = document.createElement('button');
+        recBtn.type = 'button';
+        recBtn.className = 'btn-secondary';
+        recBtn.innerHTML = '🔄 תרגול חוזר מומלץ: שיעור ' + recTarget.lessonId + ' — ' + recTarget.title;
+        recBtn.addEventListener('click', function () {
+          ctx.goToLessonStep(recTarget.lessonId, 0);
+        });
+        recBox.appendChild(recText);
+        recBox.appendChild(recBtn);
+        dash.appendChild(recBox);
+      } else {
+        const allGood = document.createElement('div');
+        allGood.className = 'insight-box insight-math';
+        allGood.innerHTML = '<div class="insight-heading">🏆 שליטה מלאה בכל 7 המושגים!</div><div>השגתם מעל 80% דיוק בכל הנושאים שתורגלו. אפשר להמשיך למסע הסרטון או לחקור פונקציות חופשיות במעבדה.</div>';
+        dash.appendChild(allGood);
+      }
+
+      wrap.appendChild(dash);
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'grad-grid';
+    NS.COURSE_LESSONS.forEach(function (les) {
+      const done = !!ctx.completedLessons[les.id];
+      const item = document.createElement('div');
+      item.className = 'grad-lesson-item' + (done ? ' done' : '');
+      item.innerHTML = '<span>' + (done ? '✅' : '○') + '</span><span><strong>שיעור ' + les.id + ':</strong> ' + les.title + '</span>';
+      grid.appendChild(item);
+    });
+    wrap.appendChild(grid);
+
+    const actions = document.createElement('div');
+    actions.className = 'transport-group';
+    actions.style.justifyContent = 'center';
+
+    const bReel = document.createElement('button');
+    bReel.className = 'btn-primary';
+    bReel.textContent = '🎬 צפה במסע הסרטון המלא (MathMotion)';
+    bReel.addEventListener('click', function () { ctx.openFreeLab('reel'); });
+
+    const bLab = document.createElement('button');
+    bLab.className = 'btn-secondary';
+    bLab.textContent = '🧪 פתח מעבדה חופשית';
+    bLab.addEventListener('click', function () { ctx.openFreeLab('lab'); });
+
+    actions.appendChild(bReel);
+    actions.appendChild(bLab);
+    wrap.appendChild(actions);
+    ctrl.appendChild(wrap);
+  }
+
+  /**
+   * Strategy map dispatching every course step type to a focused renderer.
+   */
+  NS.StepRenderers = {
+    listen: renderListenOrExplore,
+    explore: renderListenOrExplore,
+    duet_listen: renderDuetListen,
+    explore_gallery: renderExploreGallery,
+    pairs: renderPairs,
+    quiz: renderQuiz,
+    sketch_quiz: renderQuiz,
+    tune: renderTune,
+    warmup: renderWarmup,
+    final_exam: renderFinalExam,
+    graduation: renderGraduation
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

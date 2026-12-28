@@ -1,0 +1,198 @@
+/* Theme tokens (Dark Studio & Warm Classroom Paper), base reset, tactile sliders, focus rings & RTL/LTR isolation */
+
+:root,
+[data-theme="dark"] {
+  --bg-page: #090c14;
+  --bg-glow: radial-gradient(900px 420px at 50% -120px, rgba(250, 204, 21, 0.08), transparent 70%);
+  --bg-surface: #0f1420;
+  --bg-card: #131928;
+  --bg-card-hover: #1a2235;
+  --bg-input: #0b0f19;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.30);
+  --border-highlight: rgba(255, 255, 255, 0.06);
+  --text-primary: #f8fafc;
+  --text-secondary: #d4deed;
+  --text-muted: #9eb0ca;
+  --accent: #facc15;
+  --accent-lip: #ca8a04;
+  --accent-ink: #0f172a;
+  --accent-soft: rgba(250, 204, 21, 0.13);
+  --accent-border: rgba(250, 204, 21, 0.35);
+  --secondary: #38bdf8;
+  --secondary-soft: rgba(56, 189, 248, 0.14);
+  --success: #22c55e;
+  --success-lip: #15803d;
+  --success-soft: rgba(34, 197, 94, 0.14);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
+  --warning: #f59e0b;
+  --neuro: #c084fc;
+  --neuro-soft: rgba(192, 132, 252, 0.12);
+  --canvas-bg: #04060b;
+  --canvas-grid: rgba(148, 163, 184, 0.09);
+  --canvas-axis: #f1f5f9;
+  --canvas-label: rgba(226, 232, 240, 0.78);
+  --curve-1: #facc15;
+  --curve-1-dim: rgba(250, 204, 21, 0.25);
+  --curve-2: #38bdf8;
+  --curve-2-dim: rgba(56, 189, 248, 0.25);
+  --sign-pos-fill: rgba(34, 197, 94, 0.14);
+  --sign-neg-fill: rgba(168, 85, 247, 0.16);
+  --step-stroke: rgba(56, 189, 248, 0.88);
+  --tangent-color: #fb7185;
+  --dot-core: #ffffff;
+  --param-1: #facc15;
+  --param-2: #38bdf8;
+  --param-3: #c084fc;
+  --unit-color: #22c55e;
+  --shadow-card: 0 18px 45px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--border-highlight);
+  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+[data-theme="light"] {
+  --bg-page: #faf8f5;
+  --bg-glow: radial-gradient(900px 420px at 50% -120px, rgba(217, 119, 6, 0.08), transparent 70%);
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f7f4ef;
+  --bg-input: #f4f1ec;
+  --border-subtle: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --border-highlight: rgba(255, 255, 255, 0.9);
+  --text-primary: #141923;
+  --text-secondary: #334155;
+  --text-muted: #5a6779;
+  --accent: #b45309;
+  --accent-lip: #78350f;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(180, 83, 9, 0.11);
+  --accent-border: rgba(180, 83, 9, 0.28);
+  --secondary: #0369a1;
+  --secondary-soft: rgba(3, 105, 161, 0.11);
+  --success: #15803d;
+  --success-lip: #166534;
+  --success-soft: rgba(21, 128, 61, 0.11);
+  --danger: #be123c;
+  --danger-soft: rgba(190, 18, 60, 0.10);
+  --warning: #b45309;
+  --neuro: #7e22ce;
+  --neuro-soft: rgba(126, 34, 206, 0.09);
+  --canvas-bg: #fcfcfa;
+  --canvas-grid: rgba(15, 23, 42, 0.075);
+  --canvas-axis: #0f172a;
+  --canvas-label: rgba(51, 65, 85, 0.85);
+  --curve-1: #d97706;
+  --curve-1-dim: rgba(217, 119, 6, 0.40);
+  --curve-2: #0284c7;
+  --curve-2-dim: rgba(2, 132, 199, 0.38);
+  --sign-pos-fill: rgba(22, 163, 74, 0.14);
+  --sign-neg-fill: rgba(124, 58, 237, 0.12);
+  --step-stroke: rgba(2, 132, 199, 0.90);
+  --tangent-color: #e11d48;
+  --dot-core: #0f172a;
+  --param-1: #b45309;
+  --param-2: #0369a1;
+  --param-3: #7e22ce;
+  --unit-color: #15803d;
+  --shadow-card: 0 12px 34px rgba(20, 25, 35, 0.07), 0 1px 2px rgba(20, 25, 35, 0.04);
+  --shadow-soft: 0 3px 10px rgba(20, 25, 35, 0.06);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  background-image: var(--bg-glow);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: "Heebo", "Rubik", "Segoe UI", "Arial", sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+button, select, input {
+  font-family: inherit;
+}
+
+/* Crisp keyboard focus rings (WCAG 2.2) */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Ironclad LTR isolation for math, negative numbers, coordinates, and sliders */
+.ltr-math {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+/* Touch-friendly custom range sliders (tablets & interactive classroom boards) */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  direction: ltr;
+  unicode-bidi: isolate;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  margin: 6px 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 3px solid var(--bg-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 3px solid var(--bg-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Screen-reader only live announcer (UDL / Accessibility) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Respect user motion sensitivity */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
