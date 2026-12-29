@@ -277,6 +277,11 @@
     }
     gain.connect(this.masterGain);
 
+    // A fast pitch drag should sound like one changing note.
+    if(o.linePreview) {
+      this.previewGain=gain;
+      osc.onended=()=>{if(this.previewGain===gain)this.previewGain=null;};
+    }
     osc.start(now);
     overtone.start(now);
     osc.stop(now + duration + 0.04);
@@ -536,6 +541,17 @@
     this.clearSummaryTimers();
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
+    if(this.previewGain) {
+      const level=this.previewGain.gain;
+      if(level.cancelAndHoldAtTime) level.cancelAndHoldAtTime(now);
+      else {
+        const current=level.value;
+        level.cancelScheduledValues(now);
+        level.setValueAtTime(current,now);
+      }
+      level.linearRampToValueAtTime(0,now+0.012);
+      this.previewGain=null;
+    }
     for (let i = 0; i < this.voices.length; i++) {
       const v = this.voices[i];
       v.gain.gain.cancelScheduledValues(now);

@@ -81,9 +81,17 @@
       '<bdi dir="ltr">x = ' + NS.formatSignedLTR(x, 2) +
       ' · y = ' + (NS.isFiniteReal(yNow) ? NS.formatSignedLTR(yNow, 2) : '—') + '</bdi>' +
       (!NS.isFiniteReal(yNow) ? ' · לא מוגדר' : NS.viewportGainFactor(yNow) === 0 ? ' · מוגדר, מחוץ לטווח השמע' : '');
+    if(labState.presetId==='constant'){
+      el.append(' · '+NS.yToNoteInfo(yNow,labState.scaleMode).hebrew+' · ⁦'+NS.yToFrequency(yNow,labState.scaleMode).toFixed(2)+' Hz⁩');
+    }
   }
 
   function refreshLabPianoHits() {
+    if(labState.presetId==='constant'){
+      labState.activePianoY=labState.layers.showPianoAxis ? labState.params.c : null;
+      labState.pianoHits=[];
+      return;
+    }
     if (typeof labState.activePianoY === 'number' && labState.fn) {
       labState.pianoHits = NS.findHorizontalHits(labState.fn, labState.activePianoY, X_MIN, X_MAX);
     } else {
@@ -137,6 +145,12 @@
     cBox.style.display = 'none';
     NS.getPresetById(labState.presetId).sliders.forEach(function (sl) {
       const row = NS.UI.createSliderRow(labState.presetId, sl.key, labState.params, function () {
+        if(labState.presetId==='constant') {
+          stop();
+          NS.audio.stopAll();
+          labState.traced=false;
+          NS.audio.playStepNote(labState.params.c,0,{duration:0.34,linePreview:true,forceScaleMode:labState.scaleMode});
+        }
         labState.fn = NS.makePresetFn(labState.presetId, labState.params);
         labState.keyPoints = NS.findKeyPoints(labState.fn, X_MIN, X_MAX);
         refreshLabPianoHits();
@@ -342,6 +356,7 @@
         fnA: labState.fn,
         revealFull: !labState.traced,
         constantGuide: labState.presetId==='constant'?labState.params.c:null,
+        adjustablePitch: labState.presetId==='constant',
         keyPoints: labState.keyPoints,
         currentX: labState.currentX,
         displayX: labState.displayX,
@@ -401,6 +416,12 @@
   function init() {
     freeRenderer = new NS.GraphRenderer($('freeCanvas'), {
       onPianoKeyClick: function (yInt) {
+        if(labState.presetId==='constant') {
+          const slider=$('freeSliders').querySelector('input[type=range]');
+          slider.value=String(yInt);
+          slider.dispatchEvent(new Event('input',{bubbles:true}));
+          return;
+        }
         NS.audio.ensureContext();
         labState.activePianoY = labState.activePianoY === yInt ? null : yInt;
         if (labState.activePianoY !== null) {
@@ -444,6 +465,7 @@
     $('freeScaleMode').addEventListener('change', function (e) {
       labState.scaleMode = e.target.value;
       NS.audio.setScaleMode(e.target.value);
+      updateFreeReadout(labState.displayX);
     });
     $('freeTimbre').addEventListener('change', function (e) {
       NS.audio.setPrimaryTimbre(e.target.value);
@@ -469,6 +491,7 @@
         const key = btn.dataset.freelayer;
         labState.layers[key] = !labState.layers[key];
         btn.classList.toggle('active', labState.layers[key]);
+        if(key==='showPianoAxis' && labState.layers[key]) refreshLabPianoHits();
         if (key === 'showPianoAxis' && !labState.layers[key]) {
           labState.activePianoY = null;
           labState.pianoHits = [];

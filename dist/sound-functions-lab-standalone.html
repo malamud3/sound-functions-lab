@@ -1003,6 +1003,20 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 .iq-card p.iq-outside{font-size:14px}
 .lesson-card[data-step="inquiry"] .eq-sub{color:#5ee5ef}
 
+#linePitch{display:flex;align-items:center;gap:10px;padding:8px 22px 0;flex-wrap:wrap;font-size:15px}
+#linePitch label{font-weight:600}
+#linePitch select,#linePitch button{border:1px solid #b8abff70;border-radius:11px;color:#f3f1ff;background:#25264b;min-height:39px;padding:5px 12px}
+#linePitch select{flex:1;max-width:255px;min-width:0;cursor:pointer;font-size:16px;font-variant-numeric:tabular-nums}
+#linePitch button{background:#413971;font-weight:650}
+#linePitch button:hover{background:#554789}
+#courseStage:has(#linePitch:not([hidden])) .course-canvas-wrap{cursor:ns-resize}
+@media(max-width:560px){
+  #linePitch{padding-inline:12px;gap:6px;font-size:14px}
+  #linePitch select,#linePitch button{padding-inline:6px}
+  #linePitch select{max-width:none}
+}
+@media(max-width:380px){#linePitch label{display:none}}
+
 </style>
 </head>
 <body>
@@ -1090,6 +1104,11 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
               <button class="symbol" id="btnGraphGrid" aria-label="הסתרת רשת" title="הסתרת רשת" aria-pressed="true"><i data-icon="grid"></i></button>
               <button class="symbol" id="btnGraphFocus" aria-label="הגדלת הגרף" title="הגדלת הגרף" aria-pressed="false"><i data-icon="expand"></i></button>
             </div>
+          </div>
+          <div id="linePitch" hidden>
+            <label for="linePitchSelect">תדר הישר</label>
+            <select id="linePitchSelect" aria-label="בחירת תו ותדר לישר האופקי"></select>
+            <button type="button" id="linePitchHome" aria-label="חזרה לדו 4">דו 4</button>
           </div>
           <span class="piano-status-pill" id="coursePianoStatus" style="display:none"></span>
           <div class="course-canvas-wrap">
@@ -2883,6 +2902,11 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     }
     gain.connect(this.masterGain);
 
+    // A fast pitch drag should sound like one changing note.
+    if(o.linePreview) {
+      this.previewGain=gain;
+      osc.onended=()=>{if(this.previewGain===gain)this.previewGain=null;};
+    }
     osc.start(now);
     overtone.start(now);
     osc.stop(now + duration + 0.04);
@@ -3142,6 +3166,17 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     this.clearSummaryTimers();
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
+    if(this.previewGain) {
+      const level=this.previewGain.gain;
+      if(level.cancelAndHoldAtTime) level.cancelAndHoldAtTime(now);
+      else {
+        const current=level.value;
+        level.cancelScheduledValues(now);
+        level.setValueAtTime(current,now);
+      }
+      level.linearRampToValueAtTime(0,now+0.012);
+      this.previewGain=null;
+    }
     for (let i = 0; i < this.voices.length; i++) {
       const v = this.voices[i];
       v.gain.gain.cancelScheduledValues(now);
@@ -3241,7 +3276,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
   }
 
   GraphRenderer.prototype._getLeftPad = function () {
-    return this.pianoAxisVisible ? 68 : this.options.padding;
+    return this.pianoAxisVisible || this.referenceC4 ? 68 : this.options.padding;
   };
 
   GraphRenderer.prototype._bindEvents = function () {
@@ -3267,10 +3302,33 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       };
     }
 
+    // On a horizontal line, a vertical drag changes its height. Keep horizontal
+    // scrubbing available for comparing different inputs at the same pitch.
+    function setPitch(pt,force) {
+      const drag=self.pitchDrag;
+      const divisions=drag.keys?1:2;
+      const value=NS.clamp(Math.round(pt.y*divisions)/divisions,-5,5);
+      if(force || value!==drag.value) {
+        drag.value=value;
+        self.options.onPianoKeyClick(value);
+      }
+    }
+
     this.canvas.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       const pt = getWorldFromEvent(e);
 
+      if (self.adjustablePitch && self.options.onPianoKeyClick) {
+        if(self.pitchDrag) return;
+        const keys=self.pianoAxisVisible && pt.px<=54;
+        const change=keys || Math.abs(pt.py-self.worldToPxY(self.lineHeight))>8;
+        self.pitchDrag={id:e.pointerId,start:pt.py,change,keys,value:self.lineHeight};
+        if(change) {
+          try { self.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          setPitch(pt,true);
+          return;
+        }
+      }
       // Piano axis key click detection (left strip)
       if (self.pianoAxisVisible && !self.lastBlindMode && pt.px <= 54 && self.options.onPianoKeyClick) {
         const yRounded = Math.round(pt.y);
@@ -3295,6 +3353,16 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 
     this.canvas.addEventListener('pointermove', function (e) {
       const pt = getWorldFromEvent(e);
+      if(self.pitchDrag) {
+        const drag=self.pitchDrag;
+        if(e.pointerId!==drag.id) return;
+        if(!drag.change && Math.abs(pt.py-drag.start)>7) {
+          drag.change=true;
+          self.isPointerDown=false;
+          if(self.options.onScrubEnd) self.options.onScrubEnd();
+        }
+        if(drag.change) { setPitch(pt,false); return; }
+      }
       if (self.isSketching && self.options.onSketchMove) {
         self.options.onSketchMove(pt.x, pt.y);
         return;
@@ -3304,6 +3372,15 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     });
 
     function endPointer(e) {
+      if(self.pitchDrag) {
+        if(self.pitchDrag.id!==e.pointerId) return;
+        const changed=self.pitchDrag.change;
+        self.pitchDrag=null;
+        if(changed) {
+          try { self.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          return;
+        }
+      }
       if (self.isSketching) {
         self.isSketching = false;
         try { self.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -3318,6 +3395,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 
     this.canvas.addEventListener('pointerup', endPointer);
     this.canvas.addEventListener('pointercancel', endPointer);
+    this.canvas.addEventListener('lostpointercapture', endPointer);
   };
 
   GraphRenderer.prototype.resize = function () {
@@ -3394,6 +3472,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     ctx.textBaseline = 'middle';
 
     for (let yInt = -5; yInt <= 5; yInt++) {
+      if(this.referenceC4 && yInt!==0) continue;
       const py = this.worldToPxY(yInt);
       const pyAbove = this.worldToPxY(yInt + 0.44);
       const pyBelow = this.worldToPxY(yInt - 0.44);
@@ -3427,9 +3506,9 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = isSelected ? '#ffffff' : pal.textMain;
+      ctx.fillStyle = isSelected ? '#0b1026' : pal.textMain;
       ctx.direction = 'rtl';
-      ctx.fillText(info.hebrew, xLeft + keyW * 0.5, py);
+      ctx.fillText(info.hebrew.replace(/(\d+)$/,' $1'), xLeft + keyW * 0.5, py);
     }
     ctx.restore();
   };
@@ -4362,6 +4441,10 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     const o = this.options;
 
     this.pianoAxisVisible = !!state.showPianoAxis && !state.blindMode;
+    this.referenceC4=!!state.referenceC4 && !state.blindMode;
+    this.adjustablePitch=!!state.adjustablePitch && !state.blindMode;
+    this.lineHeight=state.constantGuide;
+    if(!this.adjustablePitch) this.pitchDrag=null;
     this.lastBlindMode = !!state.blindMode;
 
     ctx.save();
@@ -4394,8 +4477,8 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     this._drawAxes(pal, state.showGrid !== false, state.constantGuide);
 
     // 4. Optional Boomwhackers vertical piano keys along left edge
-    if (this.pianoAxisVisible) {
-      this._drawPianoAxis(state.scaleMode, state.activePianoY, pal);
+    if (this.pianoAxisVisible || this.referenceC4) {
+      this._drawPianoAxis(state.scaleMode, this.referenceC4?0:state.activePianoY, pal);
     }
 
     // 5. Muted full curve preview
@@ -4409,7 +4492,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     }
 
     // 6. Optional horizontal piano key guide f(x) = activePianoY
-    if (typeof state.activePianoY === 'number') {
+    if (typeof state.activePianoY === 'number' && state.activePianoY!==state.constantGuide) {
       this._drawPianoGuide(state.activePianoY, state.pianoHits, pal);
     }
 
@@ -4589,7 +4672,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       grade: 'ח׳',
       badge: 'קצב השתנות 0',
       inReel: false,
-      defaultParams: { c: 2 },
+      defaultParams: { c: 0 },
       sliders: [
         { key: 'c', label: 'ערך קבוע (b)', min: -5, max: 5, step: 0.5, color: 'var(--param-1)' }
       ],
@@ -5717,12 +5800,12 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       ],
       exit:'בגרף של @f(x) = −3@ כתבו שתי נקודות שונות והסבירו מדוע השיפוע אפס.',
       steps:[
-        predict(line(0,2), 'מקשרים בין גובה לערך', 'השוו את ערכי הפונקציה בקצות הגרף. צליל הרקע מייצג את האפס.',
-          'איך יישמע הגרף של @f(x) = 2@ כשמתקדמים משמאל לימין?',
+        predict(line(0,0), 'מקשרים בין גובה לערך', 'הישר עובר על ציר @x@. בגובה @y = 0@ שומעים דו 4. השוו את גובה הישר בשני הקצוות.',
+          'איך יישמע הגרף של @f(x) = 0@ כשמתקדמים משמאל לימין?',
           ['צליל קבוע ויציב','צליל שהולך ועולה','צליל שהולך ויורד'], 0,
-          'למשל, @f(−1) = f(3) = 2@. על הישר האופקי כל הנקודות בגובה 2. לכן הצליל קבוע וגבוה מצליל הייחוס.',
-          {showMiniTable:true, config:{...continuous,anchor:true}}),
-        inquiry(1,line(0,2),'האם קו נמוך יותר גם יורד?', 'נשנה את הגובה של ישר אופקי ונשווה את הפלטים בשני קלטים קבועים.',{...continuous,anchor:true,layers:{showPianoAxis:true}}),
+          'למשל, @f(−1) = f(3) = 0@. בכל קלט מתקבל אותו פלט, לכן שומעים דו 4 לכל אורך הישר. אפס בגרף מייצג כאן צליל בתדר של כ־@261.63 Hz@.',
+          {showMiniTable:true, referencePitch:true, config:{earcons:false,signTimbre:false,layers:{showKeyPoints:false}}}),
+        inquiry(1,line(0,0),'האם קו נמוך יותר גם יורד?', 'בחרו תדר בתפריט, לחצו על קליד משמאל או גררו את הישר למעלה ולמטה. השוו את הפלטים בשתי נקודות על אותו ישר.',{earcons:false,signTimbre:false,layers:{showPianoAxis:true}}),
         {...calculate(line(1,2),'מטבלה חלקית למשוואה','נתונים שני ערכים של פונקציה קווית. היעזרו בטבלה ובגרף כדי למצוא את הערכים החסרים.',
           'כשמתקדמים יחידה ימינה, בכמה גדל הערך? השלימו גם את שני הערכים החסרים.',
           [['השינוי בכל צעד',1,'בין הנקודות יש שני צעדים שווים. חלקו את העלייה הכוללת במספר הצעדים.'],
@@ -6105,18 +6188,18 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
   // Independent claims and predictions deliberately use different option orders.
   const investigations = {
     1:{
-      question:'אם נוריד את הישר מגובה 2 לגובה @−2@, מה יקרה לשיפוע שלו?',
+      question:'אם נוריד את הישר מדו 4 לגובה @−2@, מה יקרה לשיפוע שלו?',
       guesses:['השיפוע יהיה שלילי','השיפוע יישאר אפס','השיפוע יגדל'], expected:1,
-      key:'c',symbol:'b',range:[-4,4,1], values:[2,0,-2], points:()=>[-1,1],
+      key:'c',symbol:'b',range:[-5,5,0.5], values:[0,2,-2], points:()=>[-1,1],
       columns:['b','f(−1)','f(1)','Δy'], measure:f=>[f(-1),f(1),f(1)-f(-1)],
-      model:'בגובה 2 מתחילים ומסיימים באותו גובה. השינוי הוא @2 − 2 = 0@.',
+      model:'בדו 4 שתי הנקודות על ציר הקלט. השינוי בגובה הוא @0 − 0 = 0@.',
       task:'בכמה השתנה הפלט כשעברנו מקלט @−1@ לקלט @1@?',
       hint:'חסרו את הפלט השמאלי מהימני. השוו שתי נקודות על אותו ישר.',
       calculation:v=>'חשבו @('+fmt(v)+') − ('+fmt(v)+')@. גם מספר שלילי יכול להיות הגובה בשתי הנקודות.',
-      ask:'איזה כלל מסביר את שלוש השורות?',
+      ask:'איזה כלל מסביר את כל המדידות?',
       rules:[
-        ['כל ישר מתחת לציר יורד.','הסתכלו על שני הפלטים בשורה האחרונה. האם השני קטן יותר?'],
-        ['רק לישר שעובר בראשית יש שיפוע אפס.','בדקו את השינוי בשורה הראשונה, בגובה 2.'],
+        ['כל ישר מתחת לציר יורד.','השוו את הפלטים בשורה של @b = −2@. האם השני קטן יותר?'],
+        ['רק לישר שעובר בראשית יש שיפוע אפס.','בדקו את השינוי בשורה של @b = 2@.'],
         ['בישר אופקי הגובה קבוע לכל קלט, ולכן השיפוע אפס.']
       ],
       proof:'לכל שני קלטים שונים מתקבל @Δy = b − b = 0@. מחלקים בשינוי בקלט שאינו אפס ומקבלים שיפוע אפס.',
@@ -6328,10 +6411,10 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 
   const guides = {
     height:aid('בחרו שתי נקודות רחוקות זו מזו. האם אחת מהן גבוהה מחברתה?',
-      'בכל נקודה קראו את הערך על הציר האנכי. השוו את הגבהים משמאל לימין. התעלמו כרגע מצליל הרקע.',
+      'בכל נקודה קראו את הערך על הציר האנכי. השוו את הגבהים משמאל לימין. בגובה אפס נשמע דו 4.',
       'בישר @y = 3@ נבחר את הקלטים @−1@ ו־@4@. בשניהם הפלט 3, ולכן שומעים אותו גובה.'),
     level:aid('מה ההבדל בין גובה של קו לבין שינוי בגובה שלו?',
-      'גררו את המחוון. בכל עצירה בחרו שתי שורות עוקבות בטבלה וחסרו את הפלט הראשון מהשני.',
+      'בחרו קליד. באותה שורה בטבלה חשבו @f(1) − f(−1)@. בחרו קליד אחר וחזרו על החישוב.',
       'בישר @y = −1@ שני פלטים עוקבים הם @−1@ ו־@−1@. ההפרש הוא @−1 − (−1) = 0@, אף שהקו מתחת לציר.'),
     table:aid('ספרו כמה צעדים של יחידה מפרידים בין שני הקלטים הידועים. האם זו קפיצה אחת?',
       'חשבו בכמה גדל הפלט בסך הכול וחלקו במספר הצעדים. כדי למלא תא חסר הוסיפו את השינוי לכל צעד ימינה.',
@@ -7457,6 +7540,38 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     card.setAttribute('aria-label','חקר מונחה');
     ctrl.append(card);
     $('btnCourseReset').style.display='inline-flex';
+    const pitchMode=spec.key==='c' && st.presetId==='constant';
+    if(pitchMode) {
+      const picker=$('linePitchSelect');
+      picker.replaceChildren();
+      for(let v=max;v>=min;v-=step) {
+        const note=NS.yToNoteInfo(v,cs.scaleMode);
+        const hz=NS.yToFrequency(v,cs.scaleMode).toFixed(2);
+        const text=note.hebrew.replace(/(\d+)$/,' $1')+' · '+math('@'+note.latin+' · '+hz+' Hz@');
+        picker.add(new Option(text,String(v)));
+      }
+      $('linePitch').hidden=false;
+      picker.onchange=()=>cs.selectLinePitch(Number(picker.value));
+      $('linePitchHome').onclick=()=>cs.selectLinePitch(0);
+      cs.selectLinePitch=v=>{
+        if(!inRange(v)) return;
+        if(phase===1) choose(v);
+        else {
+          value=v;
+          if(phase===3 && applied) {
+            phase=1;
+            draw(false);
+          } else {
+            showGraph(trial(v));
+            save();
+          }
+        }
+        preview(v);
+      };
+    }
+    function preview(v) {
+      NS.audio.playStepNote(v,0,{duration:0.34,linePreview:true,forceScaleMode:cs.scaleMode});
+    }
 
     function save() {
       ctx.inquiryProgress[id]={phase,guess,done:[...done],value,explained,note,applied};
@@ -7472,6 +7587,10 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
         keyPoints:null,intersections:[],pinnedPoints:[],activePianoY:null,pianoHits:[],
         currentX:x,displayX:x,traced:false,revealed:true});
       $('coursePianoStatus').style.display='none';
+      if(pitchMode) {
+        cs.activePianoY=plot.params.c;
+        $('linePitchSelect').value=String(plot.params.c);
+      }
       $('stageEqA').innerHTML=equation(plot,'f');
       $('stageEqB').style.display=second?'block':'none';
       if(second) $('stageEqB').innerHTML=equation(second,'g');
@@ -7530,6 +7649,10 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       card.append(list,begin);
     }
 
+    function selectRow(v) {
+      if(pitchMode) cs.selectLinePitch(v);
+      else choose(v);
+    }
     function journal(active) {
       const table=node('table','iq-table');
       table.dir='ltr';
@@ -7553,11 +7676,11 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
         const first=node('th');
         first.scope='row';
         if(active) {
-          const pick=button('iq-pick',fmt(v),()=>choose(v));
+          const pick=button('iq-pick',fmt(v),()=>selectRow(v));
           pick.dataset.value=String(v);
           pick.setAttribute('aria-pressed',String(isSelected));
           pick.setAttribute('aria-label',math('@'+spec.symbol+' = '+fmt(v)+'@ · '+(known?'נרשם':'לבדיקה')));
-          row.onclick=e=>{if(!pick.contains(e.target)) choose(v)};
+          row.onclick=e=>{if(!pick.contains(e.target)) selectRow(v)};
           first.append(pick);
         } else first.textContent=fmt(v);
         row.append(first);
@@ -7678,7 +7801,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       output.dir='ltr';
       const slider=node('input');
       Object.assign(slider,{type:'range',min,max,step,dir:'ltr',id:'trialSlider'});
-      slider.oninput=()=>choose(Number(slider.value));
+      slider.oninput=()=>selectRow(Number(slider.value));
       control.append(label,output,slider);
       const intro=node('details','iq-model');
       intro.append(node('summary','','איך חישבנו את השורה הראשונה?'),node('p','',spec.model));
@@ -7810,7 +7933,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
         'השתמשו בכלל שניסחתם כדי לפתור שאלה חדשה. תוכלו לחזור למחברת בכל שלב.') : st.instruction;
       card.dataset.phase=String(phase);
       card.replaceChildren(bar);
-      if(phase!==1) showGraph(phase===3 && applied?task:trial(phase===0?values[0]:value));
+      if(phase!==1) showGraph(phase===3 && applied?task:trial(phase===0 && !pitchMode?values[0]:value));
       [predict,experiment,conclude,apply][phase]();
       if(focus) {
         const current=bar.querySelector('[aria-current]');
@@ -9268,9 +9391,17 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       '<bdi dir="ltr">x = ' + NS.formatSignedLTR(x, 2) +
       ' · y = ' + (NS.isFiniteReal(yNow) ? NS.formatSignedLTR(yNow, 2) : '—') + '</bdi>' +
       (!NS.isFiniteReal(yNow) ? ' · לא מוגדר' : NS.viewportGainFactor(yNow) === 0 ? ' · מוגדר, מחוץ לטווח השמע' : '');
+    if(labState.presetId==='constant'){
+      el.append(' · '+NS.yToNoteInfo(yNow,labState.scaleMode).hebrew+' · ⁦'+NS.yToFrequency(yNow,labState.scaleMode).toFixed(2)+' Hz⁩');
+    }
   }
 
   function refreshLabPianoHits() {
+    if(labState.presetId==='constant'){
+      labState.activePianoY=labState.layers.showPianoAxis ? labState.params.c : null;
+      labState.pianoHits=[];
+      return;
+    }
     if (typeof labState.activePianoY === 'number' && labState.fn) {
       labState.pianoHits = NS.findHorizontalHits(labState.fn, labState.activePianoY, X_MIN, X_MAX);
     } else {
@@ -9324,6 +9455,12 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     cBox.style.display = 'none';
     NS.getPresetById(labState.presetId).sliders.forEach(function (sl) {
       const row = NS.UI.createSliderRow(labState.presetId, sl.key, labState.params, function () {
+        if(labState.presetId==='constant') {
+          stop();
+          NS.audio.stopAll();
+          labState.traced=false;
+          NS.audio.playStepNote(labState.params.c,0,{duration:0.34,linePreview:true,forceScaleMode:labState.scaleMode});
+        }
         labState.fn = NS.makePresetFn(labState.presetId, labState.params);
         labState.keyPoints = NS.findKeyPoints(labState.fn, X_MIN, X_MAX);
         refreshLabPianoHits();
@@ -9529,6 +9666,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
         fnA: labState.fn,
         revealFull: !labState.traced,
         constantGuide: labState.presetId==='constant'?labState.params.c:null,
+        adjustablePitch: labState.presetId==='constant',
         keyPoints: labState.keyPoints,
         currentX: labState.currentX,
         displayX: labState.displayX,
@@ -9588,6 +9726,12 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
   function init() {
     freeRenderer = new NS.GraphRenderer($('freeCanvas'), {
       onPianoKeyClick: function (yInt) {
+        if(labState.presetId==='constant') {
+          const slider=$('freeSliders').querySelector('input[type=range]');
+          slider.value=String(yInt);
+          slider.dispatchEvent(new Event('input',{bubbles:true}));
+          return;
+        }
         NS.audio.ensureContext();
         labState.activePianoY = labState.activePianoY === yInt ? null : yInt;
         if (labState.activePianoY !== null) {
@@ -9631,6 +9775,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     $('freeScaleMode').addEventListener('change', function (e) {
       labState.scaleMode = e.target.value;
       NS.audio.setScaleMode(e.target.value);
+      updateFreeReadout(labState.displayX);
     });
     $('freeTimbre').addEventListener('change', function (e) {
       NS.audio.setPrimaryTimbre(e.target.value);
@@ -9656,6 +9801,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
         const key = btn.dataset.freelayer;
         labState.layers[key] = !labState.layers[key];
         btn.classList.toggle('active', labState.layers[key]);
+        if(key==='showPianoAxis' && labState.layers[key]) refreshLabPianoHits();
         if (key === 'showPianoAxis' && !labState.layers[key]) {
           labState.activePianoY = null;
           labState.pianoHits = [];
@@ -10927,7 +11073,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       layers: {}, answered: false, revealed: false, userSketch: [],
-      activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
+      selectLinePitch: null, activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
       presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       predictionLocked: false, predictionRevealed: false, scaffoldsFaded: false, fadedLayerBackup: null,
@@ -10946,6 +11092,8 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     $('stepHeading').textContent = 'חזרה משולבת — לפני שמתחילים את שיעור ' + lesson.id;
     $('stepInstruction').textContent = 'פתרו שתי שאלות משיעורים קודמים. אפשר להיעזר בגרף ובנגינה.';
     $('coursePianoStatus').style.display = 'none';
+    $('linePitch').hidden=true;
+    $('linePitchSelect').onchange=$('linePitchHome').onclick=null;
     $('courseSketchBar').style.display = 'none';
     $('stageEqB').style.display = 'none';
     $('btnCoursePlayB').style.display = 'none';
@@ -11037,7 +11185,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       answered: false, revealed: false, userSketch: [],
-      activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
+      selectLinePitch: null, activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
       presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       scaleMode: cfg.scaleMode || 'continuous',
@@ -11075,6 +11223,8 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     $('stepHeading').textContent = st.title;
     $('stepInstruction').textContent = st.instruction;
     $('coursePianoStatus').style.display = 'none';
+    $('linePitch').hidden=true;
+    $('linePitchSelect').onchange=$('linePitchHome').onclick=null;
     $('courseSketchBar').style.display = st.type === 'sketch_quiz' ? 'flex' : 'none';
     $('stageEqB').style.display = 'none';
     $('btnCoursePlayB').style.display = 'none';
@@ -11090,6 +11240,11 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       render(st, ctrl, buildRendererContext());
     }
 
+    if(st.referencePitch) {
+      const reference=$('coursePianoStatus');
+      reference.textContent='דו 4 · ⁦C4 · '+NS.C4_HZ.toFixed(2)+' Hz⁩';
+      reference.style.display='inline-flex';
+    }
     const aid = NS.Scaffolds.activity(lesson.id, state.stepIdx);
     if (aid && st.type !== 'final_exam' && st.type !== 'graduation') {
       ctrl.prepend(NS.UI.createLearningAid(aid, countAid));
@@ -11412,6 +11567,8 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       $('courseStage').classList.toggle('piano-on',!!cs.layers.showPianoAxis && !isBlind && !cs.predictionLocked);
       courseRenderer.render({
         showGrid: Studio.grid,
+        referenceC4: !!st.referencePitch && !state.warmupActive,
+        adjustablePitch: !!cs.selectLinePitch,
         restingPoint: state.lessonId===1 && state.stepIdx===0 && !cs.traced && !cs.predictionRevealed && !state.warmupActive,
         constantGuide: cs.presetId==='constant' && cs.params && !state.warmupActive?cs.params.c:null,
         blindMode: isBlind,
@@ -11461,6 +11618,10 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       onSketchStart: function (x, y) { state.step.userSketch = [{ x: x, y: y }]; },
       onSketchMove: function (x, y) { state.step.userSketch.push({ x: x, y: y }); },
       onPianoKeyClick: function (yInt) {
+        if(state.step.selectLinePitch) {
+          state.step.selectLinePitch(yInt);
+          return;
+        }
         audio.ensureContext();
         state.step.activePianoY = state.step.activePianoY === yInt ? null : yInt;
         if (state.step.activePianoY !== null) audio.playStepNote(yInt, 0, { duration: 0.45, ignoreViewport: true });

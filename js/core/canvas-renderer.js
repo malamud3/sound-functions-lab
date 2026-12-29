@@ -61,7 +61,7 @@
   }
 
   GraphRenderer.prototype._getLeftPad = function () {
-    return this.pianoAxisVisible ? 68 : this.options.padding;
+    return this.pianoAxisVisible || this.referenceC4 ? 68 : this.options.padding;
   };
 
   GraphRenderer.prototype._bindEvents = function () {
@@ -87,10 +87,33 @@
       };
     }
 
+    // On a horizontal line, a vertical drag changes its height. Keep horizontal
+    // scrubbing available for comparing different inputs at the same pitch.
+    function setPitch(pt,force) {
+      const drag=self.pitchDrag;
+      const divisions=drag.keys?1:2;
+      const value=NS.clamp(Math.round(pt.y*divisions)/divisions,-5,5);
+      if(force || value!==drag.value) {
+        drag.value=value;
+        self.options.onPianoKeyClick(value);
+      }
+    }
+
     this.canvas.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       const pt = getWorldFromEvent(e);
 
+      if (self.adjustablePitch && self.options.onPianoKeyClick) {
+        if(self.pitchDrag) return;
+        const keys=self.pianoAxisVisible && pt.px<=54;
+        const change=keys || Math.abs(pt.py-self.worldToPxY(self.lineHeight))>8;
+        self.pitchDrag={id:e.pointerId,start:pt.py,change,keys,value:self.lineHeight};
+        if(change) {
+          try { self.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          setPitch(pt,true);
+          return;
+        }
+      }
       // Piano axis key click detection (left strip)
       if (self.pianoAxisVisible && !self.lastBlindMode && pt.px <= 54 && self.options.onPianoKeyClick) {
         const yRounded = Math.round(pt.y);
@@ -115,6 +138,16 @@
 
     this.canvas.addEventListener('pointermove', function (e) {
       const pt = getWorldFromEvent(e);
+      if(self.pitchDrag) {
+        const drag=self.pitchDrag;
+        if(e.pointerId!==drag.id) return;
+        if(!drag.change && Math.abs(pt.py-drag.start)>7) {
+          drag.change=true;
+          self.isPointerDown=false;
+          if(self.options.onScrubEnd) self.options.onScrubEnd();
+        }
+        if(drag.change) { setPitch(pt,false); return; }
+      }
       if (self.isSketching && self.options.onSketchMove) {
         self.options.onSketchMove(pt.x, pt.y);
         return;
@@ -124,6 +157,15 @@
     });
 
     function endPointer(e) {
+      if(self.pitchDrag) {
+        if(self.pitchDrag.id!==e.pointerId) return;
+        const changed=self.pitchDrag.change;
+        self.pitchDrag=null;
+        if(changed) {
+          try { self.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          return;
+        }
+      }
       if (self.isSketching) {
         self.isSketching = false;
         try { self.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -138,6 +180,7 @@
 
     this.canvas.addEventListener('pointerup', endPointer);
     this.canvas.addEventListener('pointercancel', endPointer);
+    this.canvas.addEventListener('lostpointercapture', endPointer);
   };
 
   GraphRenderer.prototype.resize = function () {
@@ -214,6 +257,7 @@
     ctx.textBaseline = 'middle';
 
     for (let yInt = -5; yInt <= 5; yInt++) {
+      if(this.referenceC4 && yInt!==0) continue;
       const py = this.worldToPxY(yInt);
       const pyAbove = this.worldToPxY(yInt + 0.44);
       const pyBelow = this.worldToPxY(yInt - 0.44);
@@ -247,9 +291,9 @@
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = isSelected ? '#ffffff' : pal.textMain;
+      ctx.fillStyle = isSelected ? '#0b1026' : pal.textMain;
       ctx.direction = 'rtl';
-      ctx.fillText(info.hebrew, xLeft + keyW * 0.5, py);
+      ctx.fillText(info.hebrew.replace(/(\d+)$/,' $1'), xLeft + keyW * 0.5, py);
     }
     ctx.restore();
   };
@@ -1182,6 +1226,10 @@
     const o = this.options;
 
     this.pianoAxisVisible = !!state.showPianoAxis && !state.blindMode;
+    this.referenceC4=!!state.referenceC4 && !state.blindMode;
+    this.adjustablePitch=!!state.adjustablePitch && !state.blindMode;
+    this.lineHeight=state.constantGuide;
+    if(!this.adjustablePitch) this.pitchDrag=null;
     this.lastBlindMode = !!state.blindMode;
 
     ctx.save();
@@ -1214,8 +1262,8 @@
     this._drawAxes(pal, state.showGrid !== false, state.constantGuide);
 
     // 4. Optional Boomwhackers vertical piano keys along left edge
-    if (this.pianoAxisVisible) {
-      this._drawPianoAxis(state.scaleMode, state.activePianoY, pal);
+    if (this.pianoAxisVisible || this.referenceC4) {
+      this._drawPianoAxis(state.scaleMode, this.referenceC4?0:state.activePianoY, pal);
     }
 
     // 5. Muted full curve preview
@@ -1229,7 +1277,7 @@
     }
 
     // 6. Optional horizontal piano key guide f(x) = activePianoY
-    if (typeof state.activePianoY === 'number') {
+    if (typeof state.activePianoY === 'number' && state.activePianoY!==state.constantGuide) {
       this._drawPianoGuide(state.activePianoY, state.pianoHits, pal);
     }
 

@@ -519,7 +519,7 @@
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       layers: {}, answered: false, revealed: false, userSketch: [],
-      activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
+      selectLinePitch: null, activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
       presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       predictionLocked: false, predictionRevealed: false, scaffoldsFaded: false, fadedLayerBackup: null,
@@ -538,6 +538,8 @@
     $('stepHeading').textContent = 'חזרה משולבת — לפני שמתחילים את שיעור ' + lesson.id;
     $('stepInstruction').textContent = 'פתרו שתי שאלות משיעורים קודמים. אפשר להיעזר בגרף ובנגינה.';
     $('coursePianoStatus').style.display = 'none';
+    $('linePitch').hidden=true;
+    $('linePitchSelect').onchange=$('linePitchHome').onclick=null;
     $('courseSketchBar').style.display = 'none';
     $('stageEqB').style.display = 'none';
     $('btnCoursePlayB').style.display = 'none';
@@ -629,7 +631,7 @@
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       answered: false, revealed: false, userSketch: [],
-      activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
+      selectLinePitch: null, activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
       presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       scaleMode: cfg.scaleMode || 'continuous',
@@ -667,6 +669,8 @@
     $('stepHeading').textContent = st.title;
     $('stepInstruction').textContent = st.instruction;
     $('coursePianoStatus').style.display = 'none';
+    $('linePitch').hidden=true;
+    $('linePitchSelect').onchange=$('linePitchHome').onclick=null;
     $('courseSketchBar').style.display = st.type === 'sketch_quiz' ? 'flex' : 'none';
     $('stageEqB').style.display = 'none';
     $('btnCoursePlayB').style.display = 'none';
@@ -682,6 +686,11 @@
       render(st, ctrl, buildRendererContext());
     }
 
+    if(st.referencePitch) {
+      const reference=$('coursePianoStatus');
+      reference.textContent='דו 4 · ⁦C4 · '+NS.C4_HZ.toFixed(2)+' Hz⁩';
+      reference.style.display='inline-flex';
+    }
     const aid = NS.Scaffolds.activity(lesson.id, state.stepIdx);
     if (aid && st.type !== 'final_exam' && st.type !== 'graduation') {
       ctrl.prepend(NS.UI.createLearningAid(aid, countAid));
@@ -1004,6 +1013,8 @@
       $('courseStage').classList.toggle('piano-on',!!cs.layers.showPianoAxis && !isBlind && !cs.predictionLocked);
       courseRenderer.render({
         showGrid: Studio.grid,
+        referenceC4: !!st.referencePitch && !state.warmupActive,
+        adjustablePitch: !!cs.selectLinePitch,
         restingPoint: state.lessonId===1 && state.stepIdx===0 && !cs.traced && !cs.predictionRevealed && !state.warmupActive,
         constantGuide: cs.presetId==='constant' && cs.params && !state.warmupActive?cs.params.c:null,
         blindMode: isBlind,
@@ -1053,6 +1064,10 @@
       onSketchStart: function (x, y) { state.step.userSketch = [{ x: x, y: y }]; },
       onSketchMove: function (x, y) { state.step.userSketch.push({ x: x, y: y }); },
       onPianoKeyClick: function (yInt) {
+        if(state.step.selectLinePitch) {
+          state.step.selectLinePitch(yInt);
+          return;
+        }
         audio.ensureContext();
         state.step.activePianoY = state.step.activePianoY === yInt ? null : yInt;
         if (state.step.activePianoY !== null) audio.playStepNote(yInt, 0, { duration: 0.45, ignoreViewport: true });

@@ -588,3 +588,17 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 @media(max-width:900px){.iq-tools .iq-zoom{display:inline-flex}}
 .iq-card p.iq-outside{font-size:14px}
 .lesson-card[data-step="inquiry"] .eq-sub{color:#5ee5ef}
+
+#linePitch{display:flex;align-items:center;gap:10px;padding:8px 22px 0;flex-wrap:wrap;font-size:15px}
+#linePitch label{font-weight:600}
+#linePitch select,#linePitch button{border:1px solid #b8abff70;border-radius:11px;color:#f3f1ff;background:#25264b;min-height:39px;padding:5px 12px}
+#linePitch select{flex:1;max-width:255px;min-width:0;cursor:pointer;font-size:16px;font-variant-numeric:tabular-nums}
+#linePitch button{background:#413971;font-weight:650}
+#linePitch button:hover{background:#554789}
+#courseStage:has(#linePitch:not([hidden])) .course-canvas-wrap{cursor:ns-resize}
+@media(max-width:560px){
+  #linePitch{padding-inline:12px;gap:6px;font-size:14px}
+  #linePitch select,#linePitch button{padding-inline:6px}
+  #linePitch select{max-width:none}
+}
+@media(max-width:380px){#linePitch label{display:none}}

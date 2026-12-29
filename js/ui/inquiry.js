@@ -61,6 +61,38 @@
     card.setAttribute('aria-label','חקר מונחה');
     ctrl.append(card);
     $('btnCourseReset').style.display='inline-flex';
+    const pitchMode=spec.key==='c' && st.presetId==='constant';
+    if(pitchMode) {
+      const picker=$('linePitchSelect');
+      picker.replaceChildren();
+      for(let v=max;v>=min;v-=step) {
+        const note=NS.yToNoteInfo(v,cs.scaleMode);
+        const hz=NS.yToFrequency(v,cs.scaleMode).toFixed(2);
+        const text=note.hebrew.replace(/(\d+)$/,' $1')+' · '+math('@'+note.latin+' · '+hz+' Hz@');
+        picker.add(new Option(text,String(v)));
+      }
+      $('linePitch').hidden=false;
+      picker.onchange=()=>cs.selectLinePitch(Number(picker.value));
+      $('linePitchHome').onclick=()=>cs.selectLinePitch(0);
+      cs.selectLinePitch=v=>{
+        if(!inRange(v)) return;
+        if(phase===1) choose(v);
+        else {
+          value=v;
+          if(phase===3 && applied) {
+            phase=1;
+            draw(false);
+          } else {
+            showGraph(trial(v));
+            save();
+          }
+        }
+        preview(v);
+      };
+    }
+    function preview(v) {
+      NS.audio.playStepNote(v,0,{duration:0.34,linePreview:true,forceScaleMode:cs.scaleMode});
+    }
 
     function save() {
       ctx.inquiryProgress[id]={phase,guess,done:[...done],value,explained,note,applied};
@@ -76,6 +108,10 @@
         keyPoints:null,intersections:[],pinnedPoints:[],activePianoY:null,pianoHits:[],
         currentX:x,displayX:x,traced:false,revealed:true});
       $('coursePianoStatus').style.display='none';
+      if(pitchMode) {
+        cs.activePianoY=plot.params.c;
+        $('linePitchSelect').value=String(plot.params.c);
+      }
       $('stageEqA').innerHTML=equation(plot,'f');
       $('stageEqB').style.display=second?'block':'none';
       if(second) $('stageEqB').innerHTML=equation(second,'g');
@@ -134,6 +170,10 @@
       card.append(list,begin);
     }
 
+    function selectRow(v) {
+      if(pitchMode) cs.selectLinePitch(v);
+      else choose(v);
+    }
     function journal(active) {
       const table=node('table','iq-table');
       table.dir='ltr';
@@ -157,11 +197,11 @@
         const first=node('th');
         first.scope='row';
         if(active) {
-          const pick=button('iq-pick',fmt(v),()=>choose(v));
+          const pick=button('iq-pick',fmt(v),()=>selectRow(v));
           pick.dataset.value=String(v);
           pick.setAttribute('aria-pressed',String(isSelected));
           pick.setAttribute('aria-label',math('@'+spec.symbol+' = '+fmt(v)+'@ · '+(known?'נרשם':'לבדיקה')));
-          row.onclick=e=>{if(!pick.contains(e.target)) choose(v)};
+          row.onclick=e=>{if(!pick.contains(e.target)) selectRow(v)};
           first.append(pick);
         } else first.textContent=fmt(v);
         row.append(first);
@@ -282,7 +322,7 @@
       output.dir='ltr';
       const slider=node('input');
       Object.assign(slider,{type:'range',min,max,step,dir:'ltr',id:'trialSlider'});
-      slider.oninput=()=>choose(Number(slider.value));
+      slider.oninput=()=>selectRow(Number(slider.value));
       control.append(label,output,slider);
       const intro=node('details','iq-model');
       intro.append(node('summary','','איך חישבנו את השורה הראשונה?'),node('p','',spec.model));
@@ -414,7 +454,7 @@
         'השתמשו בכלל שניסחתם כדי לפתור שאלה חדשה. תוכלו לחזור למחברת בכל שלב.') : st.instruction;
       card.dataset.phase=String(phase);
       card.replaceChildren(bar);
-      if(phase!==1) showGraph(phase===3 && applied?task:trial(phase===0?values[0]:value));
+      if(phase!==1) showGraph(phase===3 && applied?task:trial(phase===0 && !pitchMode?values[0]:value));
       [predict,experiment,conclude,apply][phase]();
       if(focus) {
         const current=bar.querySelector('[aria-current]');

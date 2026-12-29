@@ -20,7 +20,7 @@
       grade: 'ח׳',
       badge: 'קצב השתנות 0',
       inReel: false,
-      defaultParams: { c: 2 },
+      defaultParams: { c: 0 },
       sliders: [
         { key: 'c', label: 'ערך קבוע (b)', min: -5, max: 5, step: 0.5, color: 'var(--param-1)' }
       ],
