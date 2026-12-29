@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2042%2042%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2321bdff%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%235c42f0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ac75ff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2242%22%20height%3D%2242%22%20rx%3D%2213%22%20fill%3D%22url%28%23a%29%22/%3E%3Cpath%20stroke%3D%22white%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20d%3D%22M8.5%2020v3m5-8v12m5-18v24m5-19v14m5-17v18m5-11v6%22/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#f6f7fb" />
-  <title>צלילי הפונקציות · הסטודיו</title>
+  <title>צלילי הפונקציות · כיתות ח׳–ט׳</title>
   <style>
 /* === css/theme.css === */
 /*
@@ -447,7 +447,7 @@ input[type=range]{direction:ltr;accent-color:#715bf4;width:100%;cursor:pointer;m
 .step-node.active{font-weight:700;color:var(--accent)}
 .step-node.active .step-num{background:var(--brand-gradient);color:white;border-color:transparent;box-shadow:0 4px 12px #5647d729}
 .step-node.done:not(.active) .step-num{background:var(--success-soft);color:var(--success);border-color:transparent}
-.step-connector{width:clamp(20px,3.2vw,48px);height:1px;background:var(--border-strong);margin:0 3px}
+.step-connector{width:clamp(10px,1.6vw,24px);height:1px;background:var(--border-strong);margin:0 3px}
 .step-connector.done{background:var(--accent-border)}
 .objectives-bar{position:relative;z-index:5}
 .objectives-toggle{white-space:nowrap;font-size:14px;font-weight:570;color:var(--text-secondary);padding:8px 14px;border-radius:99px;background:var(--glass);border:1px solid var(--border-subtle);backdrop-filter:blur(10px)}
@@ -455,7 +455,7 @@ input[type=range]{direction:ltr;accent-color:#715bf4;width:100%;cursor:pointer;m
 .objectives-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
 .objectives-list{position:absolute;top:calc(100% + 10px);left:0;width:min(385px,90vw);margin:0;list-style:disc;line-height:1.6;background:var(--bg-card);border:1px solid var(--border-subtle);box-shadow:0 10px 32px #16193129;border-radius:20px;padding:18px 37px 18px 21px;animation:show .24s ease-out}
 .objectives-list li+li{margin-top:7px}.objectives-list li::marker{color:var(--accent)}
-.collapsed .objectives-list,.has-prediction #stepHeaderWrap,.is-summary #stepHeaderWrap{display:none}
+.collapsed .objectives-list,.is-summary #stepHeaderWrap{display:none}
 #stepHeaderWrap{margin:6px 0 18px}
 .step-heading{font-size:21px;letter-spacing:-.5px}
 .step-instruction{color:var(--text-secondary);max-width:900px;line-height:1.65}
@@ -512,7 +512,7 @@ input[type=range]{direction:ltr;accent-color:#715bf4;width:100%;cursor:pointer;m
 .course-readout{gap:8px 17px;flex-wrap:wrap;padding-bottom:15px;justify-content:center}
 .readout-pill{font-size:14px;color:#bcbfdd;font-variant-numeric:tabular-nums}
 .readout-pill strong{font-weight:600;color:white}
-.predicting #courseReadout,.predicting #stepControls>:not(.poe-card){display:none!important}
+.predicting #courseReadout,.predicting #stepControls>:not(.poe-card,.learning-aid){display:none!important}
 .predicting #btnCourseReset{pointer-events:none;opacity:.55}
 .is-playing .player-main{background:#c9c2ff}
 body.graph-only{overflow:hidden}
@@ -854,6 +854,7 @@ body.teacher-mode .teacher-trigger{background:var(--brand-gradient);color:#fff;b
 .teacher-bar-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .teacher-bar-label{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:750;color:var(--accent)}
 .teacher-bar-label .glyph{width:19px;height:19px}
+.teacher-actions a{font-size:14px;color:var(--accent);font-weight:700;text-underline-offset:4px;padding:7px 6px}
 .teacher-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .teacher-reveal-btn,.teacher-exit-btn{min-height:36px;padding:6px 13px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
 .teacher-reveal-btn .glyph{width:17px;height:17px}
@@ -904,6 +905,40 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
  body.teacher-mode .eq-sub{font-size:16px}
 }
 
+.calc-card{display:grid;gap:14px;line-height:1.55}
+.calc-card label{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600}
+.calc-card input{direction:ltr;min-width:0;width:100px;text-align:center;font-variant-numeric:tabular-nums}
+.calc-card input[aria-invalid=true]{border-color:var(--error,#c74954)}
+.calc-card p{margin:0}
+.calc-card small{display:block;color:var(--text-secondary);margin-top:4px}
+.calc-card summary{cursor:pointer;color:var(--accent);font-weight:650}
+.calc-card details p{margin-top:8px}
+.teacher-hide-answers .calc-card details,.teacher-hide-answers .calc-card small,.teacher-hide-answers #lessonReview{display:none}
+#courseReadout [hidden]{display:none}
+.build-mode-btn.solved::before{content:"✓ ";color:var(--success)}
+.calc-card .val-table tbody tr{cursor:default}
+.calc-card .val-table td:first-child{font-weight:700;color:var(--accent)}
+
+.learning-aid{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--accent-border);border-radius:17px;line-height:1.55;font-size:15px;min-width:0}
+.learning-aid summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;padding:11px 16px;font-size:16px;font-weight:700;color:var(--accent)}
+.learning-aid summary::-webkit-details-marker{display:none}
+.learning-aid summary::before{content:"?";width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft)}
+.learning-aid summary:focus-visible{outline:2px solid var(--accent);border-radius:16px}
+.aid-meter{margin-inline-start:auto;font-size:13px;color:var(--text-secondary);font-weight:500}
+.aid-body{padding:0 16px 14px}
+.aid-body ol{list-style:none;padding:0;margin:0;counter-reset:hint}
+.aid-body li{position:relative;padding:11px 32px 11px 0;border-top:1px solid var(--border-subtle);counter-increment:hint}
+.aid-body li::before{position:absolute;right:0;content:counter(hint);background:var(--accent-soft);color:var(--accent);border-radius:50%;height:22px;width:22px;text-align:center;font-weight:700;font-size:14px}
+.aid-body p{margin:4px 0;color:var(--text-secondary)}
+.aid-next{background:var(--accent-soft);color:var(--accent);border-radius:12px;font-weight:700;min-height:42px;width:100%}
+.aid-check{background:var(--bg-input);border-radius:13px;display:flex;flex-wrap:wrap;padding:12px;align-items:flex-end;gap:7px;margin-top:10px}
+.aid-check label{flex:1 1 145px}
+.aid-check strong,.aid-result{width:100%;font-size:14px}
+.aid-check input{display:block;margin-top:7px}
+.aid-result:empty{display:none}
+.silent-body .learning-aid{margin:12px 0}
+body.teacher-hide-answers .learning-aid{display:none}
+
 </style>
 </head>
 <body>
@@ -937,6 +972,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         <div class="teacher-bar-head">
           <span class="teacher-bar-label"><i data-icon="board"></i>מצב מורה להקרנה</span>
           <div class="teacher-actions">
+            <a id="teacherGuide" href="teacher-guide.html" target="_blank" rel="noopener">למערך השיעור ולפיגומים ↗</a>
             <button type="button" class="btn-secondary teacher-reveal-btn" id="btnTeacherReveal" aria-pressed="false"><i data-icon="eye"></i><span>הסתרת תשובות לכיתה</span></button>
             <button type="button" class="btn-secondary teacher-exit-btn" id="btnExitTeacher">יציאה ממצב מורה</button>
           </div>
@@ -1030,7 +1066,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
               <span class="readout-pill"><bdi dir="ltr">x = <strong id="cTelX">-6</strong></bdi></span>
               <span class="readout-pill" id="cTelYWrap"><bdi dir="ltr">y = <strong id="cTelY">0</strong></bdi></span>
               <span class="readout-pill">תו: <strong id="cTelNote">דו4</strong></span>
-              <span class="readout-pill" id="cTelSlopeWrap">שיפוע מקומי <strong id="cTelSlope">—</strong></span>
+              <span class="readout-pill" id="cTelSlopeWrap">שיפוע <strong id="cTelSlope">—</strong></span>
             </div>
           </div>
         </section>
@@ -1142,8 +1178,8 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
           <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
             <strong id="freeReelSubtitle">התקדמות מדורגת מקצב קבוע לקצב משתנה ואפקט הוואו</strong>
             <div class="seg-group">
-              <button class="seg-btn active" data-freepl="juniorHigh">מסלול חטיבה</button>
-              <button class="seg-btn" data-freepl="mathMotion">מסלול MathMotion</button>
+              <button class="seg-btn active" data-freepl="juniorHigh">כיתות ח׳–ט׳</button>
+              <button class="seg-btn" data-freepl="mathMotion">העשרה · MathMotion</button>
             </div>
           </div>
           <section class="card stage-card">
@@ -1172,7 +1208,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
   <div class="modal-backdrop" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
     <div class="modal-panel">
       <div class="map-header">
-        <div><h2 id="mapModalTitle">מפת הקורס</h2><p>ארבע יחידות לימוד · שמונה שיעורים</p></div>
+        <div><h2 id="mapModalTitle">מפת הקורס</h2><p>כיתות ח׳–ט׳ · שמונה שיעורים בנושא פונקציות</p></div>
         <button class="symbol" id="btnCloseMap" aria-label="סגירה"><i data-icon="close"></i></button>
       </div>
       <div class="units-grid" id="mapUnitsGrid"></div>
@@ -4478,7 +4514,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
   const NS = (root.SoundMath = root.SoundMath || {});
 
   const TIERS = [
-    { id: 'tier1', label: "שכבה 1 · ז'–ח' (קצב קבוע)" },
+    { id: 'tier1', label: "שכבה 1 · ח׳ (קצב קבוע)" },
     { id: 'tier2', label: "שכבה 2 · ט' (קצב משתנה וקיצון)" },
     { id: 'tier3', label: 'שכבה 3 · העשרה וסרטון MathMotion' },
     { id: 'tier4', label: 'שכבה 4 · חקר חופשי' }
@@ -4490,20 +4526,20 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       id: 'constant',
       tier: 'tier1',
       name: 'פונקציה קבועה',
-      shortLabel: 'f(x) = c',
-      grade: "ז'–ח'",
+      shortLabel: 'f(x) = b',
+      grade: 'ח׳',
       badge: 'קצב השתנות 0',
       inReel: false,
       defaultParams: { c: 2 },
       sliders: [
-        { key: 'c', label: 'גובה קבוע (c)', min: -5, max: 5, step: 0.5, color: 'var(--param-1)' }
+        { key: 'c', label: 'ערך קבוע (b)', min: -5, max: 5, step: 0.5, color: 'var(--param-1)' }
       ],
       neuroNote:
         'השוו את הגובה הקבוע לצליל הייחוס של אפס. בדקו את הגובה, ואז תארו בנפרד את הגוון.',
       mathNote:
         'השיפוע הוא m = 0: עבור כל קפיצה של x, ערך ה-y אינו משתנה (Δy = 0). טעות נפוצה בחטיבה היא לחשוב שפונקציה קבועה "אינה פונקציה" — כאן שומעים שהיא מחזירה פלט תקני ויציב לכל קלט x.',
       inquiryQuestion:
-        'הורידו את c ל-0. מדוע נשמע שהפונקציה מתיישבת בדיוק על קו הייחוס? מה יקרה לחיתוך עם ציר x כש-c ≠ 0?'
+        'כוונו את b לאפס. מדוע נשמע שהפונקציה מתיישבת בדיוק על קו הייחוס? מה יקרה לחיתוך עם ציר x כש־b ≠ 0?'
     },
     {
       id: 'linear_inc',
@@ -4516,7 +4552,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       defaultParams: { m: 1, b: -1 },
       sliders: [
         { key: 'm', label: 'שיפוע / קצב (m)', min: 0.25, max: 3, step: 0.25, color: 'var(--param-1)' },
-        { key: 'b', label: 'חיתוך עם ציר y (b)', min: -4, max: 4, step: 0.5, color: 'var(--param-2)' }
+        { key: 'b', label: 'ערך הפונקציה באפס (b)', min: -4, max: 4, step: 0.5, color: 'var(--param-2)' }
       ],
       neuroNote:
         'במיפוי הרציף הפרשים שווים ב־y נותנים הפרשים שווים בחצאי טון. בסולם דו מז׳ור המיפוי מעוגל ומרווחי הסולם שונים.',
@@ -4536,12 +4572,12 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       defaultParams: { m: -1, b: 2 },
       sliders: [
         { key: 'm', label: 'שיפוע שלילי (m)', min: -3, max: -0.25, step: 0.25, color: 'var(--param-1)' },
-        { key: 'b', label: 'חיתוך עם ציר y (b)', min: -4, max: 4, step: 0.5, color: 'var(--param-2)' }
+        { key: 'b', label: 'ערך הפונקציה באפס (b)', min: -4, max: 4, step: 0.5, color: 'var(--param-2)' }
       ],
       neuroNote:
-        'הירידה האחידה בגובה הצליל (Pitch Contour) מאפשרת הבחנה אינטואיטיבית ומהירה בין "שליליות" של השיפוע (מתי הצליל יורד) לבין "שליליות" של הערך y (מתי הצליל הופך חם וכהה מתחת לציר x).',
+        'ירידה בגובה הצליל מסמנת שהפלט קטן. כשהפלט שלילי גם הגוון משתנה. בדקו את שתי התכונות בנפרד.',
       mathNote:
-        'אחת הטעויות הנפוצות ביותר בחטיבה היא לבלבל בין פונקציה יורדת לפונקציה שלילית. האזינו לנקודת החיתוך עם ציר x: לפני החיתוך הפונקציה יורדת אבל עדיין חיובית (בהירה)!',
+        'כששיפוע הישר שלילי, ערכי הפונקציה חיוביים משמאל לנקודת האפס ושליליים מימין לה.',
       inquiryQuestion:
         'מתי הערך חיובי אף שהישר יורד? מתי הוא עובר מחיובי לשלילי?'
     },
@@ -4573,7 +4609,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       name: 'פרבולה (ריבועית)',
       shortLabel: 'a(x−p)² + k',
       grade: "ט'",
-      badge: 'כוכבת הסרטון · קיצון',
+      badge: 'סימטריה וקיצון',
       inReel: true,
       reelOrder: 1,
       reelDuration: 4.5,
@@ -4584,11 +4620,11 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         { key: 'k', label: 'הזזה אנכית — קודקוד (k)', min: -4, max: 4, step: 0.5, color: 'var(--param-3)' }
       ],
       neuroNote:
-        'הצליל מאט ככל שמתקרבים לקודקוד, נרגע לרגע בנקודת הקיצון ("תו ההיפוך"), ואז מאיץ בחזרה לכיוון ההפוך בסימטריה מושלמת. אפקט האצת התדר מייצר תחושת "נפילה והמראה" פיזיקלית שקשה לשכוח.',
+        'לשני קלטים במרחק שווה משני צדי ציר הסימטריה מתאים אותו גובה צליל. בקודקוד כיוון השינוי מתחלף.',
       mathNote:
-        'בפונקציה ריבועית קצב ההשתנות אינו אחיד! במצב "מדרגות Δx=1" תראו ותשמעו שהפרשי ה-Δy משתנים בעצמם בצורה קבועה (הפרש שני קבוע = 2a). בדקו מה קורה כשמחליפים את סימן a מחיובי לשלילי.',
+        'כשהמקדם a שונה מאפס הגרף הוא פרבולה. שימו לב להפרשים בין הערכים בצעדים שווים. כשהמקדם אפס מתקבלת פונקציה קבועה.',
       inquiryQuestion:
-        'הפעילו "מדרגות Δx=1" והביטו בעמודת ההפרשים Δy בטבלה: איזו תבנית מוזיקלית ומתמטית נוצרת?'
+        'מה קורה לקודקוד כשמשנים רק את הפרמטר של ההזזה האופקית?'
     },
     {
       id: 'abs',
@@ -4849,16 +4885,16 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
   const REEL_PLAYLISTS = {
     juniorHigh: {
       id: 'juniorHigh',
-      title: 'מסלול חטיבת הביניים (ז׳–ט׳)',
-      subtitle: 'התקדמות מדורגת מקצב קבוע לקצב משתנה, שפיץ ואפקט הוואו',
+      title: 'ישרים ופרבולות · כיתות ח׳–ט׳',
+      subtitle: 'השוו בין שיפוע קבוע, קודקוד, הזזה ונקודות אפס',
       items: [
         { presetId: 'constant', params: { c: 1.5 }, duration: 3.4, caption: 'קצב השתנות 0 — צליל קבוע' },
         { presetId: 'linear_inc', params: { m: 1, b: -1 }, duration: 3.8, caption: 'שיפוע חיובי — עלייה אחידה' },
         { presetId: 'linear_dec', params: { m: -1, b: 1.5 }, duration: 3.8, caption: 'שיפוע שלילי — ירידה אחידה' },
-        { presetId: 'quadratic', params: { a: 0.4, p: 0, k: -1 }, duration: 4.5, caption: 'פרבולה — האטה בקודקוד והאצה החוצה' },
-        { presetId: 'abs', params: { a: 1.0, p: 0, k: -1 }, duration: 4.0, caption: 'ערך מוחלט — פנייה חדה ב-x=0' },
-        { presetId: 'sine', params: { A: 2.5, w: 1.2, k: 0 }, duration: 4.4, caption: 'סינוס — גל מחזורי רך' },
-        { presetId: 'wiggle', params: { a: 1, w: 6 }, duration: 5.5, caption: 'הרטט האינסופי — אפקט הוואו!' }
+        { presetId: 'quadratic', params: { a: 0.5, p: 0, k: 0 }, duration: 4.5, caption: 'פרבולה עם מינימום בראשית' },
+        { presetId: 'quadratic', params: { a: -0.5, p: 0, k: 0 }, duration: 4.5, caption: 'שיקוף ביחס לציר האופקי · מקסימום בראשית' },
+        { presetId: 'quadratic', params: { a: 0.5, p: -3, k: 0 }, duration: 4.4, caption: 'פרבולה שנקודת המינימום שלה שלוש יחידות משמאל לראשית' },
+        { presetId: 'quadratic', params: { a: 1, p: 1, k: -4 }, duration: 5.5, caption: 'שתי נקודות אפס · מינוס אחת ושלוש' }
       ]
     },
     mathMotion: {
@@ -5554,1140 +5590,428 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 /* === js/data/course-curriculum.js === */
 (function (root) {
   'use strict';
-
   const NS = (root.SoundMath = root.SoundMath || {});
-
+  // Keep inline formulas left-to-right even in plain-text labels and announcements.
+  const math = text => text.replace(/@([^@]+)@/g, '\u2066$1\u2069');
   const COURSE_UNITS = [
-    {
-      id: 'unitA',
-      title: 'יחידה א׳ · יסודות השמיעה',
-      grade: 'כיתה ז׳',
-      color: '#22c55e'
-    },
-    {
-      id: 'unitB',
-      title: 'יחידה ב׳ · פונקציה קווית ומערכות',
-      grade: 'כיתה ח׳',
-      color: '#38bdf8'
-    },
-    {
-      id: 'unitC',
-      title: 'יחידה ג׳ · קצב משתנה, פרבולה ושפיץ',
-      grade: 'כיתה ט׳',
-      color: '#facc15'
-    },
-    {
-      id: 'unitD',
-      title: 'יחידה ד׳ · משפחות מתקדמות וגמר',
-      grade: 'העשרה + MathMotion',
-      color: '#c084fc'
-    }
-  ];
-
-  const COURSE_LESSONS = [
-    // ==================== LESSON 1 ====================
-    {
-      id: 1,
-      unitId: 'unitA',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'גובה הצליל וקו האפס',
-      subtitle: 'גלו איך הפונקציה הקבועה y = b ומיקומה ביחס לציר האפס משפיעים על הצליל.',
-      badge: 'y = b',
-      objectives: [
-        'להבחין באוזן בין פונקציה חיובית לשלילית לפי גוון הצליל',
-        'לזהות פונקציה קבועה \u2066y = b\u2069 המקבילה לציר \u2066x\u2069 עם שיפוע \u2066m = 0\u2069',
-        'לדעת שלישר \u2066y = b\u2069 יש חיתוך יחיד עם ציר \u2066y\u2069 ב־\u2066(0, b)\u2069, ואין חיתוך עם ציר \u2066x\u2069 כש־\u2066b ≠ 0\u2069'
-      ],
-      keyPoints: [
-        'פונקציה קבועה <bdi dir="ltr">y = b</bdi> מקבילה לציר <bdi dir="ltr">x</bdi>, ושיפועה <bdi dir="ltr">m = 0</bdi> (תו אחד יציב)',
-        'נקודת חיתוך <strong>אחת בלבד</strong> עם ציר <bdi dir="ltr">y</bdi> ב־<bdi dir="ltr">(0, b)</bdi> — ואין חיתוך עם ציר <bdi dir="ltr">x</bdi> כש־<bdi dir="ltr">b ≠ 0</bdi>',
-        'גובה הצליל מייצג את ערך <bdi dir="ltr">y</bdi>, וגוון חם מסמן ערך שלילי (מתחת לציר <bdi dir="ltr">x</bdi>)'
-      ],
-      steps: [
-        {
-          type: 'listen',
-          label: '🎧 האזנה',
-          title: 'פונקציה קבועה',
-          instruction: 'הביטו בגרף ובחרו תחזית. אחר כך נגנו והשוו בין הצליל של הקו לצליל הייחוס.',
-          tip: 'צליל הייחוס מייצג את ציר האפס. פונקציה קבועה <bdi dir="ltr">y = b</bdi> מקבילה לציר <bdi dir="ltr">x</bdi>, שיפועה <bdi dir="ltr">m = 0</bdi>, ונקודת החיתוך היחידה עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, b)</bdi>.',
-          predict: {
-            question: 'איך יישמע הקו שבגרף כשננגן אותו משמאל לימין?',
-            options: ['צליל קבוע ויציב', 'צליל שהולך ועולה', 'צליל שהולך ויורד'],
-            correctIndex: 0,
-            reveal: 'הישר <bdi dir="ltr">y = b</bdi> מקביל לציר <bdi dir="ltr">x</bdi> ולכן שיפועו <bdi dir="ltr">m = 0</bdi>: הגובה אינו משתנה ושומעים תו אחד יציב. נקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, 2)</bdi>, וכש־<bdi dir="ltr">b ≠ 0</bdi> אין חיתוך עם ציר <bdi dir="ltr">x</bdi>.'
-          },
-          presetId: 'constant',
-          params: { c: 2 },
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: true,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'שנו את הגובה \u2066c\u2069 (\u2066b\u2069 במשוואה \u2066y = b\u2069) וחצו את קו האפס',
-          instruction: 'הורידו את המחוון \u2066c\u2069 (כלומר \u2066b\u2069 במשוואה \u2066y = b\u2069) אל מתחת לאפס (\u2066c < 0\u2069), עקבו בטבלה אחרי הערך הקבוע וההפרש \u2066Δy = 0\u2069, ולחצו על התווים הצבעוניים להשוואה.',
-          missionText: 'הורידו את \u2066c\u2069 (הקבוע \u2066b\u2069 ב־\u2066y = b\u2069) אל מתחת לציר \u2066x\u2069 (\u2066c < 0\u2069) כדי לשמוע את הגוון החם',
-          missionType: 'param_lt',
-          missionParam: 'c',
-          missionTarget: 0,
-          presetId: 'constant',
-          params: { c: 2 },
-          sliders: ['c'],
-          showMiniTable: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: true,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: true }
-          }
-        },
-        {
-          type: 'quiz',
-          label: '🎯 בדיקת הבנה',
-          title: 'זיהוי עיוור: מעל או מתחת לציר x?',
-          instruction: 'הקשיבו לצליל מאחורי הווילון הקולי ובחרו את התיאור המתאים לו.',
-          presetId: 'constant',
-          params: { c: -2.5 },
-          config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: true },
-          prompt: 'מה שמעתם עכשיו?',
-          options: [
-            'פונקציה קבועה שלילית (מתחת לציר x — צליל חם ונמוך)',
-            'פונקציה קבועה חיובית (מעל לציר x — צליל בהיר וגבוה)',
-            'פונקציה עולה בקצב קבוע',
-            'פונקציה יורדת בקצב קבוע'
-          ],
-          correctIndex: 0,
-          explanation: 'הגובה נותר קבוע לכל אורך המסע, והגוון החם עם הסאב-אוקטבה סימן שהוא מתחת לציר <bdi dir="ltr">x</bdi>: <bdi dir="ltr">f(x) = −2.5</bdi>.',
-          concept: 'sign',
-          optionFeedback: [
-            null,
-            'הגובה אכן נשאר קבוע, אבל הגוון היה חם ועמום עם צליל בס, סימן שהפונקציה מתחת לציר <bdi dir="ltr">x</bdi>. גוון בהיר שייך לערכים חיוביים.',
-            'בפונקציה עולה הצליל מטפס בהדרגה. כאן גובה הצליל לא השתנה בכלל לאורך כל המסע.',
-            'בפונקציה יורדת הצליל צונח בהדרגה. כאן הגובה נשאר יציב, ולכן קצב ההשתנות הוא אפס.'
-          ],
-          selfExplain: {
-            options: [
-              'כאן הגוון החם והגובה שמתחת לצליל הייחוס מתאימים לערך שלילי',
-              'כל פונקציה קבועה מקבלת רק ערכים חיוביים',
-              'עוצמת הצליל מגלה את השיפוע של הפונקציה'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 2 ====================
-    {
-      id: 2,
-      unitId: 'unitA',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'כיוון השינוי, סימן הפונקציה ורביעיית הקווים',
-      subtitle: 'איך נבדיל בין פונקציה יורדת לפונקציה שלילית, ובין ישר לקו אנכי?',
-      badge: 'כיוון ≠ סימן',
-      objectives: [
-        'להבחין בין חיוביות ושליליות (ביחס לציר \u2066x\u2069) לבין תחומי עלייה וירידה (ביחס לציר \u2066y\u2069)',
-        'למצוא חיתוך יחיד עם ציר \u2066y\u2069 ב־\u2066(0, b)\u2069 (הצבת \u2066x = 0\u2069), וחיתוך יחיד עם ציר \u2066x\u2069 ב־\u2066(x, 0)\u2069 כש־\u2066m ≠ 0\u2069 (הצבת \u2066y = 0\u2069)',
-        'להבדיל בין \u2066y = mx\u2069 (עוברת בראשית \u2066(0, 0)\u2069) לבין \u2066y = mx + b\u2069 כש־\u2066b ≠ 0\u2069 (אינה עוברת בראשית)'
-      ],
-      keyPoints: [
-        '<strong>חיוביות ושליליות</strong> נמדדות ביחס לציר <bdi dir="ltr">x</bdi> (גוון בהיר מול חם), ואילו <strong>תחומי עלייה וירידה</strong> נמדדים ביחס לציר <bdi dir="ltr">y</bdi> (גובה עולה מול יורד)',
-        'חיתוך יחיד עם ציר <bdi dir="ltr">y</bdi> ב־<bdi dir="ltr">(0, b)</bdi> (מציבים <bdi dir="ltr">x = 0</bdi>), וחיתוך יחיד עם ציר <bdi dir="ltr">x</bdi> ב־<bdi dir="ltr">(x, 0)</bdi> כש־<bdi dir="ltr">m ≠ 0</bdi> (מציבים <bdi dir="ltr">y = 0</bdi>)',
-        'ישר <bdi dir="ltr">y = mx</bdi> עובר תמיד בראשית <bdi dir="ltr">(0, 0)</bdi>; לעומתו, <bdi dir="ltr">y = mx + b</bdi> כש־<bdi dir="ltr">b ≠ 0</bdi> אינו עובר בראשית'
-      ],
-      steps: [
-        {
-          type: 'listen',
-          label: '🎧 האזנה',
-          title: 'מתי משתנה גוון הצליל?',
-          instruction: 'עקבו בעיניים אחרי הקו משמאל לימין. בחרו תחזית והקשיבו לשינוי בגוון.',
-          tip: '<strong>תחומי עלייה וירידה</strong> (ביחס לציר <bdi dir="ltr">y</bdi>) = כיוון הצליל · <strong>חיוביות ושליליות</strong> (ביחס לציר <bdi dir="ltr">x</bdi>) = גוון הצליל.',
-          predict: {
-            question: 'הקו בגרף יורד. מתי לדעתכם הגוון יתחלף מבהיר לחם?',
-            options: [
-              'כבר מההתחלה, כי הפונקציה יורדת',
-              'רק כשהקו חוצה את ציר x (ב-x = 2)',
-              'הגוון לא יתחלף בכלל'
-            ],
-            correctIndex: 1,
-            reveal: 'הגוון תלוי ב<strong>חיוביות ושליליות</strong> (ביחס לציר <bdi dir="ltr">x</bdi>), ולא בכיוון (<strong>תחומי עלייה וירידה</strong> ביחס לציר <bdi dir="ltr">y</bdi>). לכן הצליל יורד כל הזמן, אך הגוון מתחלף רק בחיתוך עם ציר <bdi dir="ltr">x</bdi> ב־<bdi dir="ltr">(2, 0)</bdi>.'
-          },
-          presetId: 'linear_dec',
-          params: { m: -1, b: 2 },
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'תפסו את נקודת האפס בגרירה ידנית',
-          instruction: 'גררו עם העכבר/אצבע על הגרף ועצרו בדיוק ברגע המעבר מחיובית לשלילית — חיתוך יחיד עם ציר \u2066x\u2069 ב־\u2066(2, 0)\u2069, שם נשמע ה״פינג״ (הצבת \u2066y = 0\u2069).',
-          missionText: 'גררו עם העכבר ועצרו ליד נקודת האפס (\u2066x ≈ 2\u2069)',
-          missionType: 'scrub_near_x',
-          missionTarget: 2,
-          missionTolerance: 0.45,
-          presetId: 'linear_dec',
-          params: { m: -1, b: 2 },
-          sliders: [],
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore_gallery',
-          label: '📐 רביעיית הקווים',
-          title: 'ארבעת הקווים שעל הלוח',
-          instruction: 'האזינו לכל ארבעת הקווים ושימו לב להבדל שבין ישרים עולים, יורדים, קבועים והקו האנכי \u2066x = 5\u2069.',
-          items: [
-            { presetId: 'linear_inc', params: { m: 1, b: 1 }, label: 'y = x + 1 (m > 0)', desc: 'שיפוע חיובי: פונקציה עולה, אינה עוברת בראשית (<bdi dir="ltr">b ≠ 0</bdi>).' },
-            { presetId: 'linear_dec', params: { m: -1, b: 2 }, label: 'y = −x + 2 (m < 0)', desc: 'שיפוע שלילי: יורדת, חיובית משמאל ל־<bdi dir="ltr">x = 2</bdi> ושלילית מימין.' },
-            { presetId: 'constant', params: { c: 4 }, label: 'y = 4 (m = 0)', desc: 'פונקציה קבועה: מקבילה לציר <bdi dir="ltr">x</bdi>, חיתוך יחיד עם ציר <bdi dir="ltr">y</bdi> <span style="white-space:nowrap">ב־<bdi dir="ltr">(0,&nbsp;4)</bdi>.</span>' },
-            { verticalLineX: 5, label: 'x = 5 · אינו פונקציה', desc: 'קו אנכי אינו פונקציה: לאותו קלט <bdi dir="ltr">x = 5</bdi> יש אינסוף ערכי <bdi dir="ltr">y</bdi>, ולכן כל הצלילים מתנגשים ברגע אחד!' }
-          ],
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'pairs',
-          label: '⚖️ השוואה',
-          title: 'הבחנה מהירה: עולה מול יורדת',
-          instruction: 'האזינו לשני הצלילים A ו-B, ובחרו איזה מהם מייצג שיפוע שלילי (יורדת).',
-          fnA: { presetId: 'linear_inc', params: { m: 0.75, b: -1 } },
-          fnB: { presetId: 'linear_dec', params: { m: -0.75, b: 1 } },
-          question: 'איזה צליל (A או B) מייצג פונקציה קווית יורדת?',
-          correct: 'B',
-          explanation: 'בישר היורד ערך הפונקציה קטן ככל שמתקדמים ימינה. סימן השיפוע שלילי גם כשהישר מעל ציר האפס.',
-          concept: 'direction',
-          wrongFeedback: 'בצליל שבחרתם הגובה טיפס משמאל לימין, ולכן השיפוע שלו חיובי. חפשו את הצליל שצונח בגובהו.',
-          selfExplain: {
-            options: [
-              'שיפוע שלילי = הצליל יורד בגובהו משמאל לימין',
-              'שיפוע שלילי = הגוון של הצליל חם',
-              'שיפוע שלילי = הצליל שקט יותר'
-            ],
-            correctIndex: 0
-          }
-        },
-        {
-          type: 'quiz',
-          label: '🎯 בדיקת הבנה',
-          title: 'בדיקת המלכודת הנפוצה בחטיבה',
-          instruction: 'האזינו לצליל המסתורי ובדקו מה קורה לו בחלקו השמאלי.',
-          presetId: 'linear_dec',
-          params: { m: -0.8, b: 1.5 },
-          config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-          prompt: 'איזה משפט מתאר נכון את הפונקציה לפני הפינג (חציית ציר x)?',
-          options: [
-            'היא יורדת בגובה — אבל עדיין חיובית (בהירה)',
-            'היא עולה בגובה והופכת שלילית',
-            'פונקציה יורדת היא תמיד שלילית',
-            'אין לה נקודת חיתוך עם ציר x'
-          ],
-          correctIndex: 0,
-          explanation: 'פונקציה יכולה לרדת (שיפוע שלילי) ועדיין להיות חיובית (מעל ציר <bdi dir="ltr">x</bdi>) — שומעים גם ירידה בגובה וגם צליל בהיר עד <bdi dir="ltr">x ≈ 1.88</bdi>.',
-          concept: 'direction',
-          optionFeedback: [
-            null,
-            'הצליל ירד בגובהו, לא עלה. כיוון התנועה של הצליל מראה את כיוון הפונקציה.',
-            'זו התפיסה השגויה הנפוצה ביותר! ״יורדת״ מתארת כיוון, ו״שלילית״ מתארת מיקום מתחת לציר <bdi dir="ltr">x</bdi>. בחלק השמאלי הצליל ירד אבל נשאר בהיר, כלומר חיובי.',
-            'שמעתם ״פינג״ באמצע המסע וגוון שהתחלף מבהיר לחם. זו בדיוק נקודת החיתוך עם ציר <bdi dir="ltr">x</bdi>.'
-          ],
-          selfExplain: {
-            options: [
-              'כיוון הצליל מראה עלייה או ירידה, והגוון מראה חיובי או שלילי. אלה שני מאפיינים נפרדים',
-              'פונקציה יורדת תמיד מתחילה מעל ציר x',
-              'ה״פינג״ נשמע רק כשהפונקציה משנה כיוון'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 3 ====================
-    {
-      id: 3,
-      unitId: 'unitB',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'השיפוע m ומציאת הייצוג האלגברי',
-      subtitle: 'משווים את השינוי בגובה הצליל להפרשים בטבלה, ובונים משוואת ישר מנקודות ומשיפוע.',
-      badge: 'y = mx + b',
-      objectives: [
-        'לקשר בין השיפוע m לבין המרווח המוזיקלי הקבוע Δy בצעדים שווים של Δx = 1',
-        'לחשב את השיפוע בעזרת m = (y₂ − y₁) / (x₂ − x₁) ולהציב כדי למצוא את b',
-        'להבדיל בין y = mx לבין y = mx + b כש־b ≠ 0 ולכוונן ישר לפי שמיעה'
-      ],
-      keyPoints: [
-        '<bdi dir="ltr">m = (y₂ − y₁) / (x₂ − x₁)</bdi> הוא השינוי החתום בערך הפונקציה בכל צעד <bdi dir="ltr">Δx = 1</bdi> — בפונקציה קווית <bdi dir="ltr">Δy</bdi> קבוע',
-        'למציאת <bdi dir="ltr">b</bdi> מציבים נקודה ואת <bdi dir="ltr">m</bdi> בנוסחה <bdi dir="ltr">b = y₁ − m · x₁</bdi>, ונקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, b)</bdi>',
-        'הישר <bdi dir="ltr">y = mx</bdi> עובר בראשית <bdi dir="ltr">(0, 0)</bdi>; לעומתו, <bdi dir="ltr">y = mx + b</bdi> כש־<bdi dir="ltr">b ≠ 0</bdi> אינו עובר בראשית'
-      ],
-      steps: [
-        {
-          type: 'listen',
-          label: '🎧 האזנה',
-          title: 'צעד אחד בכל פעימה',
-          instruction: 'בכל פעימה מתקדמים יחידה אחת ימינה. חזו מה תשמעו ובדקו אחר כך את ההפרשים בטבלה.',
-          tip: 'במיפוי הרציף של השיעור, עלייה ביחידה אחת ב־y מעלה את הצליל בשני חצאי טון. אפשר להשוות במעבדה לסולם דו מז׳ור, שבו המרווחים שונים.',
-          predict: {
-            question: 'בכל פעימה x גדל ב־1. מה יקרה למרווח בין תו לתו?',
-            options: ['המרווח יהיה זהה בכל צעד', 'המרווחים ילכו ויגדלו', 'המרווחים ילכו ויקטנו'],
-            correctIndex: 0,
-            reveal: 'בישר הקצב קבוע: בכל צעד y גדל באותו שיעור (Δy = m), ולכן הצליל מטפס במדרגות שוות.'
-          },
-          presetId: 'linear_inc',
-          params: { m: 1, b: -1 },
-          showMiniTable: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'steps',
-            anchor: false,
-            signTimbre: true,
-            earcons: false,
-            metronome: true,
-            layers: { showKeyPoints: true, showSteps: true, showSignZones: false, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'מה קורה כשמכפילים את השיפוע?',
-          instruction: 'השאירו את b קבוע. נגנו עם m = 1 ושוב עם m = 2. השוו את שני הערכים הראשונים של Δy בכל טבלה.',
-          missionText: 'העלו את השיפוע ל-m = 2 (או יותר) והאזינו למרווחים',
-          missionType: 'param_gte',
-          missionParam: 'm',
-          missionTarget: 2,
-          presetId: 'linear_inc',
-          params: { m: 1, b: 0 },
-          sliders: ['m', 'b'],
-          showMiniTable: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'steps',
-            anchor: false,
-            signTimbre: true,
-            earcons: false,
-            metronome: true,
-            layers: { showKeyPoints: true, showSteps: true, showSignZones: false, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'build_linear',
-          label: '🧮 משוואה',
-          title: 'מציאת הייצוג האלגברי של ישר',
-          instruction: 'בחרו מסלול (2 נקודות או נקודה ושיפוע), מצאו את m ואת b, ובנו את הישר המלא כדי לשמוע אותו פוגע בנקודות!',
-          concept: 'slope',
-          challenges: [
-            { id: 'two_pts_1', mode: 'two_points', label: '2 נקודות · עולה', p1: { x: -2, y: -1 }, p2: { x: 2, y: 3 } },
-            { id: 'two_pts_2', mode: 'two_points', label: '2 נקודות · יורד', p1: { x: -1, y: 4 }, p2: { x: 1, y: 0 } },
-            { id: 'pt_slope_1', mode: 'point_slope', label: 'נקודה ושיפוע', p1: { x: 2, y: 1 }, m: -1 }
-          ]
-        },
-        {
-          type: 'tune',
-          label: '🎯 כיוון באוזן',
-          title: 'מכווני הצלילים: בנו ישר זהה למטרה',
-          instruction: 'האזינו ליעד המוסתר, כוונו את m (קצב העלייה) ואת b (ערך הפונקציה באפס), ולחצו ״בדוק התאמה״. האחוזים לא נחשפים בזמן הגרירה!',
-          presetId: 'linear_inc',
-          targetParams: { m: 0.75, b: -1 },
-          startParams: { m: 0.25, b: 2 },
-          hint: 'האם צליל המטרה עולה מהר יותר או לאט יותר מהצליל שלכם?',
-          concept: 'slope'
-        }
-      ]
-    },
-
-    // ==================== LESSON 4 ====================
-    {
-      id: 4,
-      unitId: 'unitB',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'שני קולות, שני ישרים',
-      subtitle: 'בדקו מה אפשר ללמוד מהמרווח בין שני צלילים.',
-      badge: 'f(x) = g(x)',
-      objectives: [
-        'לזהות באוזן ישרים מקבילים לפי מרווח קבוע',
-        'לזהות נקודת חיתוך כרגע של אוניסון',
-        'לקבוע לפי השמיעה כמה פתרונות יש למערכת'
-      ],
-      keyPoints: [
-        'אוניסון = <bdi dir="ltr">f(x) = g(x)</bdi> = פתרון המערכת',
-        'שיפועים שווים וחיתוכים שונים עם ציר y נותנים ישרים מקבילים ללא פתרון.',
-        'ישרים בעלי שיפועים שונים נפגשים פעם אחת. שני ישרים זהים חולקים את כל הנקודות.'
-      ],
-      steps: [
-        {
-          type: 'duet_listen',
-          label: '🎧 דואט א׳',
-          title: 'ישרים מקבילים: מרווח קבוע לעד',
-          instruction: 'לשני הישרים שיפוע שווה וחיתוכים שונים עם ציר y. נגנו ובדקו אם המרווח נשמר כאשר שני הצלילים בטווח.',
-          fnA: { presetId: 'linear_inc', params: { m: 0.75, b: 1.75 } },
-          fnB: { presetId: 'linear_inc', params: { m: 0.75, b: -1.75 } },
-          config: { scaleMode: 'continuous' }
-        },
-        {
-          type: 'duet_listen',
-          label: '🎧 דואט ב׳',
-          title: 'שני קולות בשיפועים שונים',
-          instruction: 'השוו את המשוואות וחזו כמה פעמים תשמעו את שני הקולות באותו גובה. בדקו בהאזנה.',
-          predict: {
-            question: 'לשני הישרים בגרף יש שיפועים שונים. מה תשמעו בדואט?',
-            options: [
-              'שני הקולות ייפגשו בתו אחד (אוניסון) פעם אחת',
-              'הקולות לא ייפגשו לעולם',
-              'הקולות ייפגשו פעמיים'
-            ],
-            correctIndex: 0,
-            reveal: 'שיפועים שונים פירושם שהמרווח בין הקולות משתנה, ולכן בנקודה אחת הוא נסגר לאוניסון. זהו הפתרון היחיד של המערכת.'
-          },
-          fnA: { presetId: 'linear_inc', params: { m: 0.5, b: 1 } },
-          fnB: { presetId: 'linear_inc', params: { m: 1.5, b: -1 } },
-          config: { scaleMode: 'continuous' }
-        },
-        {
-          type: 'quiz',
-          label: '🎯 בדיקת הבנה',
-          title: 'פתרון מערכת משוואות באוזניים בלבד',
-          instruction: 'האזינו לדואט המסתורי (שני קולות במקביל). האם הם נפגשו?',
-          duetQuiz: true,
-          fnA: { presetId: 'linear_inc', params: { m: 0.5, b: 1.5 } },
-          fnB: { presetId: 'linear_inc', params: { m: 0.5, b: -2 } },
-          config: { scaleMode: 'continuous' },
-          prompt: 'מה שמעתם בדואט המסתורי?',
-          options: [
-            'מרווח הרמוני קבוע ללא אוניסון — ישרים מקבילים (0 פתרונות)',
-            'אוניסון יחיד בנקודה אחת — ישרים נחתכים',
-            'שני אוניסונים — פרבולה וישר',
-            'אחד הקולות שתק בחצי השמאלי'
-          ],
-          correctIndex: 0,
-          explanation: 'שני הקולות טיפסו בדיוק באותו קצב ושמרו על אותו מרווח לכל אורך הדרך — לכן אין להם נקודת חיתוך.',
-          concept: 'system',
-          optionFeedback: [
-            null,
-            'באוניסון שני הקולות מתלכדים לתו אחד ונשמע פעמון. כאן המרווח בין הקולות נשאר קבוע כל הזמן ולא נסגר.',
-            'שני אוניסונים אפשריים רק כשאחת הפונקציות מתעקלת, כמו פרבולה. שני ישרים שונים נפגשים לכל היותר פעם אחת.',
-            'שני הקולות נשמעו לאורך כל הציר. במערכת הזאת גם ערכים מחוץ לטווח השמע עשויים לגרום לשקט.'
-          ],
-          selfExplain: {
-            options: [
-              'לישרים האלה שיפועים שווים וחיתוכים שונים עם ציר y, ולכן אין להם נקודה משותפת',
-              'כל שני ישרים נחתכים בדיוק פעם אחת',
-              'ישרים מקבילים נפגשים בקצה הגרף'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 5 ====================
-    {
-      id: 5,
-      unitId: 'unitC',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'הפרבולה, נקודת הקיצון וההזזה האופקית',
-      subtitle: 'גלו את נקודת הקיצון, הזוגות הסימטריים והסיבה ש־(x + 3)² מזיזה שמאלה.',
-      badge: 'a(x−p)² + k',
-      objectives: [
-        'להבחין בין נקודת קיצון מינימלית (פרבולה ״מחייכת״, \u2066a > 0\u2069) לבין נקודת קיצון מקסימלית (״בוכה״, \u2066a < 0\u2069)',
-        'להבין שהמעבר בין תחומי העלייה והירידה מתרחש בדיוק בנקודת הקיצון',
-        'לזהות זוגות סימטריים \u2066f(p − d) = f(p + d)\u2069 ולדעת ש־\u20660.5(x + 3)²\u2069 מזיזה את הגרף שמאלה ל־\u2066x = −3\u2069'
-      ],
-      keyPoints: [
-        '<strong>נקודת קיצון מינימלית</strong> מתקבלת בפרבולה ״מחייכת״ (<bdi dir="ltr">a &gt; 0</bdi>) ו<strong>נקודת קיצון מקסימלית</strong> בפרבולה ״בוכה״ (<bdi dir="ltr">a &lt; 0</bdi>)',
-        '<strong>המעבר בין תחומי העלייה והירידה מתרחש בדיוק בנקודת הקיצון</strong> — שם <bdi dir="ltr">|Δy|</bdi> מינימלי והצליל מאט לפני ההיפוך',
-        '<strong>זוגות סימטריים:</strong> <bdi dir="ltr">f(p − d) = f(p + d)</bdi> — עבור <bdi dir="ltr">y</bdi> שמעל המינימום או מתחת למקסימום יש שני ערכי <bdi dir="ltr">x</bdi>, ובקודקוד ערך <bdi dir="ltr">x</bdi> יחיד',
-        '<strong>הזזה אופקית:</strong> <bdi dir="ltr">0.5(x + 3)²</bdi> מזיזה את הגרף <strong>שמאלה</strong> ל־<bdi dir="ltr">x = −3</bdi>'
-      ],
-      steps: [
-        {
-          type: 'listen',
-          label: '🎧 האזנה',
-          title: 'מדרגות Δx = 1 בפרבולה',
-          instruction: 'בכל צעד x גדל ביחידה אחת. חזו איך ישתנה גודל הקפיצה בגובה הצליל סביב נקודת הקיצון.',
-          tip: 'השוו בין העמודות בטבלה. Δy כולל סימן. גודל הקפיצה הוא הערך המוחלט שלו — ושימו לב לזוגות הסימטריים משני צדי הקודקוד!',
-          predict: {
-            question: 'מה יקרה לגודל הקפיצות בין תווים סמוכים, כלומר לערך המוחלט של Δy?',
-            options: [
-              'גודל הקפיצות יישאר קבוע, כמו בישר',
-              'הקפיצות יקטנו לקראת הקודקוד ויגדלו אחריו',
-              'הקפיצות ילכו ויגדלו לאורך כל הדרך'
-            ],
-            correctIndex: 1,
-            reveal: 'ההפרשים החתומים גדלים בכל צעד ב־<bdi dir="ltr">0.8</bdi>. השינוי בין תחום הירידה לעלייה מתרחש בדיוק בנקודת הקיצון (<bdi dir="ltr">x = 0</bdi>), וזוגות סימטריים <bdi dir="ltr">f(−d) = f(+d)</bdi> משמיעים אותו תו בדיוק.'
-          },
-          presetId: 'quadratic',
-          params: { a: 0.4, p: 0, k: -1 },
-          showMiniTable: true,
-          showSymmetryPairs: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'steps',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: true,
-            layers: { showKeyPoints: true, showSteps: true, showSignZones: false, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'הפכו נקודת קיצון מינימלית למקסימלית',
-          instruction: 'הזיזו את הפרמטר \u2066a\u2069 אל מתחת לאפס (\u2066a < 0\u2069) והקשיבו איך פרבולה ״מחייכת״ הופכת ל״בוכה״ — ועקבו בטבלה אחרי הזוגות הסימטריים!',
-          missionText: 'שנו את \u2066a\u2069 לערך שלילי (\u2066a < 0\u2069) וצרו פרבולה עם מקסימום',
-          missionType: 'param_lt',
-          missionParam: 'a',
-          fadeLayers: ['showKeyPoints', 'showSignZones'],
-          missionTarget: 0,
-          presetId: 'quadratic',
-          params: { a: 0.4, p: 0, k: -1 },
-          sliders: ['a', 'p', 'k'],
-          showMiniTable: true,
-          showSymmetryPairs: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'duet_listen',
-          label: '🎧 הזזה אופקית',
-          title: 'הזזה אופקית: \u2066x²\u2069 מול \u2066(x + 3)²\u2069',
-          instruction: 'האזינו לשתי פרבולות זהות בצורתן: האחת סביב \u2066x = 0\u2069 והשנייה עם \u2066+3\u2069 בתוך הסוגריים. חזו מה יקרה לקודקוד.',
-          predict: {
-            question: 'איזו פרבולה תגיע לנקודת הקיצון (הצליל הנמוך ביותר) מוקדם יותר?',
-            options: [
-              '\u20660.5(x + 3)²\u2069 — מוקדם יותר, ב־\u2066x = −3\u2069 (הזזה שמאלה)',
-              '\u20660.5(x + 3)²\u2069 — מאוחר יותר, ב־\u2066x = +3\u2069 (הזזה ימינה)',
-              'שתיהן יגיעו לקודקוד באותו רגע (\u2066x = 0\u2069)'
-            ],
-            correctIndex: 0,
-            reveal: 'הביטוי <bdi dir="ltr">(x + 3)²</bdi> שווה <bdi dir="ltr">0</bdi> כאשר <bdi dir="ltr">x + 3 = 0</bdi>, כלומר ב־<bdi dir="ltr">x = −3</bdi>. לכן <bdi dir="ltr">0.5(x + 3)²</bdi> מזיזה את הגרף 3 יחידות <strong>שמאלה</strong> ומגיעה לנקודת הקיצון 3 יחידות מוקדם יותר!'
-          },
-          fnA: { presetId: 'quadratic', params: { a: 0.5, p: 0, k: 0 } },
-          fnB: { presetId: 'quadratic', params: { a: 0.5, p: -3, k: 0 } },
-          config: { scaleMode: 'continuous' }
-        },
-        {
-          type: 'sketch_quiz',
-          label: '✏️ שרבוט + חידה',
-          title: 'ציירו את המנגינה באצבע ואז זהו את הקודקוד',
-          instruction: 'האזינו לצליל הסטריאו, ציירו על הווילון הקולי את תנועת הצליל (שיטת קודאי), ובחרו היכן נמצא הקודקוד!',
-          presetId: 'quadratic',
-          params: { a: 0.35, p: 2, k: -2 },
-          config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-          prompt: 'היכן נמצאת נקודת הקודקוד (ההיפוך) של הפרבולה?',
-          options: [
-            'מימין לציר y (x = +2)',
-            'משמאל לציר y (x = −2)',
-            'בדיוק במרכז (x = 0)',
-            'אין נקודת היפוך'
-          ],
-          correctIndex: 0,
-          explanation: 'חלפה למעלה ממחצית הדרך לפני רגע ההאטה וההיפוך בצד ימין של הסטריאו — הקודקוד ב־<bdi dir="ltr">(2, −2)</bdi>.',
-          concept: 'vertex',
-          optionFeedback: [
-            null,
-            'הסטריאו מגלה את המיקום: רגע ההאטה וההיפוך נשמע באוזן ימין, ולכן x חיובי.',
-            'אם הקודקוד היה במרכז, ההיפוך היה נשמע באמצע המסע, בדיוק בין שתי האוזניים. כאן הוא הגיע מאוחר יותר, מימין.',
-            'לכל פרבולה יש קודקוד אחד. שמעתם את הצליל יורד, מאט, ואז עולה שוב: זה ההיפוך.'
-          ],
-          selfExplain: {
-            options: [
-              'בקודקוד קצב השינוי מתאפס, ולכן הצליל מאט לפני שהוא מתהפך',
-              'הקודקוד הוא תמיד הנקודה הגבוהה ביותר בגרף',
-              'הקודקוד נמצא תמיד על ציר y'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 6 ====================
-    {
-      id: 6,
-      unitId: 'unitC',
-      track: 'enrichment',
-      trackLabel: 'העשרה לתיכון',
-      title: 'בין פנייה חלקה לפינה חדה',
-      subtitle: 'השוו בין הפרבולה לגרף הערך המוחלט בעזרת צליל.',
-      badge: 'x² מול |x|',
-      objectives: [
-        'להבחין באוזן בין עיקול חלק (x²) לבין שפיץ חד (|x|)',
-        'להסביר למה ל-|x| אין משיק יחיד בנקודה x = 0',
-        'לקשר בין שינוי פתאומי בשיפוע לבין שינוי פתאומי בצליל'
-      ],
-      keyPoints: [
-        'בפרבולה השיפוע משתנה בהדרגה ומגיע ל-0 בקודקוד',
-        'בערך מוחלט השיפוע קופץ מ-<bdi dir="ltr">−1</bdi> ל-<bdi dir="ltr">+1</bdi> בבת אחת',
-        'שפיץ = אין משיק יחיד'
-      ],
-      steps: [
-        {
-          type: 'duet_listen',
-          label: '🎧 דואט השוואה',
-          title: 'כיצד משתנה הכיוון ליד נקודת המינימום?',
-          instruction: 'השוו בין שתי הפונקציות ליד מרכז הגרף. חזו מה יקרה לגובה של כל צליל לקראת שינוי הכיוון.',
-          predict: {
-            question: 'הביטו בשני הגרפים סביב x = 0. מה ההבדל שתשמעו?',
-            options: [
-              'הפרבולה תאט בהדרגה, והערך המוחלט יתהפך בבת אחת',
-              'שני הצלילים יתהפכו בדיוק באותה צורה',
-              'הערך המוחלט יאט בהדרגה, והפרבולה תתהפך בחדות'
-            ],
-            correctIndex: 0,
-            reveal: 'בפרבולה גודל השיפוע קטן בהדרגה עד 0, ולכן הצליל מאט. בערך המוחלט השיפוע קופץ מ-−1 ל-+1, ולכן ההיפוך חד ומיידי.'
-          },
-          fnA: { presetId: 'quadratic', params: { a: 0.35, p: 0, k: -1 } },
-          fnB: { presetId: 'abs', params: { a: 1.0, p: 0, k: -1 } },
-          config: { scaleMode: 'continuous' }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'בדקו את השיפוע בנקודת השפיץ x = 0',
-          instruction: 'גררו את הסמן אל x = 0 (או פתחו רמז חזותי ולחצו על השורה x = 0 בטבלה). ראו איך המערכת מזהה שאין שם משיק יחיד!',
-          missionText: 'עצרו על נקודת השפיץ (x ≈ 0) וצפו בחיווי ⚡ שפיץ חד',
-          missionType: 'scrub_near_x',
-          missionTarget: 0,
-          missionTolerance: 0.14,
-          fadeLayers: ['showKeyPoints', 'showSignZones'],
-          fadeTable: true,
-          presetId: 'abs',
-          params: { a: 1, p: 0, k: 0 },
-          sliders: [],
-          showMiniTable: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: true, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'pairs',
-          label: '⚖️ השוואה',
-          title: 'מבחן אוזניים: מי הפרבולה ומי הערך המוחלט?',
-          instruction: 'האזינו ל-A ול-B בזהירות סביב נקודת המינימום.',
-          fnA: { presetId: 'abs', params: { a: 0.9, p: 0, k: -1 } },
-          fnB: { presetId: 'quadratic', params: { a: 0.35, p: 0, k: -1 } },
-          question: 'איזה צליל הוא פרבולה חלקה (x²) עם האטה ברורה בקודקוד?',
-          correct: 'B',
-          explanation: 'בפרבולה קצב השינוי מתקרב לאפס לפני העלייה. בגרף הערך המוחלט הפנייה חדה.',
-          concept: 'corner',
-          wrongFeedback: 'בצליל שבחרתם ההיפוך היה חד ומיידי, בלי רגע של האטה. זה הסימן של ערך מוחלט ושל שפיץ.',
-          selfExplain: {
-            options: [
-              'בפרבולה השיפוע משתנה ברציפות ומגיע לאפס. בגרף הערך המוחלט שבשאלה הוא משתנה בבת אחת ממינוס 0.9 לפלוס 0.9.',
-              'לערך מוחלט אין נקודת מינימום',
-              'פרבולה עולה מהר יותר מערך מוחלט בכל נקודה'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 7 ====================
-    {
-      id: 7,
-      unitId: 'unitD',
-      track: 'enrichment',
-      trackLabel: 'העשרה לתיכון',
-      title: 'גבולות, קטיעות וגלים',
-      subtitle: 'חקרו את הקשר בין צליל, תחום הגדרה ומחזוריות.',
-      badge: '2ln(x) · 2/x · sin · 1.5ˣ',
-      objectives: [
-        'להבחין בין נקודה מחוץ לתחום ההגדרה לבין ערך מחוץ לטווח השמע',
-        'לקשר את התנהגות הגרף ליד אסימפטוטה אנכית לקטיעה בצליל',
-        'להבחין בין מחזוריות רכה (sin) לבין ״שיגורים״ (tan)'
-      ],
-      keyPoints: [
-        'כשאין צליל בודקים את הנוסחה ואת ערך הפונקציה. ייתכן שערך מוגדר יצא מטווח השמע.',
-        'למשל, הפונקציה <bdi dir="ltr">2/x</bdi> אינה מוגדרת באפס, אך ב־<bdi dir="ltr">x = 0.1</bdi> ערכה 20 והיא מושתקת.',
-        '<bdi dir="ltr">sin</bdi> עולה ויורדת ברכות, <bdi dir="ltr">tan</bdi> משגרת שוב ושוב'
-      ],
-      steps: [
-        {
-          type: 'explore_gallery',
-          label: '🎛️ גלריית האזנה',
-          title: '4 התנהגויות קוליות מיוחדות',
-          instruction: 'נגנו כל אחת מארבע הפונקציות עד הסוף. נסו את הלוגריתם בנקודה שלילית ואת הפונקציה המעריכית בקצה הימני. מה מראה הערך של y בכל מקרה?',
-          fadeLayers: ['showKeyPoints', 'showSignZones'],
-          items: [
-            { presetId: 'ln', params: { a: 2, k: 0 }, label: '2ln(x)', desc: 'תחום הגדרה x > 0: שקט מוחלט בכל החצי השמאלי!' },
-            { presetId: 'reciprocal', params: { a: 2, k: 0 }, label: '2/x', desc: 'אסימפטוטה אנכית ב-x = 0: הפסקת צליל וקפיצה ממעמקים לגובה.' },
-            { presetId: 'sine', params: { A: 2.5, w: 1.2, k: 0 }, label: '2.5sin(1.2x)', desc: 'מחזוריות רכה: המנגינה חוזרת על עצמה בקצב קבוע.' },
-            { presetId: 'exp', params: { a: 1, b: 1.5, k: 0 }, label: '1.5ˣ', desc: 'הגובה עולה בקצב גובר. הצליל דועך מחוץ לטווח, והפונקציה עדיין מוגדרת.' }
-          ],
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'pairs',
-          label: '⚖️ השוואה',
-          title: 'לאיזה גרף יש ענף משמאל לאפס?',
-          instruction: 'האזינו ל-A ול-B וגלו איזו מהן אינה מוגדרת כלל עבור x ≤ 0.',
-          fnA: { presetId: 'reciprocal', params: { a: 2, k: 0 } },
-          fnB: { presetId: 'ln', params: { a: 2, k: 0 } },
-          question: 'איזה צליל מייצג את הפונקציה הלוגריתמית?',
-          correct: 'B',
-          explanation: 'הלוגריתם אינו מוגדר עבור x קטן מאפס או שווה לו. בפונקציה ההופכית רק האפס מחוץ לתחום, אבל גם ערכים קרובים לאפס חורגים מטווח השמע.',
-          concept: 'domain',
-          wrongFeedback: 'למספרים שליליים יש הופכי. לעומת זאת, הלוגריתם הממשי מוגדר רק למספרים חיוביים. בדקו את שתי הנוסחאות במינוס אחת.',
-          selfExplain: {
-            options: [
-              'תחום ההגדרה של ln הוא x > 0, ולכן משמאל ל-0 אין צליל בכלל',
-              'הפונקציה 2/x לא מוגדרת בכל החצי השמאלי',
-              'ln תמיד שלילית ולכן שקטה'
-            ],
-            correctIndex: 0
-          }
-        },
-        {
-          type: 'quiz',
-          label: '🎯 בדיקת הבנה',
-          title: 'זיהוי עיוור: מי ״משגרת״ שוב ושוב?',
-          instruction: 'הקשיבו לפונקציה המסתורית ונסו לזהות את סוג ההתנהגות שלה.',
-          presetId: 'tan',
-          params: { a: 0.9, w: 0.6 },
-          config: { scaleMode: 'continuous', signTimbre: true, earcons: false, anchor: false },
-          prompt: 'איזו פונקציה יוצרת סדרה של ״שיגורים״ עולים עם אסימפטוטות אנכיות?',
-          options: [
-            'פונקציית טנגנס a·tan(ωx)',
-            'גל סינוס מחזורי A·sin(ωx)',
-            'פונקציה מעריכית eˣ',
-            'פרבולה x²'
-          ],
-          correctIndex: 0,
-          explanation: 'טנגנס היא מחזורית אך כוללת אסימפטוטות בכל מקום שבו cos(ωx) = 0.',
-          concept: 'domain',
-          optionFeedback: [
-            null,
-            'גם סינוס מחזורי, אבל הוא עולה ויורד ברכות בין שני גבהים קבועים. כאן הצליל המריא ונקטע שוב ושוב: אלה האסימפטוטות.',
-            'פונקציה מעריכית ממריאה פעם אחת בלבד, בצד ימין. כאן ההמראה חזרה על עצמה כמה פעמים.',
-            'לפרבולה יש שינוי כיוון אחד בלבד. כאן היו קטיעות חוזרות.'
-          ],
-          selfExplain: {
-            options: [
-              'טנגנס לא מוגדרת בכל נקודה שבה cos(ωx) = 0, ולכן הצליל נקטע ומתחיל מחדש',
-              'טנגנס עולה פעם אחת בלבד לאורך כל הציר',
-              'אסימפטוטה אנכית נשמעת כתו קבוע וארוך'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 8 ====================
-    {
-      id: 8,
-      unitId: 'unitD',
-      track: 'enrichment',
-      trackLabel: 'העשרה לתיכון',
-      title: 'תנודות ומבחן סיום',
-      subtitle: 'חקרו את התנהגות הפונקציה ליד האפס ובדקו מה למדתם.',
-      badge: 'x·sin(ω/x)',
-      objectives: [
-        'לחקור את גובה הצליל בסביבת האפס ולקשר אותו לגבולות של ערכי הפונקציה',
-        'לזהות משפחות של פונקציות בשאלות שמיעה',
-        'לבחור נושא לחזרה בעזרת תוצאות התרגול'
-      ],
-      steps: [
-        {
-          type: 'explore',
-          label: '🎧 אפקט הוואו',
-          title: 'מה קורה לתנודות סמוך לאפס?',
-          instruction: 'חזו מה תשמעו ליד מרכז הגרף. האזינו, ואז שנו את הפרמטר ובדקו מה השתנה.',
-          missionText: 'העלו את דחיסות התנודות ל-ω ≥ 8 והאזינו שוב',
-          missionType: 'param_gte',
-          missionParam: 'w',
-          missionTarget: 8,
-          predict: {
-            question: 'מה יקרה לגובה הצליל ככל שמתקרבים ל-x = 0?',
-            options: [
-              'התנודות יתגברו והצליל יקפוץ לגבהים',
-              'התנודות יתכווצו והצליל יתקרב לתו של y = 0',
-              'הצליל ייעלם לגמרי'
-            ],
-            correctIndex: 1,
-            reveal: 'מחוץ לאפס מתקיים <bdi dir="ltr">|x·sin(ω/x)| ≤ |x|</bdi>. לכן הגבול הוא אפס והגובה מתקרב לתו הייחוס. הביטוי המקורי אינו מוגדר באפס. במעבדה הגדרנו שם ערך אפס כהמשך רציף.'
-          },
-          presetId: 'wiggle',
-          params: { a: 1, w: 6 },
-          sliders: ['w'],
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: false,
-            metronome: false,
-            layers: { showKeyPoints: false, showSteps: false, showSignZones: false, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'final_exam',
-          label: '🏆 מבחן סיום',
-          title: 'מבחן שמיעה דינמי (4 שאלות)',
-          instruction: 'ארבע שאלות שמיעה הן מדגם קצר של נושאים. אפשר להאזין שוב לפני הבחירה.'
-        },
-        {
-          type: 'graduation',
-          label: '📊 סיכום אישי',
-          title: 'התקדמות והמלצות לתרגול',
-          instruction: 'בדקו אילו שלבים כבר ביצעתם ולאילו נושאים תרצו לחזור.'
-        }
-      ]
-    }
+    { id: 'unitA', title: 'יחידה א׳ · קריאת גרפים', grade: 'כיתה ח׳', color: '#22c55e' },
+    { id: 'unitB', title: 'יחידה ב׳ · ישרים ומערכות', grade: 'כיתה ח׳', color: '#38bdf8' },
+    { id: 'unitC', title: 'יחידה ג׳ · חקר פרבולות', grade: 'כיתה ט׳', color: '#facc15' },
+    { id: 'unitD', title: 'יחידה ד׳ · משוואות ויישומים', grade: 'כיתה ט׳', color: '#c084fc' }
   ];
 
   const CONCEPT_META = [
-    { id: 'sign', title: 'סימן וגוון (מעל/מתחת לציר x)', lessonId: 1 },
-    { id: 'direction', title: 'כיוון מול סימן (עלייה/ירידה ≠ חיוביות)', lessonId: 2 },
-    { id: 'slope', title: 'שיפוע כמרווח קבוע (<bdi dir="ltr">m</bdi> ו-<bdi dir="ltr">Δy</bdi>)', lessonId: 3 },
-    { id: 'system', title: 'מערכות משוואות ואוניסון (f = g)', lessonId: 4 },
-    { id: 'vertex', title: 'קצב משתנה וקודקוד פרבולה', lessonId: 5 },
-    { id: 'corner', title: 'עיקול חלק מול שפיץ חד (|x|)', lessonId: 6 },
-    { id: 'domain', title: 'תחום הגדרה, אסימפטוטות ומחזוריות', lessonId: 7 }
-  ];
+    ['value', 'ערך הפונקציה וקריאת טבלה'],
+    ['direction', 'חיתוך עם הצירים ותחומי חיוביות ושליליות'],
+    ['slope', 'שיפוע ומשוואת ישר'],
+    ['system', 'מערכות משוואות והשוואת ישרים'],
+    ['vertex', 'סימטריה, קיצון ותחומי עלייה וירידה'],
+    ['shift', 'הזזות והצגה קודקודית'],
+    ['roots', 'ייצוגים, נקודות אפס וסימן הפרבולה'],
+    ['model', 'חיתוך גרפים ויישומים']
+  ].map(([id, title], i) => ({id, title, lessonId:i + 1}));
 
-  // Spaced & interleaved retrieval warm-up questions for Lessons 3–8
+  const line = (m, b) => m === 0 ? {presetId:'constant', params:{c:b}} :
+    {presetId:m > 0 ? 'linear_inc' : 'linear_dec', params:{m,b}};
+  const quad = (a, p, k) => ({presetId:'quadratic', params:{a,p,k}});
+  const duet = (fnA, fnB) => ({fnA, fnB, duetQuiz:true});
+  const steps = {scaleMode:'continuous', playMode:'steps', metronome:true, earcons:false, layers:{showSteps:true}};
+  const continuous = {scaleMode:'continuous', playMode:'continuous', layers:{showSignZones:true}};
+
+  // Each distractor is stored with the feedback for that choice.
+  function question(sourceLesson, plot, prompt, correct, explanation, ...wrong) {
+    return {
+      ...plot, sourceLesson, concept:CONCEPT_META[sourceLesson - 1].id, prompt:math(prompt),
+      options:[correct, ...wrong.map(w => w[0])].map(math), correctIndex:0,
+      explanation:math(explanation), optionFeedback:[null, ...wrong.map(w => math(w[1]))]
+    };
+  }
+  function check(title, q, reasons, sketch = false) {
+    return {type:sketch ? 'sketch_quiz' : 'quiz', label:sketch ? 'שרטוט ובדיקה' : 'בדיקת הבנה', title,
+      instruction:sketch ? 'שרטטו בקירוב לפי הנתונים או הצליל. בחרו תשובה ונמקו. רק הבחירות נבדקות.' :
+        'פתרו לפי הנתונים. אפשר להיעזר בנגינה. בחרו תשובה, דרגו את הביטחון שלכם ובחרו נימוק.',
+      ...q, selfExplain:{options:reasons.map(math), correctIndex:0}};
+  }
+  function predict(plot, title, instruction, question, options, correctIndex, reveal, extra = {}) {
+    return {type:plot.fnB ? 'duet_listen' : 'listen', label:plot.fnB ? 'השוואה' : 'תחזית',
+      title, instruction:math(instruction), config:continuous, ...plot, ...extra,
+      predict:{question:math(question), options:options.map(math), correctIndex, reveal:math(reveal)}};
+  }
+  function explore(plot, title, instruction, key, target, missionText, extra = {}) {
+    return {type:'explore', label:'חקר', title, instruction:math(instruction), ...plot,
+      sliders:[key], showMiniTable:true, missionParam:key, missionTarget:target,
+      missionType:'param_eq', missionText:math(missionText), config:continuous, ...extra};
+  }
+  function calculate(plot, title, instruction, prompt, fields, solution) {
+    return {type:'calculate', label:'חישוב', title, instruction:math(instruction), ...plot,
+      prompt:math(prompt), fields:fields.map(([label, answer, hint]) =>
+        ({label:math(label), answer, hint:math(hint)})), solution:math(solution)};
+  }
+
+  const COURSE_LESSONS = [
+    {
+      id:1, unitId:'unitA', title:'מה מספרת נקודה על הגרף?', badge:'y = b',
+      subtitle:'קוראים משמאל לימין. ככל שערך הפונקציה גדול יותר, הצליל גבוה יותר. מה קורה כשהגרף אופקי?',
+      objectives:['לקרוא זוג סדור ולבדוק בהצבה אם נקודה שייכת לגרף', 'לקשר בין טבלה, גרף ונוסחה של פונקציה קבועה', 'להבחין בין ערך אפס לשיפוע אפס'],
+      keyPoints:[
+        'בנקודה @(x, y)@ שעל הגרף מתקיים @y = f(x)@. מתחילים בשיעור הראשון ומחשבים את השני.',
+        'בפונקציה @y = b@ כל הקלטים נותנים אותו פלט. השיפוע אפס גם כאשר @b@ שלילי.',
+        'אם @b ≠ 0@ אין נקודת אפס. אם @b = 0@ הגרף מתלכד עם ציר @x@ ולכל קלט מתקבל אפס.'
+      ],
+      exit:'בגרף של @f(x) = −3@ כתבו שתי נקודות שונות והסבירו מדוע השיפוע אפס.',
+      steps:[
+        predict(line(0,2), 'מקשרים בין גובה לערך', 'השוו את ערכי הפונקציה בקצות הגרף. צליל הרקע מייצג את האפס.',
+          'איך יישמע הגרף של @f(x) = 2@ כשמתקדמים משמאל לימין?',
+          ['צליל קבוע ויציב','צליל שהולך ועולה','צליל שהולך ויורד'], 0,
+          'למשל, @f(−1) = f(3) = 2@. על הישר האופקי כל הנקודות בגובה 2. לכן הצליל קבוע וגבוה מצליל הייחוס.',
+          {showMiniTable:true, config:{...continuous,anchor:true}}),
+        explore(line(0,2), 'גובה הקו והשיפוע', 'עצרו באפס והשוו לציר האופקי. המשיכו לערך שלילי ובדקו בשתי שורות בטבלה מה השתנה ומה נשאר קבוע.',
+          'c', -2, 'הציבו @b = −2@. מהו ההפרש בין שני ערכים עוקבים?',
+          {config:{...continuous,anchor:true,layers:{showPianoAxis:true}}, tip:math('העמודה @Δy@ מציגה את הערך הנוכחי פחות הערך בשורה הקודמת. לחצו על שורה כדי לסמן את הנקודה.')}),
+        {...calculate(line(1,2),'מטבלה חלקית למשוואה','נתונים שני ערכים של פונקציה קווית. היעזרו בטבלה ובגרף כדי למצוא את הערכים החסרים.',
+          'כשמתקדמים יחידה ימינה, בכמה גדל הערך? השלימו גם את שני הערכים החסרים.',
+          [['השינוי בכל צעד',1,'בין הנקודות יש שני צעדים שווים. חלקו את העלייה הכוללת במספר הצעדים.'],
+           ['@f(0)@',2,'אפס נמצא באמצע בין שני הקלטים.'],['@f(4)@',6,'התחילו מהנקודה @(1, 3)@ והתקדמו שלושה צעדים.']],
+          'בשני צעדים עולים מ־1 ל־3, כלומר ביחידה בכל צעד. לכן @f(0) = 2@, הנוסחה היא @f(x) = x + 2@ ומתקבל @f(4) = 6@.'), tableXs:[-1,0,1,4], hiddenXs:[0,4]},
+        check('האם הנקודה על הישר?', question(1,line(0,-4),
+          'איזו נקודה נמצאת על הגרף של @f(x) = −4@?', '@(3, −4)@',
+          'מציבים @x = 3@ ומקבלים @f(3) = −4@. כל הנקודות על הגרף הן מהצורה @(x, −4)@.',
+          ['@(−4, 3)@','הערך הקבוע צריך להופיע במקום השני בזוג הסדור.'],
+          ['@(3, 4)@','בדקו את הסימן של הערך הקבוע. הגרף נמצא מתחת לציר האופקי.']),
+          ['לכל קלט הפלט הוא @−4@','הקלט חייב להיות @−4@','שיפוע אפס מחייב פלט אפס'])
+      ]
+    },
+    {
+      id:2, unitId:'unitA', title:'יורדת ועדיין חיובית', badge:'y = mx + b',
+      subtitle:'מוצאים היכן ישר חותך כל ציר ובודקים באילו תחומים ערכיו חיוביים או שליליים.',
+      objectives:['לקבוע כיוון שינוי לפי ערכי הפונקציה כשמתקדמים ימינה','למצוא חיתוכים עם שני הצירים כאשר @m ≠ 0@','לכתוב תחומי חיוביות ושליליות ולהסביר מדוע ישר אנכי אינו גרף של פונקציה של @x@'],
+      keyPoints:[
+        'כדי לבדוק עלייה או ירידה משווים ערכים כאשר @x@ גדל. כדי לבדוק סימן משווים כל ערך לאפס.',
+        'מציבים @x = 0@ לחיתוך עם ציר @y@. פותרים @mx + b = 0@ לחיתוך עם ציר @x@. אם @m ≠ 0@ הפתרון יחיד.',
+        'בנקודת אפס הערך אינו חיובי ואינו שלילי. לכן קצה זה אינו נכלל באף אחד משני תחומי הסימן.'
+      ],
+      exit:'עבור @y = 4 − 2x@ תנו דוגמה לקלט שבו הערך חיובי ודוגמה לקלט שבו הוא שלילי. האם כיוון השינוי התחלף?',
+      steps:[
+        predict(line(-1,2),'סימן הפונקציה','בגרף הזה ערך שלילי מקבל גוון חם. עקבו אחרי הגובה גם כשהגוון משתנה.',
+          'הישר @y = 2 − x@ יורד. מתי ערכי הפונקציה שליליים ולכן הגוון חם?',
+          ['כאשר @x < 2@','כאשר @x > 2@','לכל @x@ כי הישר יורד'],1,
+          'פותרים @2 − x = 0@ ומקבלים @x = 2@. משמאל לנקודה @(2, 0)@ הערכים חיוביים ומימין לה הם שליליים. השיפוע נשאר @−1@.'),
+        {type:'explore',label:'חקר',title:'שני חיתוכים שונים',...line(-1,2),sliders:[],showMiniTable:true,config:continuous,
+          instruction:math('מצאו בטבלה את השורה שבה @x = 0@ ואת השורה שבה @y = 0@. איזה שיעור שווה לאפס בכל חיתוך?'),
+          missionText:math('בחרו את השורה של נקודת האפס או עצרו לידה בגרף.'),missionType:'scrub_near_x',missionTarget:2,missionTolerance:0.15},
+        { type:'explore_gallery', label:'ארבעה ישרים', title:'אילו ישרים מייצגים פונקציה?',
+          instruction:math('נגנו כל ישר עד הסוף. לכל ישר שאלו כמה ערכי @y@ מתאימים לקלט @x = 5@.'),
+          items:[
+            {...line(1,1),label:'y = x + 1',desc:math('עולה. הגרף חותך את ציר @y@ בנקודה @(0, 1)@.')},
+            {...line(-1,2),label:'y = −x + 2',desc:math('יורדת. ב־@x = 1@ הערך עדיין חיובי.')},
+            {...line(0,4),label:'y = 4',desc:math('קבועה. לכל קלט יש פלט יחיד, @4@.')},
+            {verticalLineX:5,label:'x = 5',desc:math('בישר אנכי לקלט @5@ יש אינסוף פלטים. האקורד מדגים כמה מהם. זו אינה פונקציה של @x@.')}
+          ],config:continuous},
+        {type:'pairs',label:'האזנה',title:'מה מסמן שיפוע שלילי?',
+          instruction:'נגנו את שני הקטעים עד הסוף. השוו את כיוון השינוי בגובה בכל קטע.',
+          fnA:line(0.5,-1),fnB:line(-0.5,1),question:'איזה קטע מתאים לפונקציה יורדת?',correct:'B',concept:'direction',
+          explanation:math('בישר @y = −0.5x + 1@ כל צעד ימינה מוריד את הערך בחצי יחידה.'),
+          wrongFeedback:'בקטע שבחרתם הגובה עולה. בדקו את כיוון ההתקדמות משמאל לימין.',
+          selfExplain:{options:['ככל שהקלט גדל הפלט קטן','כל ערכי הפונקציה שליליים','הישר חותך את הציר האנכי מתחת לאפס'],correctIndex:0}},
+        check('היכן הישר מעל הציר?',question(2,line(-2,4),
+          'באיזה תחום הפונקציה @f(x) = 4 − 2x@ חיובית?', '@x < 2@',
+          'נקודת האפס היא @(2, 0)@. הישר יורד, ולמשל @f(0) = 4@, לכן הוא חיובי משמאל לנקודת האפס.',
+          ['@x > 2@','בדקו את @x = 3@. מתקבל @−2@.'],
+          ['@x ≤ 2@','בקצה @x = 2@ ערך הפונקציה הוא אפס.']),
+          ['משמאל לנקודת האפס הגרף מעל ציר @x@','כל קלט חיובי נותן פלט חיובי','שיפוע שלילי מחייב פלט שלילי'])
+      ]
+    },
+    {
+      id:3, unitId:'unitB', title:'משתי נקודות למשוואת ישר', badge:'m = Δy / Δx',
+      subtitle:'מחשבים שינוי ליחידה, מוצאים את נקודת החיתוך עם הציר האנכי ובודקים את המשוואה בהצבה.',
+      objectives:['לחשב שיפוע גם כשהמרחק האופקי שונה מיחידה','לבנות משוואת ישר משתי נקודות או מנקודה ושיפוע','לזהות מתי מתקיים יחס ישר בין המשתנים'],
+      keyPoints:[
+        'כאשר @x₁ ≠ x₂@ מחשבים @m = (y₂ − y₁) / (x₂ − x₁)@. שומרים על אותו סדר חיסור במונה ובמכנה.',
+        'מציבים נקודה ידועה ומקבלים @b = y₁ − mx₁@. כדי לבדוק את המשוואה מציבים גם את הנקודה השנייה.',
+        'הישר @y = mx@ עובר בראשית. כאשר @b ≠ 0@, הגרף של @y = mx + b@ חותך את הציר האנכי בנקודה אחרת.'
+      ],
+      exit:'הישר עובר דרך @(1, 3)@ ו־@(3, 7)@. מצאו את משוואתו והסבירו אם הוא עובר בראשית.',
+      steps:[
+        predict(line(1,-1),'שינוי ליחידה','בכל פעימה מתקדמים יחידה ימינה. בדקו בטבלה מה הקשר בין השיפוע להפרשים.',
+          'בישר @y = x − 1@ מגדילים את @x@ ביחידה בכל צעד. כיצד משתנה @y@?',
+          ['גדל ביחידה בכל צעד','קטן ביחידה בכל צעד','גדל ביותר ויותר בכל צעד'],0,
+          'למשל, הערכים ב־@x = 0, 1, 2@ הם @−1, 0, 1@. ההפרש קבוע ולכן המרווח בין הצלילים הנשמעים קבוע. כאן @m = 1@ ו־@b = −1@.',
+          {showMiniTable:true,config:steps}),
+        explore(line(1,0),'מה קורה כשמכפילים את השיפוע?', 'השוו בין השורות של @x = 0@ ושל @x = 2@ לפני שינוי השיפוע ואחריו. מה נשאר קבוע?',
+          'm',2,'כוונו ל־@m = 2@. בדקו את השינוי בשני צעדים.',{config:steps,tip:math('ב־@y = 2x@ מתקבל @Δy = 4@ כאשר @Δx = 2@. לכן @m = 4 / 2 = 2@. שני הישרים עוברים בראשית.')}),
+        {type:'build_linear',label:'בנייה',title:'בונים משוואה ובודקים בהצבה',
+          instruction:math('פתרו את שלושת התרגילים. חשבו את @m@ אם אינו נתון, הציבו נקודה למציאת @b@ ובדקו את הישר שהתקבל.'),
+          concept:'slope',challenges:[
+            {id:'two_pts_1',mode:'two_points',label:'שתי נקודות א׳',p1:{x:-2,y:-1},p2:{x:2,y:3}},
+            {id:'two_pts_2',mode:'two_points',label:'שתי נקודות ב׳',p1:{x:-1,y:4},p2:{x:1,y:0}},
+            {id:'pt_slope_1',mode:'point_slope',label:'נקודה ושיפוע',p1:{x:2,y:1},m:-1}
+          ]},
+        {type:'tune',label:'התאמה',title:'מתאימים ישר לשתי נקודות',concept:'slope',
+          instruction:math('נגנו את היעד. הישר עובר דרך @(0, −1)@ ו־@(4, 2)@. חשבו את השיפוע ואת הערך באפס, כוונו את המחוונים ובדקו.'),
+          hint:math('המרחק האופקי הוא @4@. איזה חלק מהעלייה הכוללת מתקבל בצעד אחד?'),
+          presetId:'linear_inc',targetParams:{m:0.75,b:-1},startParams:{m:0.25,b:2}},
+        check('מה מסמל כל מספר?',question(3,line(2,3),
+          'במכל היו 3 ליטרים. בכל דקה נוספים 2 ליטרים. איזו נוסחה מתארת את הכמות בליטרים אחרי @x@ דקות, עבור @x ≥ 0@?',
+          '@y = 2x + 3@','בתחילת המילוי @x = 0@ והכמות היא 3 ליטרים. השיפוע הוא תוספת של 2 ליטרים לדקה. אחרי שתי דקות יש 7 ליטרים.',
+          ['@y = 3x + 2@','הציבו אפס דקות. הנוסחה שבחרתם מתחילה בשני ליטרים.'],
+          ['@y = 2x@','נוסחה זו מתארת רק את הכמות שנוספה.']),
+          ['הכמות ההתחלתית היא @b@ והתוספת לדקה היא @m@','הכמות ההתחלתית היא השיפוע','כל מילוי בקצב קבוע מתחיל באפס'])
+      ]
+    },
+    {
+      id:4,unitId:'unitB',title:'מתי שני ישרים נפגשים?',badge:'f(x) = g(x)',
+      subtitle:'פותרים מערכת משוואות ובודקים מתי ערך של פונקציה אחת גדול מערך האחרת.',
+      objectives:['למצוא זוג סדור שמקיים שתי משוואות ולבדוק אותו','להבחין בין ישרים נחתכים, מקבילים ומתלכדים','לפתור בעיית השוואה ולפרש את הפתרון בהקשר'],
+      keyPoints:[
+        'משווים את הביטויים כדי למצוא את @x@. מציבים בשניהם ומוודאים שהתקבל אותו @y@.',
+        'שיפועים שונים נותנים פתרון יחיד. בשיפועים שווים בודקים את @b@. חיתוכים שונים עם ציר @y@ נותנים אפס פתרונות וחיתוך זהה נותן אינסוף פתרונות.',
+        'כדי לפתור @f(x) > g(x)@ מחפשים היכן הגרף של @f@ גבוה מהגרף של @g@. נקודת השוויון אינה נכללת.'
+      ],
+      exit:'עבור @y = 2x + 1@ כתבו משוואה של ישר מקביל אחר ושל ישר שנחתך איתו. נמקו בעזרת השיפועים.',
+      steps:[
+        predict(duet(line(0.5,1),line(0.5,-2)), 'מה נשאר קבוע בין הישרים?', 'השוו את המקדמים ובדקו את הפרש הגבהים בשני קלטים.',
+          'בישרים @y = 0.5x + 1@ ו־@y = 0.5x − 2@, מה יקרה להפרש בין הערכים?',
+          ['יקטן עד לאפס','יישאר 3','יהיה אפס לכל קלט'],1,
+          'כשמחסרים את הביטויים, האיברים עם @x@ מצטמצמים ונשאר @1 − (−2) = 3@. הישרים מקבילים ושונים. אין פתרון משותף.'),
+        predict(duet(line(0.5,1),line(1.5,-1)),'שוויון בגובה הצליל','השוו בין הביטויים ומצאו את הקלט שבו שני הפלטים שווים.',
+          'באיזו נקודה הגרפים של @f(x) = 0.5x + 1@ ושל @g(x) = 1.5x − 1@ נפגשים?',
+          ['@(0, 1)@','@(2, 0)@','@(2, 2)@'],2,
+          'מהשוויון @0.5x + 1 = 1.5x − 1@ מקבלים @x = 2@. בהצבה מתקבל @f(2) = g(2) = 2@. ברגע הזה שני הצלילים באותו גובה.'),
+        calculate(duet(line(-1,5),line(1,1)), 'פתרון בשני נעלמים','פתרו את המערכת @y = 5 − x@ וגם @y = x + 1@. בדקו את הפתרון בשתי המשוואות.',
+          'מהם שיעורי נקודת החיתוך? בכמה הישר היורד גבוה מהישר העולה ב־@x = 0@?',
+          [['@x@ בנקודת החיתוך',2,'השוו @5 − x = x + 1@. הוסיפו @x@ לשני האגפים.'],
+           ['@y@ בנקודת החיתוך',3,'הציבו את הקלט שמצאתם במשוואה @y = x + 1@.'],
+           ['הפרש הגבהים ב־@x = 0@',4,'חסרו את ערך הישר העולה מערך הישר היורד באותו קלט.']],
+          'מקבלים @2x = 4@ ולכן @x = 2@. בשני הישרים @y = 3@. ב־@x = 0@ ההפרש הוא @5 − 1 = 4@.'),
+        check('האם השמות השונים משנים את הגרף?',question(4,line(1,2),
+          'כמה פתרונות יש למערכת @y = x + 2@ וגם @2y = 2x + 4@?', 'אינסוף פתרונות',
+          'מחלקים את שני אגפי המשוואה השנייה ב־2. מתקבלת המשוואה הראשונה, ולכן כל נקודה על הישר פותרת את המערכת.',
+          ['פתרון יחיד','גם @(0, 2)@ וגם @(1, 3)@ מקיימות את שתי המשוואות.'],
+          ['אין פתרון','בדקו גם את נקודת החיתוך עם ציר @y@ אחרי בידוד @y@.']),
+          ['שתי המשוואות מתארות אותו ישר','די בכך שהשיפועים שווים','שתי משוואות תמיד נותנות פתרון אחד']),
+        check('איזו תוכנית זולה יותר?',question(4,duet(line(0.5,2),line(1,0)),
+          'השכרת אופניים עולה בתוכנית א׳ 2 שקלים ועוד חצי שקל לדקה. בתוכנית ב׳ משלמים שקל לדקה. עבור כמה דקות שלמות @x@ תוכנית א׳ זולה יותר?',
+          '@x > 4@','משווים @2 + 0.5x = x@. אחרי 4 דקות שתי התוכניות עולות 4 שקלים. בכל דקה נוספת מחיר א׳ עולה בחצי שקל פחות ממחיר ב׳.',
+          ['@x ≥ 4@','אחרי 4 דקות המחירים שווים. מבקשים מחיר נמוך ממש.'],
+          ['@0 ≤ x < 4@','בדקו דקה אחת. א׳ עולה 2.5 שקלים וב׳ עולה שקל אחד.']),
+          ['אחרי נקודת השוויון המחיר בתוכנית א׳ גדל לאט יותר','דמי הפתיחה לבדם קובעים איזו תוכנית זולה','בנקודת החיתוך שתי התוכניות בחינם'])
+      ]
+    },
+    {
+      id:5,unitId:'unitC',title:'מהישר אל הפרבולה',badge:'y = ax²',
+      subtitle:'משווים שינויים בטבלה, מזהים זוגות סימטריים ומוצאים היכן הפרבולה עולה ויורדת.',
+      objectives:['להבחין בין שינוי קבוע בישר לשינוי שאינו קבוע בפרבולה','לזהות ציר סימטריה וקודקוד ולתאר תחומי עלייה וירידה','לחקור את השפעת הסימן והגודל של @a@'],
+      keyPoints:[
+        'בפונקציה @f(x) = ax²@ כאשר @a ≠ 0@, הקודקוד הוא @(0, 0)@ וציר הסימטריה הוא @x = 0@.',
+        'כאשר @a > 0@ הפרבולה יורדת עבור @x < 0@ ועולה עבור @x > 0@. כאשר @a < 0@ הכיוונים מתחלפים והקודקוד הוא נקודת מקסימום.',
+        'בכל קלט שאינו אפס, הגדלת @|a|@ מגדילה את המרחק של הגרף מציר @x@. כאשר @a = 0@ מתקבל ישר אופקי.'
+      ],
+      exit:'מצאו שני קלטים שונים שעבורם @f(x) = −x²@ מקבלת את הערך @−9@. איך הם קשורים לציר הסימטריה?',
+      steps:[
+        predict(quad(1,0,0),'קלטים מנוגדים','חשבו את הערכים לפני ההאזנה. השוו לטבלה אחרי הנגינה. מחוץ לטווח השמע ייתכן שקט.',
+          'בגרף של @y = x²@, מה נשמע בקלטים @−2@ ו־@2@?',
+          ['שני צלילים בגבהים מנוגדים','אותו גובה בשתי הנקודות','צליל גבוה יותר ב־@x = 2@'],1,
+          'מתקיים @(−2)² = 2² = 4@. הנקודות נמצאות במרחק שווה מציר הסימטריה. מ־0 ל־1 הערך גדל ב־1, ומ־1 ל־2 הוא גדל ב־3.',
+          {config:steps,showMiniTable:true,showSymmetryPairs:true}),
+        explore(quad(1,0,0),'כיוון הפתיחה ורוחב הפרבולה','השוו את הערך ב־@x = 2@ כאשר @a = 1@, כאשר @a = 0.5@ וכאשר @a = −0.5@. מה קורה כשהמחוון עובר באפס?',
+          'a',-0.5,'צרו פרבולה עם מקסימום שעוברת בנקודה @(2, −2)@.',
+          {showSymmetryPairs:true,tip:math('הציבו @x = 2@ וקבלו @y = 4a@. כשהמקדם אפס מתקבלת הפונקציה הקבועה @y = 0@.')}),
+        calculate(quad(0.5,0,0),'משווים הפרשים','השתמשו בנוסחה @f(x) = 0.5x²@. בכל צעד מגדילים את הקלט ביחידה.',
+          'חשבו את שני השינויים ואת הערך בקלט הנגדי.',
+          [['@f(1) − f(0)@',0.5,'הציבו 1 ו־0 בנפרד.'],['@f(2) − f(1)@',1.5,'העלו תחילה בריבוע, הכפילו בחצי ואז חסרו.'],['@f(−2)@',2,'השתמשו בסימטריה של הגרף.']],
+          'הערכים לפי הסדר הם @0, 0.5, 2@. ההפרשים הם @0.5@ ו־@1.5@. כמו כן @f(−2) = f(2) = 2@.'),
+        check('באיזה צד הפונקציה עולה?',question(5,quad(-1,0,0),
+          'עבור @f(x) = −x²@, באיזה תחום הפונקציה עולה וגם שלילית?', '@x < 0@',
+          'משמאל לקודקוד הערכים עולים עד אפס. למשל @f(−2) = −4@ ו־@f(−1) = −1@. בשני הקלטים הערכים שליליים.',
+          ['@x > 0@','מימין לקודקוד הפונקציה יורדת.'],['@x ≤ 0@','בקודקוד ערך הפונקציה אפס.']),
+          ['משמאל לקודקוד מתקדמים ימינה מתחת לציר ועולים','פלט שלילי מחייב ירידה','פרבולה הפתוחה כלפי מטה יורדת בכל תחומה'],true)
+      ]
+    },
+    {
+      id:6,unitId:'unitC',title:'הזזות וקודקוד הפרבולה',badge:'a(x−p)² + k',
+      subtitle:'מזיזים את הגרף בכיוון אחד בכל פעם ומקשרים בין הנוסחה, הקודקוד וציר הסימטריה.',
+      objectives:['לקבוע את כיוון ההזזה לפי הביטוי שבתוך הסוגריים ומחוץ להם','למצוא קודקוד, סוג קיצון וציר סימטריה','להיעזר בסימטריה כדי למצוא נקודה נוספת ולכתוב תחומי עלייה וירידה'],
+      keyPoints:[
+        'בהצגה @a(x − p)² + k@ כאשר @a ≠ 0@ הקודקוד הוא @(p, k)@ וציר הסימטריה הוא @x = p@.',
+        'הסוגריים מתאפסים כאשר @x = p@. למשל @x + 3 = 0@ כאשר @x = −3@. המספר @k@ שמוסיפים קובע את גובה הקודקוד.',
+        'לקלטים במרחק שווה משני צדי הציר יש אותו פלט. בפתיחה כלפי מעלה הפונקציה יורדת משמאל לציר ועולה מימין. בפתיחה כלפי מטה הכיוונים מתחלפים.'
+      ],
+      exit:'לפרבולה @y = (x − 2)² − 1@ שייכת הנקודה @(0, 3)@. מצאו את הנקודה הסימטרית לה והסבירו.',
+      steps:[
+        predict(duet(quad(0.5,0,0),quad(0.5,-3,0)),'הזזה אופקית','השוו בין שני הגרפים. מצאו מתי כל ביטוי בריבוע מתאפס.',
+          'כיצד מתקבל הגרף של @g(x) = 0.5(x + 3)²@ מהגרף של @f(x) = 0.5x²@?',
+          ['הזזה של 3 יחידות שמאלה','הזזה של 3 יחידות ימינה','הזזה של 3 יחידות למעלה'],0,
+          'הביטוי @x + 3@ מתאפס ב־@x = −3@. נקודת המינימום עוברת מ־@(0, 0)@ ל־@(−3, 0)@ ולכן שומעים אותה מוקדם יותר.'),
+        explore(quad(0.5,-3,0),'הזזה אנכית','הזיזו את הגרף כלפי מעלה. בדקו את הקלט שבו מתקבל המינימום לפני ההזזה ואחריה.',
+          'k',1,'הביאו את הקודקוד לנקודה @(−3, 1)@ בלי לשנות את ציר הסימטריה.',{showSymmetryPairs:true}),
+        calculate(quad(-0.5,1,3),'הצגה קודקודית','נתונה @f(x) = −0.5(x − 1)² + 3@. סמנו את נקודת הקיצון ומצאו שני קלטים שנותנים אותו פלט.',
+          'השלימו את פרטי הגרף.',
+          [['@x@ של הקודקוד',1,'מתי הסוגריים מתאפסים?'],['הערך המרבי',3,'מה נשאר אחרי איפוס הריבוע?'],['הקלט הנוסף שנותן @f(−1)@',3,'המרחק של @−1@ מציר הסימטריה הוא שתי יחידות.']],
+          'הקודקוד הוא @(1, 3)@. מן המספר 3 מחסרים מספר שאינו שלילי, ולכן זהו מקסימום. מתקיים @f(−1) = f(3) = 1@.'),
+        check('עלייה וירידה אחרי הזזה',question(6,quad(1,-2,-1),
+          'עבור @f(x) = (x + 2)² − 1@, מהו הקודקוד ובאיזה תחום הפונקציה עולה?',
+          '@(−2, −1)@, עולה כאשר @x > −2@','הביטוי @x + 2@ מתאפס ב־@−2@. הקודקוד הוא נקודת מינימום ולכן מימין לו הפונקציה עולה.',
+          ['@(2, −1)@, עולה כאשר @x > 2@','הציבו 2 ובדקו אם הסוגריים מתאפסים.'],
+          ['@(−2, −1)@, עולה כאשר @x < −2@','משמאל למינימום מתקרבים לערך הקטן ביותר.']),
+          ['מימין לציר הסימטריה הריבוע גדל כשהקלט גדל','המספר מחוץ לסוגריים קובע את ציר הסימטריה','הערך בקודקוד שלילי ולכן הפרבולה פתוחה כלפי מטה'])
+      ]
+    },
+    {
+      id:7,unitId:'unitD',title:'נקודות אפס ותחומי סימן',badge:'(x−r)(x−s)',
+      subtitle:'מזהים אותה פרבולה בשלוש הצגות ובוחרים את ההצגה המתאימה לכל שאלה.',
+      objectives:['לקשר בין הצגה כללית, הצגה קודקודית והצגת מכפלה','לפתור משוואה ריבועית באמצעות פירוק לגורמים או בידוד ריבוע','לקבוע תחומי סימן ולנמק מתי יש אפס, פתרון אחד או שני פתרונות ממשיים'],
+      keyPoints:[
+        'בהצגה הכללית @ax² + bx + c@ נקודת החיתוך עם ציר @y@ היא @(0, c)@. בהצגה קודקודית קוראים את הקודקוד.',
+        'כאשר @a ≠ 0@, הביטוי @a(x − r)(x − s)@ מתאפס ב־@r@ וב־@s@. אם @r = s@ יש נקודת אפס אחת.',
+        'בפרבולה הפתוחה כלפי מעלה עם שני אפסים שונים, הערכים שליליים ביניהם וחיוביים מחוץ להם. בפתיחה כלפי מטה הסימנים הפוכים.'
+      ],
+      exit:'האם @y = (x − 2)²@ משנה סימן בנקודת האפס שלה? הסבירו באמצעות תכונה של ריבוע.',
+      steps:[
+        predict(quad(1,1,-4),'אותו גרף בשלוש הצגות','פתחו סוגריים ובדקו אם @x² − 2x − 3@ ו־@(x − 1)² − 4@ הם אותו ביטוי.',
+          'מהן נקודות האפס של @y = (x − 1)² − 4@?',
+          ['@(1, 0)@ בלבד','@(−1, 0)@ וגם @(3, 0)@','@(−3, 0)@ וגם @(1, 0)@'],1,
+          'נפתור @(x − 1)² = 4@. נקבל @x − 1 = ±2@ ולכן @x = −1@ או @x = 3@. אפשר לראות זאת גם בפירוק @x² − 2x − 3 = (x + 1)(x − 3)@.',{showMiniTable:true,showSymmetryPairs:true}),
+        explore(quad(1,1,-4),'כמה נקודות אפס יש?', 'העלו את הקודקוד אל ציר @x@ ואז מעליו. מתי הגרף חותך את הציר, מתי הוא נוגע בו ומתי אינו פוגש אותו?',
+          'k',0,'חזרו למצב שבו למשוואה @f(x) = 0@ יש פתרון יחיד.',
+          {tip:math('במשפחה @(x − 1)² + k@ הערך הקטן ביותר הוא @k@. השוו אותו לאפס כדי לקבוע כמה פתרונות יש.')}),
+        calculate(quad(1,1,-3),'מוצאים שורשים גם בלי פירוק שלם','נתונה המשוואה @x² − 2x − 2 = 0@. הוסיפו 3 לשני הצדדים וכתבו ריבוע שלם.',
+          'קיבלתם @(x − 1)² = 3@. מצאו את שני הפתרונות ועגלו למאיות.',
+          [['הפתרון הקטן',-0.73,'חשבו @1 − √3@.'],['הפתרון הגדול',2.73,'חשבו @1 + √3@.']],
+          'שני הפתרונות המדויקים הם @1 − √3@ ו־@1 + √3@. בקירוב למאיות הם @−0.73@ ו־@2.73@ והם סימטריים סביב @x = 1@.'),
+        check('קוראים את הסימן מתוך המכפלה',question(7,quad(-1,1,4),
+          'באיזה תחום @f(x) = −(x + 1)(x − 3)@ חיובית?', '@−1 < x < 3@',
+          'האפסים הם @−1@ ו־@3@. ביניהם שני הגורמים שונים בסימנם, והמינוס הופך את המכפלה לחיובית. בדיקה לדוגמה נותנת @f(0) = 3@.',
+          ['@x < −1@ או @x > 3@','מחוץ לשורשים לשני הגורמים אותו סימן. זכרו את המינוס שמחוץ לסוגריים.'],
+          ['@−1 ≤ x ≤ 3@','בשני הקצוות אחד הגורמים מתאפס.']),
+          ['הפרבולה פתוחה כלפי מטה וקודקודה מעל הציר בין האפסים','כל פרבולה חיובית בין האפסים','ערך הפונקציה בנקודת אפס הוא חיובי'])
+      ]
+    },
+    {
+      id:8,unitId:'unitD',title:'חיתוך גרפים ובעיית מקסימום',badge:'f(x) = g(x)',
+      subtitle:'משווים פרבולה לישר, מפרשים פתרונות בהקשר של בעיה ומסכמים את הקורס.',
+      objectives:['למצוא נקודות חיתוך של פרבולה וישר ואת תחומי ההשוואה','להגדיר תחום מתאים לבעיה ולפרש את שיעורי הקודקוד ביחידות הנכונות','לבדוק פתרון בהצבה ובגרף'],
+      keyPoints:[
+        'בנקודת חיתוך לשני הגרפים אותו קלט ואותו פלט. פותרים את משוואת השוויון ומציבים כל פתרון כדי למצוא את גובה הנקודה.',
+        'בבעיית מקסימום בודקים שהקלט של הקודקוד שייך לתחום הנתון ושהפרבולה פתוחה כלפי מטה.',
+        'יש להבחין בין הקלט שמביא למקסימום לבין הערך המרבי עצמו ולציין יחידות לכל אחד.'
+      ],
+      exit:'מהן נקודות החיתוך של @y = x²@ עם @y = x + 2@? בדקו את שני הזוגות בשתי המשוואות.',
+      steps:[
+        predict(duet(quad(1,0,0),line(1,2)), 'משווים פרבולה וישר','השוו @x² = x + 2@. מצאו גם את הערך המשותף בכל פתרון.',
+          'עבור אילו קלטים הגרף של @y = x + 2@ גבוה מהגרף של @y = x²@?',
+          ['@x < −1@ או @x > 2@','@−1 ≤ x ≤ 2@','@−1 < x < 2@'],2,
+          'פותרים @x² − x − 2 = (x + 1)(x − 2) = 0@. מתקבלות הנקודות @(−1, 1)@ ו־@(2, 4)@. ביניהן הישר גבוה יותר, למשל ב־@x = 0@ מתקיים @2 > 0@.'),
+        calculate(quad(-1,2,4),'איזה מלבן נותן את השטח הגדול ביותר?',
+          'היקף מלבן הוא 8 מטרים. אם רוחבו @x@ מטרים, אורכו @4 − x@ מטרים. רק החלק של הגרף שבו @0 < x < 4@ מתאים למלבן.',
+          'השטח הוא @A(x) = x(4 − x)@. מצאו את המקסימום ואת שני הרוחבים שנותנים שטח של 3 מ״ר.',
+          [['הרוחב במטרים בשטח המרבי',2,'כתבו את השטח בצורה @4 − (x − 2)²@. מתי הריבוע מתאפס?'],
+           ['השטח המרבי במ״ר',4,'הכפילו את הרוחב שמצאתם באורך המתאים.'],
+           ['הרוחב הקטן לשטח 3 מ״ר',1,'פתרו @(x − 2)² = 1@ ובחרו בפתרון הקטן.'],
+           ['הרוחב הגדול לשטח 3 מ״ר',3,'חפשו את הקלט הסימטרי לרוחב הקטן.']],
+          'מתקיים @x(4 − x) = 4 − (x − 2)²@. הקודקוד @(2, 4)@ מתאר ריבוע שצלעו 2 מטרים ושטחו 4 מ״ר. הרוחבים 1 ו־3 נותנים שטח 3 מ״ר ושניהם בתחום.'),
+        {type:'final_exam',label:'מבדק',title:'מבדק מסכם על פונקציות',
+          instruction:'שמונה שאלות, אחת מכל שיעור. פתרו לפי הנתונים והיעזרו בגרף או בהאזנה לפי הצורך. אחרי כל תשובה יופיע פתרון.'},
+        {type:'graduation',label:'סיכום',title:'סיכום אישי',instruction:'בדקו מה כבר פתרתם ובחרו נושא לחזרה.'}
+      ]
+    }
+  ];
+  COURSE_LESSONS.forEach(lesson => {
+    lesson.track = lesson.id <= 4 ? 'grade8' : 'grade9';
+    lesson.steps.filter(st => st.type === 'calculate').forEach(st => {
+      st.concept = CONCEPT_META[lesson.id - 1].id;
+    });
+    lesson.objectives = lesson.objectives.map(math);
+    lesson.keyPoints = lesson.keyPoints.map(math);
+    lesson.exit = math(lesson.exit);
+  });
+
   const WARMUP_BANK = {
-    3: [
-      {
-        sourceLesson: 1,
-        concept: 'sign',
-        presetId: 'constant',
-        params: { c: 3 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: true },
-        prompt: 'חזרה מהירה: מה מאפיין את הצליל הקבוע ששמעתם?',
-        options: [
-          'פונקציה קבועה חיובית (מעל ציר x — גוון בהיר)',
-          'פונקציה קבועה שלילית (מתחת לציר x — גוון חם)',
-          'פונקציה עולה בקצב קבוע',
-          'פונקציית מדרגה בדידה'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'הגובה אכן היה קבוע, אך הגוון היה בהיר וצלול מעל צליל העוגן דו4 — סימן ש-y חיובי.',
-          'בפונקציה עולה הגובה מטפס בהדרגה. כאן התו נשאר יציב לחלוטין.',
-          'בפונקציית מדרגה יש קפיצות בדידות כל יחידה; כאן הצליל רציף וקבוע.'
-        ],
-        explanation: 'התו נשאר קבוע ומעל ציר x עם גוון בהיר: f(x) = 3.'
-      },
-      {
-        sourceLesson: 2,
-        concept: 'direction',
-        presetId: 'linear_dec',
-        params: { m: -1, b: 2.5 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: מה נכון לגבי הפונקציה לפני הפינג (חציית ציר x)?',
-        options: [
-          'יורדת בגובה ועדיין חיובית (בהירה)',
-          'עולה בגובה ושלילית (חמה)',
-          'יורדת ותמיד שלילית מההתחלה',
-          'קבועה וחיובית'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'הצליל ירד בגובהו ולא עלה, והגוון שלו לפני הפינג היה בהיר (חיובי).',
-          'זכרו: ירידה מתארת כיוון, ושליליות מתארת מיקום מתחת לציר x. עד הפינג ב-x = 2.5 הצליל בהיר!',
-          'כאן הגובה השתנה באופן עקבי כלפי מטה, לא נשאר קבוע.'
-        ],
-        explanation: 'ירידה וחיוביות הן תכונות נפרדות — עד x = 2.5 הפונקציה יורדת ובכל זאת חיובית!'
-      }
+    3:[
+      question(1,line(0,0),'כמה נקודות משותפות יש לגרף @y = 0@ ולציר @x@?', 'אינסוף',
+        'כל נקודה @(x, 0)@ שייכת גם לגרף וגם לציר.',
+        ['אחת','גם @(1, 0)@ וגם @(2, 0)@ שייכות לשניהם.'],['אף נקודה','הישר עצמו הוא הציר האופקי.']),
+      question(2,line(-1,3),'מה נכון לגבי @f(x) = 3 − x@ בקטע @0 ≤ x ≤ 2@?', 'יורדת וחיובית',
+        'השיפוע הוא @−1@. הערך הקטן בקטע הוא @f(2) = 1@ ולכן כל הערכים חיוביים.',
+        ['יורדת ושלילית','בדקו את הפלט בקצה הימני.'],['עולה וחיובית','השוו את @f(0)@ ל־@f(2)@.'])
     ],
-    4: [
-      {
-        sourceLesson: 1,
-        concept: 'sign',
-        presetId: 'constant',
-        params: { c: -2 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: true },
-        prompt: 'חזרה מהירה: איזה סוג פונקציה מתנגנת מאחורי הווילון?',
-        options: [
-          'פונקציה קבועה שלילית (מתחת לציר x — גוון חם)',
-          'פונקציה קבועה חיובית (מעל לציר x)',
-          'פונקציה יורדת בקצב קבוע',
-          'פונקציית שפיץ |x|'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'שימו לב לגוון החם והנמוך עם הסאב-אוקטבה: הוא מסמן ערכים מתחת לציר x (שליליים).',
-          'הגובה כאן לא ירד לאורך המסע — הוא נותר קבוע לחלוטין על y = −2.',
-          'ב-|x| שומעים ירידה, שפיץ ואז עלייה. כאן הגובה קבוע לכל אורך הדרך.'
-        ],
-        explanation: 'גובה קבוע עם גוון חם (מתחת לעוגן C4): זוהי f(x) = −2.'
-      },
-      {
-        sourceLesson: 3,
-        concept: 'slope',
-        presetId: 'linear_inc',
-        params: { m: 2, b: -2 },
-        config: { scaleMode: 'continuous', playMode: 'steps', signTimbre: true, earcons: false, anchor: false, metronome: true },
-        prompt: 'חזרה מהירה · בכל פעימה x גדל ביחידה. עלייה של יחידה ב־y שווה לשני חצאי טון. מה השיפוע?',
-        options: [
-          'm = 2 (ארבעה חצאי טון בכל צעד)',
-          'm = 1 (שני חצאי טון בכל צעד)',
-          'm = 0 (אותו תו כל הזמן)',
-          'קצב משתנה (פרבולה)'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'בשיפוע 1 שומעים שני חצאי טון בכל צעד. כאן שומעים מרווח כפול.',
-          'ב-m = 0 התו אינו משתנה כלל בין פעימה לפעימה.',
-          'בפרבולה המרווחים גדלים וקטנים בעצמם; כאן כל הדילוגים זהים זה לזה.'
-        ],
-        explanation: 'בכל צעד של יחידה אחת ימינה שומעים עלייה של ארבעה חצאי טון, כלומר שתי יחידות ב־y. מכאן שהשיפוע הוא 2.'
-      }
+    4:[
+      question(2,line(2,-4),'מהי נקודת החיתוך של @y = 2x − 4@ עם ציר @x@?', '@(2, 0)@',
+        'מציבים @y = 0@ ופותרים @2x = 4@. לכן @x = 2@.',
+        ['@(0, −4)@','זהו החיתוך עם הציר האנכי.'],['@(−2, 0)@','בהצבת @−2@ מתקבל @−8@.']),
+      question(3,line(-2,3),'ישר עובר דרך @(0, 3)@ ו־@(2, −1)@. מה שיפועו?', '@−2@',
+        'מתקבל @m = (−1 − 3) / (2 − 0) = −4 / 2 = −2@.',
+        ['@−4@','זהו השינוי האנכי בשני צעדים.'],['@2@','הפלט קטן כשהקלט גדל.'])
     ],
-    5: [
-      {
-        sourceLesson: 2,
-        concept: 'direction',
-        presetId: 'linear_inc',
-        params: { m: 0.8, b: -2 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: מה נכון על הפונקציה בחלקו השמאלי של המסע (לפני הפינג)?',
-        options: [
-          'עולה בגובה ועדיין שלילית (גוון חם)',
-          'יורדת בגובה ועדיין חיובית (גוון בהיר)',
-          'עולה בגובה ותמיד חיובית',
-          'קבועה מתחת לציר x'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'הצליל כאן מטפס כלפי מעלה (עולה), לא יורד.',
-          'זכרו: עלייה ≠ חיוביות! לפני הפינג ב-x = 2.5 הגוון חם (מתחת לציר x) למרות שהצליל מטפס.',
-          'הגובה מטפס בהתמדה — לא מדובר בפונקציה קבועה.'
-        ],
-        explanation: 'כמו שיורדת יכולה להיות חיובית, כך עולה יכולה להיות שלילית עד החצייה של ציר x!'
-      },
-      {
-        sourceLesson: 4,
-        concept: 'system',
-        duetQuiz: true,
-        fnA: { presetId: 'linear_inc', params: { m: 0.4, b: 1 } },
-        fnB: { presetId: 'linear_inc', params: { m: 1.4, b: -1 } },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: כמה נקודות אוניסון (חיתוך) נשמעו בדואט שני הישרים?',
-        options: [
-          'אוניסון אחד (פתרון יחיד למערכת)',
-          'אפס אוניסונים (ישרים מקבילים)',
-          'שני אוניסונים (פרבולה וישר)',
-          'התלכדות לכל אורך הדרך'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'שמעו את רגע ההתלכדות והפעמון: המרווח בין הקולות הצטמצם, נסגר ונפתח שוב.',
-          'שני ישרים שונים יכולים להיפגש לכל היותר פעם אחת. שני מפגשים דורשים עיקול.',
-          'אם הם היו מתלכדים תמיד, לא היה נשמע מרווח לפני ואחרי הפעמון.'
-        ],
-        explanation: 'לשני הישרים שיפועים שונים (0.4 מול 1.4), ולכן הם נפגשים באוניסון יחיד ב-(2, 1.8).'
-      }
+    5:[
+      question(3,line(2,0),'איזו משוואה מתארת ישר שעובר בראשית ובנקודה @(2, 4)@?', '@y = 2x@',
+        'בראשית @b = 0@ ומהנקודה השנייה @m = 4 / 2 = 2@.',
+        ['@y = 2x + 4@','מהו הפלט בקלט אפס?'],['@y = 0.5x@','חלקו את ההפרש האנכי באופקי.']),
+      question(4,duet(line(1,1),line(-1,3)),'היכן נחתכים @y = x + 1@ ו־@y = 3 − x@?', '@(1, 2)@',
+        'מקבלים @2x = 2@. בשני הביטויים הצבת 1 נותנת 2.',
+        ['@(2, 1)@','בדקו את סדר השיעורים בזוג.'],['@(0, 1)@','הנקודה אינה על הישר השני.'])
     ],
-    6: [
-      {
-        sourceLesson: 3,
-        concept: 'slope',
-        presetId: 'linear_inc',
-        params: { m: 1, b: 0 },
-        config: { scaleMode: 'continuous', playMode: 'steps', signTimbre: true, earcons: false, anchor: false, metronome: true },
-        prompt: 'חזרה מהירה: איזו התנהגות של Δy מתאימה לצעדים השווים ששמעתם?',
-        options: [
-          'Δy קבוע ושווה ל-+1 (פונקציה קווית)',
-          'Δy גדל בכל צעד (פרבולה)',
-          'Δy = 0 (פונקציה קבועה)',
-          'Δy מתחלף בין חיובי לשלילי (סינוס)'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'בפרבולה שומעים האטה והאצה של המרווחים. כאן כל צעד היה זהה לחברו.',
-          'ב-Δy = 0 חוזרים שוב ושוב על אותו תו בדיוק.',
-          'כאן הכיוון היה כל הזמן כלפי מעלה ללא היפוכים.'
-        ],
-        explanation: 'בכל צעד ימינה ערך הפונקציה גדל ביחידה אחת, כלומר בשני חצאי טון במיפוי הרציף.'
-      },
-      {
-        sourceLesson: 5,
-        concept: 'vertex',
-        presetId: 'quadratic',
-        params: { a: -0.35, p: -1.5, k: 2.5 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: היכן נשמע קודקוד הפרבולה ומה סוגו?',
-        options: [
-          'מקסימום (פסגה) משמאל לציר y',
-          'מינימום (שקע) משמאל לציר y',
-          'מקסימום (פסגה) מימין לציר y',
-          'אין קודקוד — עלייה רציפה'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'הפונקציה עלתה לפסגה וירדה ממנה — זו נקודת מקסימום, לא מינימום.',
-          'שימו לב לסטריאו: רגע ההאטה וההיפוך הופיע מוקדם, באוזן שמאל (x = −1.5).',
-          'לכל פרבולה יש נקודת היפוך (קודקוד) אחת.'
-        ],
-        explanation: 'זוהי פרבולה הפוכה (a < 0) שקודקוד המקסימום שלה נמצא משמאל לציר y ב-(−1.5, 2.5).'
-      }
+    6:[
+      question(3,line(1,-3),'ישר ששיפועו 1 עובר בנקודה @(2, −1)@. מהו @b@?', '@−3@',
+        'פותרים @−1 = 2 + b@ ומקבלים @b = −3@.',
+        ['@−1@','זהו הערך בקלט 2. דרוש הערך באפס.'],['@1@','חסרו 2 משני הצדדים.']),
+      question(5,quad(-0.5,0,0),'מהו הערך המרבי של @f(x) = −0.5x²@?', '0',
+        'כל ריבוע אינו שלילי. כפל במקדם שלילי נותן ערך שאינו חיובי, ובאפס מתקבל אפס.',
+        ['@−0.5@','זהו הערך בקלט 1. בדקו גם אפס.'],['אין מקסימום','הפרבולה פתוחה כלפי מטה.'])
     ],
-    7: [
-      {
-        sourceLesson: 4,
-        concept: 'system',
-        duetQuiz: true,
-        fnA: { presetId: 'linear_dec', params: { m: -0.6, b: 2 } },
-        fnB: { presetId: 'linear_dec', params: { m: -0.6, b: -1.5 } },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: מה מתאר את הדואט ששמעתם?',
-        options: [
-          'ישרים מקבילים יורדים (מרווח קבוע, 0 פתרונות)',
-          'ישרים נחתכים (אוניסון יחיד)',
-          'פרבולה וערך מוחלט הנפגשים פעמיים',
-          'ישרים מקבילים עולים'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'המרווח בין שני הקולות לא נסגר ולא נשמע פעמון אוניסון.',
-          'אין כאן היפוך כיוון — שני הקולות ירדו ברציפות באותו שיפוע.',
-          'כיוון התנועה היה למטה (שיפוע שלילי m = −0.6), לא למעלה.'
-        ],
-        explanation: 'לשני הקולות אותו שיפוע שלילי (m = −0.6), ולכן הם מקבילים ואינם נפגשים לעולם.'
-      },
-      {
-        sourceLesson: 6,
-        concept: 'corner',
-        presetId: 'abs',
-        params: { a: 0.9, p: 0, k: -1.5 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: שימו לב להיפוך ב-x = 0 — איזו פונקציה זו?',
-        options: [
-          'ערך מוחלט |x| (שפיץ חד ללא האטה)',
-          'פרבולה x² (האטה חלקה בקודקוד)',
-          'פונקציית מדרגה ⌊x⌋',
-          'פונקציה קווית יורדת בלבד'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'בפרבולה גודל השיפוע קטן בהדרגה עד 0 ומרגישים רגע של רגיעה; כאן ההיפוך מיידי וחד.',
-          'במדרגה שומעים קטעים שטוחים וקפיצות, לא ירידה ועלייה רציפות.',
-          'כאן הכיוון התהפך ב-x = 0 לעלייה.'
-        ],
-        explanation: 'שינוי הכיוון המיידי ללא האטה (מ-−0.9 ל-+0.9) הוא סימן ההיכר של ערך מוחלט.'
-      }
+    7:[
+      question(5,quad(0.5,0,0),'עבור @y = 0.5x²@, אילו קלטים נותנים פלט 2?', '@−2, 2@',
+        'כופלים ב־2 ומקבלים @x² = 4@. לשני הקלטים המנוגדים אותו ריבוע.',
+        ['רק 2','בדקו גם את הקלט הנגדי.'],['@−4, 4@','זהו הערך של הריבוע, לפני הוצאת שורש.']),
+      question(6,quad(1,2,-3),'מהו ציר הסימטריה של @y = (x − 2)² − 3@?', '@x = 2@',
+        'הקודקוד הוא @(2, −3)@ וציר הסימטריה עובר בו במאונך לציר האופקי.',
+        ['@x = −2@','פתרו @x − 2 = 0@.'],['@y = −3@','זהו ישר אופקי בגובה המינימום.'])
     ],
-    8: [
-      {
-        sourceLesson: 5,
-        concept: 'vertex',
-        presetId: 'quadratic',
-        params: { a: 0.35, p: 0, k: -2 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: שמעתם ירידה, האטה רכה והיפוך לעלייה במרכז. מה זו?',
-        options: [
-          'פרבולה חלקה עם מינימום במרכז',
-          'ערך מוחלט עם שפיץ חד במרכז',
-          'פרבולה הפוכה (מקסימום)',
-          'לוגריתם ln(x)'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'ב-|x| ההיפוך חד ומיידי; כאן הורגשה האטה חלקה לקראת התחתית.',
-          'בפרבולה הפוכה הצליל עולה לפסגה ואז יורד; כאן הוא ירד לעמק ואז עלה.',
-          'ב-ln(x) יש שתיקה מוחלטת בכל החצי השמאלי.'
-        ],
-        explanation: 'האטה רכה לקראת המינימום במרכז והאצה החוצה הן חותמה של פרבולה (0.35x² − 2).'
-      },
-      {
-        sourceLesson: 7,
-        concept: 'domain',
-        presetId: 'ln',
-        params: { a: 2, k: 0 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: מדוע הייתה דממה מוחלטת בחצי השמאלי של הציר?',
-        options: [
-          'זוהי ln(x) שאינה מוגדרת עבור x ≤ 0',
-          'זוהי 2/x שיש לה חור רק ב-x = 0',
-          'המערכת השתתקה כי ה-y היה גבוה מדי',
-          'זוהי פונקציה קבועה y = 0'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'לפונקציה 2/x יש צליל בחצי השמאלי, וההפסקה מתרחשת רק לרגע קט סביב x = 0.',
-          'ב-x < 0 התדר לא יצא מהגרף — הפונקציה פשוט לא קיימת בתחום זה.',
-          'בפונקציה קבועה שומעים צליל רציף; כאן היה שקט בחצי שמאל ואז עלייה הולכת ומאטה.'
-        ],
-        explanation: 'תחום ההגדרה של הלוגריתם הטבעי ln(x) הוא x > 0 בלבד — ולכן משמאל לאפס יש דממה.'
-      }
+    8:[
+      question(6,quad(-1,-1,4),'מתי @f(x) = 4 − (x + 1)²@ יורדת?', '@x > −1@',
+        'הקודקוד הוא @(−1, 4)@. הפרבולה פתוחה כלפי מטה ויורדת מימין לקודקוד.',
+        ['@x < −1@','משמאל לקודקוד מתקרבים למקסימום.'],['@x > 1@ בלבד','כבר בין @−1@ ל־0 הערך קטן.']),
+      question(7,quad(1,1,-1),'מהן נקודות האפס של @y = x² − 2x@?', '@(0, 0)@ וגם @(2, 0)@',
+        'מוציאים גורם משותף ומקבלים @x(x − 2) = 0@. כל גורם יכול להתאפס.',
+        ['רק @(2, 0)@','חלוקה בקלט עלולה לאבד את הפתרון אפס.'],['@(0, 0)@ וגם @(−2, 0)@','פתרו @x − 2 = 0@.'])
     ]
   };
 
+  // Fixed blueprint, independent examples. Shuffle choices on each attempt.
+  const FINAL_EXAM = [
+    question(1,line(0,-2),'בטבלה של פונקציה קווית מופיעות הנקודות @(−1, −2)@ ו־@(3, −2)@. מהו @f(10)@?', '@−2@',
+      'בשתי נקודות שונות אותו פלט. השיפוע אפס, ולכן הערך קבוע גם מחוץ לחלון הגרף.',
+      ['0','השיפוע הוא אפס. מה גובה הישר?'],['10','זהו הקלט שנתון בשאלה.']),
+    question(2,line(-1,4),'מתי הפונקציה @y = 4 − x@ שלילית?', '@x > 4@',
+      'ב־@x = 4@ הפלט אפס, והישר יורד. מימין לנקודה זו הפלט שלילי.',
+      ['@x < 4@','בדקו את הקלט אפס.'],['@x ≥ 4@','ב־4 הפלט אפס.']),
+    question(3,line(0.5,1),'איזה ישר עובר דרך @(−2, 0)@ ו־@(4, 3)@?', '@y = 0.5x + 1@',
+      'השיפוע הוא @3 / 6 = 0.5@. מציבים @0 = 0.5·(−2) + b@ ומקבלים @b = 1@.',
+      ['@y = 2x + 4@','בדקו את סדר החלוקה בחישוב השיפוע.'],['@y = 0.5x − 1@','הציבו @−2@. האם מתקבל אפס?']),
+    question(4,line(1,2),'איזו משוואה תיתן עם @y = x + 2@ מערכת שאין לה פתרון?', '@y = x − 1@',
+      'לישרים אותו שיפוע וחיתוכים שונים עם הציר האנכי. משוואת השוויון מצטמצמת לטענה השגויה @2 = −1@.',
+      ['@2y = 2x + 4@','אחרי חלוקה ב־2 מתקבל אותו ישר.'],['@y = −x + 2@','שני הישרים עוברים דרך @(0, 2)@.']),
+    question(5,quad(-1,0,0),'אם @f(x) = −x²@, מה קורה בין @x = −2@ ל־@x = −1@?', 'הפונקציה עולה ונשארת שלילית',
+      'הערך עולה מ־@−4@ ל־@−1@. כל הקטע משמאל לקודקוד ומתחת לציר האופקי.',
+      ['הפונקציה יורדת ונשארת שלילית','המספר @−1@ גדול מ־@−4@.'],['הפונקציה עולה וחיובית','שימו לב לסימן שמחוץ לריבוע.']),
+    question(6,quad(-1,3,2),'מהי נקודת הקיצון של @y = 2 − (x − 3)²@ ומה סוגה?', 'מקסימום ב־@(3, 2)@',
+      'הסוגריים מתאפסים ב־3. מחסרים מ־2 מספר שאינו שלילי ולכן 2 הוא מקסימום.',
+      ['מינימום ב־@(3, 2)@','בדקו את סימן המקדם של הריבוע.'],['מקסימום ב־@(−3, 2)@','מתי מתקיים @x − 3 = 0@?']),
+    question(7,quad(1,2,-1),'באיזה תחום @f(x) = x² − 4x + 3@ שלילית?', '@1 < x < 3@',
+      'הפירוק הוא @(x − 1)(x − 3)@. בין השורשים גורם אחד חיובי והאחר שלילי.',
+      ['@x < 1@ או @x > 3@','מחוץ לשורשים לגורמים אותו סימן.'],['@1 ≤ x ≤ 3@','בשורשים הפלט אפס.']),
+    question(8,quad(-1,2,5),'גובה כדור במטרים מתואר על ידי @h(t) = 5 − (t − 2)²@ בקטע @0 ≤ t ≤ 4@ שניות. מתי הוא בגובה 4 מטרים?',
+      'אחרי שנייה ואחרי 3 שניות','מקבלים @(t − 2)² = 1@ ולכן @t = 1@ או @t = 3@. שני הזמנים נמצאים בתחום הנתון.',
+      ['רק אחרי 2 שניות','בזמן זה גובה הכדור 5 מטרים.'],['רק אחרי 3 שניות','הכדור עובר באותו גובה גם בדרך למעלה.'])
+  ];
+
+  NS.parseCourseNumber = function (text) {
+    const parts = text.trim().replace(/−/g, '-').replace(/,/g, '.').split('/');
+    if (parts.length > 2 || !parts.every(part => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(part.trim()))) return NaN;
+    const denominator = parts.length === 1 ? 1 : Number(parts[1]);
+    return denominator ? Number(parts[0]) / denominator : NaN;
+  };
+
+  NS.FINAL_EXAM = FINAL_EXAM;
   function getWarmupForLesson(lessonId) {
     return WARMUP_BANK[lessonId] ? WARMUP_BANK[lessonId] : [];
   }
@@ -6728,15 +6052,177 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 
 </script>
   <script>
+/* === js/data/scaffolds.js === */
+(function (root) {
+  'use strict';
+  const NS = root.SoundMath;
+  const rtl = text => text.replace(/@([^@]+)@/g, '\u2066$1\u2069');
+
+  // Start with a cue. Keep the model example distinct from the pupil's exercise.
+  function aid(cue, method, example, checkpoint) {
+    return {
+      cue:rtl(cue), method:rtl(method), example:rtl(example),
+      checkpoint:checkpoint && {prompt:rtl(checkpoint[0]), answer:checkpoint[1], retry:rtl(checkpoint[2])}
+    };
+  }
+
+  const guides = {
+    height:aid('בחרו שתי נקודות רחוקות זו מזו. האם אחת מהן גבוהה מחברתה?',
+      'בכל נקודה קראו את הערך על הציר האנכי. השוו את הגבהים משמאל לימין. התעלמו כרגע מצליל הרקע.',
+      'בישר @y = 3@ נבחר את הקלטים @−1@ ו־@4@. בשניהם הפלט 3, ולכן שומעים אותו גובה.'),
+    level:aid('מה ההבדל בין גובה של קו לבין שינוי בגובה שלו?',
+      'גררו את המחוון. בכל עצירה בחרו שתי שורות עוקבות בטבלה וחסרו את הפלט הראשון מהשני.',
+      'בישר @y = −1@ שני פלטים עוקבים הם @−1@ ו־@−1@. ההפרש הוא @−1 − (−1) = 0@, אף שהקו מתחת לציר.'),
+    table:aid('ספרו כמה צעדים של יחידה מפרידים בין שני הקלטים הידועים. האם זו קפיצה אחת?',
+      'חשבו בכמה גדל הפלט בסך הכול וחלקו במספר הצעדים. כדי למלא תא חסר הוסיפו את השינוי לכל צעד ימינה.',
+      'נניח ש־@f(1) = 3@ ו־@f(4) = 9@ בפונקציה קווית. בשלושה צעדים הפלט גדל ב־6, כלומר @6 / 3 = 2@ לצעד. לכן @f(2) = 3 + 2 = 5@.',
+      ['כמה צעדים של יחידה יש מ־@−1@ עד @1@?',2,'ציירו ציר וסמנו גם את אפס. ספרו את המרווחים בין הסימונים.']),
+    point:aid('מה מייצג המספר השני בנקודה @(x, y)@?',
+      'הציבו בנוסחה את המספר הראשון ובדקו אם התוצאה זהה למספר השני, כולל הסימן.',
+      'אם @f(x) = 5@, הנקודה @(−2, 5)@ על הגרף כי @f(−2) = 5@. הנקודה @(5, −2)@ אינה עליו.'),
+    constant:aid('בחרו שלושה קלטים שונים. מה יהיה המספר השני בכל זוג סדור?',
+      'הציבו את הקלטים בנוסחה. סמנו את הנקודות ובדקו אם קיבלתם ישר אופקי, ישר אנכי או נקודה אחת. השוו את גובה הישר לגובה הציר האופקי.',
+      'ב־@g(x) = 4@ מתקבלות למשל הנקודות @(−2, 4)@, @(0, 4)@ ו־@(3, 4)@. כולן על אותו ישר כי לכל קלט הפלט הוא 4.'),
+    zero:aid('האם מבקשים את הקלט או את הפלט? באיזו נקודה הגובה שווה לאפס?',
+      'לחיתוך עם הציר האופקי מציבים @y = 0@. לחיתוך עם הציר האנכי מציבים @x = 0@. רשמו את הנקודה כזוג סדור.',
+      'בישר @y = 6 − 2x@ פותרים @6 − 2x = 0@ ומקבלים @(3, 0)@. בהצבת @x = 0@ מקבלים את החיתוך האחר @(0, 6)@.'),
+    sign:aid('היכן הגרף עובר מצד אחד של הציר האופקי לצד השני?',
+      'מצאו את נקודת האפס. הציבו קלט מכל צד וקבעו את סימן הפלט. בדקו אם השאלה כוללת את נקודת האפס עצמה.',
+      'בישר @y = 2x − 6@ האפס מתקבל ב־3. בקלט 2 מקבלים @−2@ ובקלט 4 מקבלים 2. לכן הישר שלילי משמאל ל־3 וחיובי מימין לו.'),
+    vertical:aid('הצמידו סרגל אנכי לקלט המבוקש. כמה פעמים הסרגל פוגש כל גרף?',
+      'בדקו אם לקלט אחד מתאימים שני פלטים שונים. די בזוג כזה כדי לשלול פונקציה של @x@.',
+      'הנקודות @(2, 1)@ ו־@(2, 4)@ נמצאות על הישר @x = 2@. לאותו קלט יש יותר מפלט אחד. לעומת זאת ב־@y = 2@ כל קלט נותן 2.'),
+    direction:aid('עקבו אחרי הגובה מתחילת הקטע לסופו. האם הוא עולה או יורד?',
+      'השוו את הפלטים של שני קלטים בסדר עולה. אם הפלט השני קטן יותר, שיפוע הישר שלילי. בדקו את הסימן של הפלט בנפרד.',
+      'בישר @y = 5 − 2x@ הפלט יורד מ־5 ל־3 בין הקלטים 0 ו־1. שני הפלטים חיוביים ובכל זאת השיפוע שלילי.'),
+    change:aid('כמה יחידות התקדמתם ימינה? בכמה יחידות השתנה הגובה?',
+      'חשבו את ההפרשים לפי אותו סדר. השיפוע הוא @m = Δy / Δx@. כשהצעד האופקי הוא יחידה, השיפוע שווה לשינוי בפלט.',
+      'במעבר מ־@(1, 2)@ ל־@(4, 11)@ מתקדמים 3 ועולים 9. השיפוע הוא @9 / 3 = 3@.'),
+    build:aid('האם כבר נתון שיפוע? אם כן, אפשר לעבור ישירות להצבת הנקודה.',
+      'משתי נקודות חשבו @m = (y₂ − y₁)/(x₂ − x₁)@. כעת בחרו נקודה, חשבו @b = y₁ − mx₁@ ובדקו את המשוואה בהצבה.',
+      'לישר דרך @(1, 4)@ ו־@(3, 10)@ השיפוע הוא @(10 − 4)/(3 − 1) = 3@. מקבלים @b = 4 − 3·1 = 1@. בדיקה בנקודה השנייה נותנת @3·3 + 1 = 10@.'),
+    rate:aid('מה כבר יש ברגע הראשון? מה נוסף בכל יחידת זמן?',
+      'הציבו אפס בכל הצעה והשוו לכמות ההתחלתית. אחר כך בדקו מה נוסף בין הדקה הראשונה לשנייה.',
+      'בחיסכון של 7 שקלים בהתחלה ו־4 שקלים בכל שבוע, אחרי @x@ שבועות יש @7 + 4x@ שקלים. אחרי שבועיים יש 15 שקלים.'),
+    parallels:aid('השוו את המקדמים של @x@ לאחר בידוד @y@. מה קורה להפרש הגבהים כשמתקדמים ימינה?',
+      'חסרו את הביטויים. אם ההפרש קבוע ושונה מאפס, הישרים מקבילים. אם ההפרש תמיד אפס, הם מתלכדים.',
+      'עבור @y = 3x + 5@ ו־@y = 3x + 1@ ההפרש הוא @3x + 5 − (3x + 1) = 4@ בכל קלט, ולכן אין נקודה משותפת.'),
+    intersect:aid('בנקודת המפגש יש לשני הגרפים אותו גובה. איזו משוואה מתארת זאת?',
+      'השוו את הביטויים. מצאו את הקלט ואז הציבו אותו בכל ביטוי. ודאו ששתי התוצאות שוות וכתבו זוג סדור.',
+      'בישרים @y = 2x + 1@ ו־@y = x + 4@ מתקבל @2x + 1 = x + 4@ ולכן @x = 3@. בשניהם מתקבל @y = 7@. נקודת המפגש היא @(3, 7)@.'),
+    compare:aid('מתי שתי התוכניות עולות אותו סכום? האם שוויון מספיק כדי שאחת תהיה זולה יותר?',
+      'כתבו מחיר התחלתי ותוספת לדקה לכל תוכנית. השוו את המחירים, ואחר כך בדקו דקה אחת לפני השוויון ודקה אחת אחריו.',
+      'מחירים של @3 + 2x@ ושל @3x@ שווים ב־3 דקות. ב־4 דקות המחירים הם 11 ו־12. מכאן שהתוכנית הראשונה זולה יותר אחרי 3 דקות.'),
+    symmetry:aid('סמנו את שני הקלטים על הציר האופקי. מה המרחק של כל אחד מציר הסימטריה?',
+      'הציבו כל קלט בסוגריים לפני שמעלים בריבוע. השוו את הפלטים, ואז בדקו אם מצאתם את כל הקלטים האפשריים.',
+      'בפונקציה @y = 2x²@ שני הקלטים @−3@ ו־@3@ נותנים 18. שניהם במרחק 3 מציר הסימטריה.'),
+    inputs:aid('נתון הפלט. איך אפשר לבודד את הריבוע של הקלט?',
+      'חלקו את שני האגפים במקדם של @x²@. אם התוצאה חיובית, בדקו גם את השורש וגם את המספר הנגדי לו.',
+      'כדי לפתור @3x² = 27@ נחלק ב־3 ונקבל @x² = 9@. שני הפתרונות הם @3@ ו־@−3@ כי גם @(−3)² = 9@.'),
+    extreme:aid('איזה סימן יש למקדם של הריבוע? מה מקבלים כשמציבים אפס?',
+      'השוו את הפלט באפס לפלט בקלט אחר. זכרו שכל ריבוע חיובי או אפס. מה קורה לסימנו כשכופלים במקדם הנתון?',
+      'ב־@y = 3x²@ מתקבל אפס בראשית וערך חיובי בכל קלט אחר. לכן הערך הקטן ביותר הוא 0.'),
+    opening:aid('עקבו אחרי נקודה אחת שהקלט שלה שונה מאפס. מה קורה כשהמקדם מחליף סימן?',
+      'ב־@y = ax²@ העלו את הקלט בריבוע, ואז חלקו את הפלט הרצוי בריבוע שקיבלתם. אם @a@ שלילי, הפתיחה כלפי מטה.',
+      'כדי לעבור דרך @(3, −3)@ נציב @−3 = a·9@. נקבל @a = −1/3@ ולכן הקודקוד הוא נקודת מקסימום.'),
+    differences:aid('באילו שני קלטים צריך לחשב את גובה הנקודה כדי למצוא את השינוי הראשון?',
+      'כתבו בטבלה את ערכי הפונקציה בשלושה קלטים עוקבים. חשבו בכל מעבר את הפלט החדש פחות הקודם.',
+      'ב־@y = 2x²@ הקלטים @0, 1, 2@ נותנים @0, 2, 8@. השינוי הראשון הוא @2 − 0 = 2@ והשני @8 − 2 = 6@.',
+      ['כמה שווה @2²@ לפני ההכפלה בחצי?',4,'כתבו את הריבוע כמכפלה של שני גורמים זהים.']),
+    turning:aid('בדקו שתי שאלות בנפרד. היכן הגרף עולה? היכן הוא מתחת לציר האופקי?',
+      'סמנו את הקודקוד. משני צדדיו השוו פלטים משמאל לימין. עכשיו בדקו באיזה חלק מתקיימים שני התנאים יחד.',
+      'ב־@y = x² − 4@ הגרף עולה מימין לאפס, ושלילי בין @−2@ ל־@2@. התחום המשותף הוא @0 < x < 2@.'),
+    vertex:aid('איזה קלט מאפס את הסוגריים? מה נשאר בביטוי אחרי ההצבה?',
+      'ב־@a(x − p)² + k@ הקודקוד הוא @(p, k)@. אם @a > 0@ זהו מינימום ואם @a < 0@ זהו מקסימום. ציר הסימטריה הוא @x = p@.',
+      'ב־@y = −2(x + 4)² + 1@ הסוגריים מתאפסים ב־@−4@. הקודקוד הוא @(−4, 1)@ והוא נקודת מקסימום.'),
+    move:aid('האם משנים את הקלט בתוך הסוגריים או מוסיפים מספר לפלט?',
+      'להזזה אופקית פתרו את המשוואה שמאפסת את הסוגריים. להזזה אנכית בדקו בכמה משתנה הפלט של אותו קלט.',
+      'במעבר מ־@x²@ אל @(x − 4)² + 2@ הקודקוד עובר מ־@(0, 0)@ ל־@(4, 2)@. זו הזזה של 4 ימינה ו־2 למעלה.'),
+    mirror:aid('מצאו תחילה את הקודקוד. כמה יחידות מפרידות בין הקלט הנתון לציר הסימטריה?',
+      'אפסו את הסוגריים כדי למצוא את ציר הסימטריה. אם הציר הוא @x = p@, סמנו את הקלט הנתון והתקדמו אותו מרחק מצדו השני של הציר. בדקו בהצבה שקיבלתם אותו גובה.',
+      'ב־@y = (x − 2)² + 5@ הקודקוד הוא @(2, 5)@. הקלט 0 נמצא שתי יחידות משמאל לציר. הקלט הסימטרי הוא 4 ושני הפלטים הם 9.',
+      ['בכמה יחידות גדל הקלט כשעוברים מ־@−1@ ל־@1@?',2,'סמנו את האפס בדרך וספרו את הצעדים.']),
+    intervals:aid('מצאו את הקודקוד ובדקו לאיזה כיוון הפרבולה פתוחה.',
+      'העבירו קו אנכי דרך הקודקוד. קראו את הגרף משמאל לימין בכל צד. כתבו את התחום בעזרת ערכי הקלט בלבד.',
+      'ב־@y = −(x − 4)² + 2@ יש מקסימום ב־@(4, 2)@. עולים עד הקודקוד ויורדים אחריו, כלומר הירידה היא ב־@x > 4@.'),
+    roots:aid('איזו משוואה צריך לפתור כדי למצוא את הקלטים שבהם הגרף פוגש את הציר האופקי?',
+      'השוו לאפס. בהצגת מכפלה בדקו מתי כל גורם מתאפס. בהצגה קודקודית בודדו את הריבוע ובדקו את שני הסימנים אם האגף השני חיובי.',
+      'ב־@(x − 2)² − 9 = 0@ מתקבל @x − 2 = ±3@. הפתרונות הם @−1@ ו־@5@. גם הפירוק @(x + 1)(x − 5)@ נותן אותם אפסים.'),
+    count:aid('האם הקודקוד מעל הציר האופקי, עליו או מתחתיו?',
+      'בפרבולה הפתוחה כלפי מעלה השוו את גובה המינימום לאפס. דמיינו כמה פעמים הקו האופקי בגובה אפס פוגש אותה.',
+      'ל־@x² + 2@ אין אפסים, ל־@x²@ יש אחד ול־@x² − 1@ יש שניים. בכל פעם השתנה רק גובה הקודקוד.'),
+    square:aid('האם הביטוי בריבוע כבר מבודד? אילו שני מספרים שונים יכולים לתת אותו ריבוע?',
+      'כתבו שתי משוואות, אחת עם שורש חיובי ואחת עם הנגדי שלו. בודדו את הקלט בכל אחת ועגלו רק בסוף.',
+      'ב־@(x − 4)² = 2@ מקבלים @x = 4 ± √2@. למאיות הפתרונות הם @2.59@ ו־@5.41@. הממוצע שלהם הוא 4, כצפוי לפי הסימטריה.',
+      ['כמה פתרונות ממשיים יש למשוואה @u² = 3@?',2,'אם מספר חיובי מקיים את המשוואה, בדקו גם את הנגדי שלו.']),
+    product:aid('מהן שתי נקודות האפס? האם יש סימן מינוס מחוץ למכפלה?',
+      'סמנו את האפסים על ציר המספרים. בחרו קלט משמאלם, ביניהם ומימינם. חשבו את סימן כל גורם, כולל המקדם החיצוני.',
+      'ב־@(x + 2)(x − 4)@ האפסים הם @−2@ ו־4. בקלט 0 המכפלה שלילית. מחוץ לאפסים לשני הגורמים אותו סימן ולכן המכפלה חיובית.'),
+    positive:aid('מתי ההפרש בין המספר הקבוע לריבוע הוא אפס?',
+      'מצאו שני קלטים מנוגדים שמאפסים את הביטוי. הציבו מספר ביניהם ומספר מחוץ להם. בדקו אם גם האפסים מתאימים לאי־השוויון.',
+      'ב־@16 − x² > 0@ דרוש @x² < 16@. המרחק של הקלט מאפס קטן מ־4. לכן @−4 < x < 4@, בלי הקצוות.'),
+    common:aid('האם אפשר להוציא גורם משותף משני האיברים?',
+      'השוו לאפס. כתבו את הסכום כמכפלה והשוו כל גורם בנפרד לאפס. אם תחלקו במשתנה אתם עלולים לאבד פתרון.',
+      'במשוואה @x² + 5x = 0@ מקבלים @x(x + 5) = 0@. לכן @x = 0@ או @x = −5@. נקודות האפס הן @(0, 0)@ ו־@(−5, 0)@.'),
+    meet:aid('כמה ערכי קלט שונים נותנים אותו פלט בשני הגרפים?',
+      'השוו את הנוסחאות והעבירו את כל האיברים לאגף אחד. נסו לפרק לגורמים. אם גורם מופיע פעמיים, ספרו את הפתרון שלו פעם אחת.',
+      'נשווה @x² = 6x − 9@. נקבל @x² − 6x + 9 = (x − 3)² = 0@. יש רק קלט אחד, 3, והנקודה המשותפת היא @(3, 9)@.'),
+    curves:aid('היכן לשני הגרפים אותו גובה? האם השאלה עוסקת בשוויון או בהשוואה?',
+      'השוו את הביטויים והעבירו את האיברים לאגף אחד. אחרי מציאת הפתרונות, הציבו קלט בין החיתוכים והשוו את שני הפלטים.',
+      'בין @y = x²@ ו־@y = 9@ יש שוויון ב־@x = ±3@. בקלט אפס הישר גבוה יותר. לכן הוא גבוה יותר בכל התחום @−3 < x < 3@.'),
+    area:aid('שרטטו מלבן וסמנו בו שני זוגות של צלעות שוות. מה מקבלים כשמחלקים את ההיקף בשתיים?',
+      'כתבו את אורך הצלע השנייה בעזרת הרוחב. הכפילו כדי לקבל שטח. בקודקוד הקלט מייצג רוחב והפלט מייצג שטח. בדקו ששתי הצלעות חיוביות.',
+      'בהיקף 12 מטרים סכום שתי צלעות סמוכות הוא 6. השטח @x(6 − x) = 9 − (x − 3)²@ מרבי ברוחב 3. לשטח 8 מתאימים הרוחבים 2 ו־4.',
+      ['מה סכום האורך והרוחב במטרים במלבן שהיקפו 8 מטרים?',4,'ההיקף כולל את האורך פעמיים ואת הרוחב פעמיים.']),
+    rectangle:aid('באילו שני קלטים מתאפס השטח? היכן נמצא ציר הסימטריה ביניהם?',
+      'מצאו את הממוצע של שני האפסים. זהו הרוחב בקודקוד. הציבו את הרוחב בנוסחת השטח כדי לקבל את הערך המרבי במ״ר.',
+      'במודל @A(x) = x(10 − x)@ האפסים הם 0 ו־10. הרוחב באמצע הוא 5 מטרים. השטח המרבי הוא @5 · (10 − 5) = 25@ מ״ר.'),
+    model:aid('מהן היחידות של הקלט ושל הפלט? אילו מהן מופיעות בשאלה?',
+      'מצאו את הקודקוד ובדקו אם הקלט שלו נמצא בתחום הנתון. במקסימום השיעור הראשון מציין מתי או היכן, והשני מציין כמה.',
+      'במודל @h(t) = 7 − (t − 2)²@ הגובה המרבי הוא 7 מטרים והוא מתקבל אחרי 2 שניות, בתנאי שזמן זה נמצא בתחום.')
+  };
+
+  // Parallel examples for the specific task, not a general lesson summary.
+  const activities = [
+    ['height','level','table','point'],
+    ['sign','zero','vertical','direction','sign'],
+    ['change','change','build','build','rate'],
+    ['parallels','intersect','system','parallels','compare'],
+    ['symmetry','opening','differences','turning'],
+    ['move','move','mirror','intervals'],
+    ['roots','count','square','product'],
+    ['curves','area']
+  ];
+  guides.system = {
+    ...guides.intersect,
+    checkpoint:{prompt:rtl('אחרי הוספת @x@ לשני אגפי המשוואה @5 − x = x + 1@, מהו המקדם של @x@ באגף ימין?'),
+      answer:2, retry:rtl('קבצו את האיברים @x + x@. כמה פעמים מופיע @x@?')}
+  };
+  const warmups = {3:['constant','direction'],4:['zero','change'],5:['build','intersect'],
+    6:['build','extreme'],7:['inputs','vertex'],8:['intervals','common']};
+  const practice = [
+    ['constant','constant'], ['direction','direction'], ['change','change'], ['parallels','parallels'],
+    ['inputs','extreme'], ['vertex','vertex'], ['product','positive'], ['model','rectangle'],
+    ['build','build'], ['curves','meet']
+  ];
+  NS.Scaffolds = {
+    activity:(lesson, step) => guides[activities[lesson - 1][step]],
+    warmup:(lesson, item) => guides[warmups[lesson][item]],
+    practice:(topic, later) => guides[practice[topic - 1][later ? 1 : 0]]
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
 /* === js/ui/storage.js === */
 (function (root) {
   'use strict';
 
   const NS = (root.SoundMath = root.SoundMath || {});
-  const STORAGE_KEY = 'soundFunctionsCourse_trial_v3';
+  const STORAGE_KEY = 'soundFunctionsCourse_grades89_v4';
   const THEME_KEY = 'soundFunctionsTheme_studio';
 
-  const CONCEPT_IDS = ['sign', 'direction', 'slope', 'system', 'vertex', 'corner', 'domain'];
+  const CONCEPT_IDS = NS.CONCEPT_META.map(meta => meta.id);
 
   function createDefaultAnalytics() {
     const concepts = {};
@@ -7358,11 +6844,12 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
               if (badge) badge.textContent = '✕';
             }
           });
+          fb.style.display = 'block';
           seConfirm.style.display = 'block';
           seConfirm.style.color = seOk ? 'var(--success)' : 'var(--text-secondary)';
           seConfirm.textContent = seOk
-            ? 'נימוק מדויק! קשרתם את השמיעה לעיקרון המתמטי.'
-            : 'העיקרון המדויק מסומן בירוק — כדאי לזכור אותו לשאלה הבאה.';
+            ? 'הנימוק מתאים לתשובה.'
+            : 'השוו את הנימוק שבחרתם לנימוק המסומן ב־✓.';
           if (cfg.onSelfExplain) cfg.onSelfExplain(seOk);
           if (cfg.onComplete) cfg.onComplete();
         });
@@ -7396,7 +6883,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         }
       });
 
-      fb.style.display = 'block';
+      fb.style.display = cfg.selfExplain ? 'none' : 'block';
       const specificWrong = (!ok && Array.isArray(cfg.optionFeedback) && cfg.optionFeedback[chosenIdx])
         ? cfg.optionFeedback[chosenIdx]
         : null;
@@ -7416,7 +6903,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
           '<div>' + cfg.explanation + '</div>';
       }
 
-      announce(ok ? 'תשובה נכונה' : 'לא מדויק, ראו הסבר');
+      announce(cfg.selfExplain ? 'בחרו כעת נימוק לתשובה הנכונה' : ok ? 'תשובה נכונה' : 'לא מדויק, ראו הסבר');
       if (cfg.onReveal) {
         cfg.onReveal({ ok: ok, chosenIndex: chosenIdx, confidenceLevel: confidenceLevel });
       }
@@ -7474,7 +6961,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 
     const kpTitle = document.createElement('div');
     kpTitle.style.cssText = 'font-size:0.88rem;font-weight:800;color:var(--text-primary)';
-    kpTitle.textContent = 'סיכום השיעור ב-3 נקודות מפתח:';
+    kpTitle.textContent = 'מה למדנו בשיעור?';
     card.appendChild(kpTitle);
 
     const ul = document.createElement('ul');
@@ -7488,35 +6975,8 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 
     const prompt = document.createElement('div');
     prompt.style.cssText = 'font-size:0.86rem;font-weight:800;color:var(--text-primary);margin-top:4px';
-    prompt.textContent = 'מה גיליתם? בחרו נושא או כתבו דוגמה. הכרטיס נשמר בדפדפן הזה, ללא בדיקה אוטומטית. הימנעו מפרטים אישיים.';
+    prompt.textContent = 'כרטיס יציאה · ' + lesson.exit + ' כתבו תשובה קצרה ללא פרטים אישיים. התשובה נשמרת בדפדפן בלבד ואינה נבדקת אוטומטית.';
     card.appendChild(prompt);
-
-    const presets = [
-      'הקשר שבין הצליל באוזן לצורה בגרף',
-      'ההבדל המדויק מהתפיסה השגויה הנפוצה',
-      'הקשר בין המשוואה, הטבלה והצליל'
-    ];
-
-    let selectedChip = (savedTicket && savedTicket.chip) ? savedTicket.chip : '';
-
-    const chipsRow = document.createElement('div');
-    chipsRow.className = 'exit-chips';
-    const chipBtns = [];
-    presets.forEach(function (text) {
-      const cb = document.createElement('button');
-      cb.type = 'button';
-      cb.className = 'exit-chip' + (selectedChip === text ? ' active' : '');
-      cb.textContent = text;
-      cb.addEventListener('click', function () {
-        selectedChip = selectedChip === text ? '' : text;
-        chipBtns.forEach(function (el, i) {
-          el.classList.toggle('active', presets[i] === selectedChip);
-        });
-      });
-      chipBtns.push(cb);
-      chipsRow.appendChild(cb);
-    });
-    card.appendChild(chipsRow);
 
     const inputRow = document.createElement('div');
     inputRow.className = 'exit-input-row';
@@ -7524,15 +6984,16 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'expr-input';
-    input.maxLength = 140;
-    input.placeholder = 'למשל, בדקתי שתי נקודות וגיליתי ש…';
+    input.maxLength = 280;
+    input.dir = 'auto';
+    input.placeholder = 'התשובה והדרך שלי…';
     input.setAttribute('aria-label', 'הסבר במילים שלכם, ללא פרטים אישיים');
     input.value = (savedTicket && savedTicket.note) ? savedTicket.note : '';
 
     const saveBtn = document.createElement('button');
     saveBtn.type = 'button';
     saveBtn.className = 'btn-secondary';
-    saveBtn.textContent = '✓ שמור כרטיס יציאה';
+    saveBtn.textContent = 'שמירת כרטיס היציאה';
 
     const statusBadge = document.createElement('span');
     statusBadge.className = 'badge badge-success';
@@ -7540,16 +7001,16 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     statusBadge.style.display = savedTicket ? 'inline-flex' : 'none';
 
     input.addEventListener('input', function () { statusBadge.style.display = 'none'; });
-    chipsRow.addEventListener('click', function () { statusBadge.style.display = 'none'; });
+
     saveBtn.addEventListener('click', function () {
       const note = input.value.trim();
-      if (!selectedChip && !note) {
+      if (!note) {
         input.focus();
-        input.placeholder = 'בחרו נושא או כתבו תובנה לפני שמירה';
+        input.placeholder = 'כתבו תשובה לפני השמירה';
         announce(input.placeholder);
         return;
       }
-      if (onSave && !onSave({ chip: selectedChip, note: note, savedAt: Date.now() })) {
+      if (onSave && !onSave({ note: note, savedAt: Date.now() })) {
         statusBadge.textContent = 'לא ניתן לשמור בדפדפן הזה';
         statusBadge.style.display = 'inline-flex';
         return;
@@ -7567,7 +7028,92 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     return card;
   }
 
+  // A separate, optional path. Neither opening help nor solving the checkpoint
+  // calls the activity's scoring, prediction or completion callbacks.
+  function createLearningAid(guide, onOpen) {
+    const make = (tag, text, cls) => {
+      const el = document.createElement(tag);
+      if (text) el.textContent = text;
+      if (cls) el.className = cls;
+      return el;
+    };
+    const panel = make('details', '', 'learning-aid');
+    const summary = make('summary', 'איך מתחילים?');
+    const meter = make('span','עזרה בשלבים','aid-meter');
+    summary.append(meter);
+    const body = make('div','','aid-body');
+    const list = make('ol');
+    const stages = [['שאלה מכוונת',guide.cue], ['צעד ראשון',guide.method], ['דוגמה עם מספרים אחרים',guide.example]];
+    const next = make('button','','aid-next');
+    next.type = 'button';
+    function addCheckpoint(container, item) {
+      const block = make('div','','aid-check');
+      const label = make('label',item.prompt);
+      const input = make('input','','build-num-input');
+      input.type = 'text';
+      input.maxLength = 14;
+      input.inputMode = 'numeric';
+      input.dir = 'ltr';
+      input.autocomplete = 'off';
+      input.placeholder = '?';
+      label.append(input);
+      const check = make('button','בדיקה','btn-secondary');
+      check.type = 'button';
+      const feedback = make('p','','aid-result');
+      feedback.setAttribute('role','status');
+      check.onclick = () => {
+        const value = NS.parseCourseNumber(input.value);
+        const correct = value === item.answer;
+        input.setAttribute('aria-invalid',String(!correct));
+        feedback.textContent = correct ? '✓ נכון. חזרו למשימה ונסו את הצעד הבא.' :
+          Number.isFinite(value) ? item.retry : 'הזינו מספר כדי לבדוק את צעד הביניים.';
+      };
+      input.oninput = () => {
+        input.removeAttribute('aria-invalid');
+        feedback.textContent = '';
+      };
+      input.onkeydown = e => {
+        if (e.key === 'Enter') { e.preventDefault(); check.click(); }
+      };
+      block.append(make('strong','נסו צעד קטן · ללא ציון'),label,check,feedback);
+      container.append(block);
+    }
+    function advance() {
+      const i = list.children.length;
+      const [title, text] = stages[i];
+      const item = make('li');
+      item.append(make('strong',title),make('p',text));
+      if (i === 1 && guide.checkpoint) addCheckpoint(item, guide.checkpoint);
+      list.append(item);
+      next.textContent = ['הראו לי צעד ראשון','לצפייה בדוגמה פתורה','חזרה למשימה'][i];
+      if (i) {
+        item.tabIndex = -1;
+        item.focus({preventScroll:true});
+        item.scrollIntoView({block:'nearest'});
+      }
+    }
+    advance();
+    next.onclick = () => {
+      if (list.children.length < stages.length) advance();
+      else {
+        panel.open = false;
+        summary.focus();
+      }
+    };
+    panel.ontoggle = () => {
+      if (panel.open && onOpen) {
+        onOpen();
+        onOpen = null;
+      }
+      meter.textContent = panel.open ? 'הסתרת העזרה' : 'עזרה בשלבים';
+    };
+    body.append(list,next);
+    panel.append(summary,body);
+    return panel;
+  }
+
   NS.UI = {
+    createLearningAid,
     $: $,
     announce: announce,
     createSliderRow: createSliderRow,
@@ -7813,8 +7359,8 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       ? cs.intersections.map(function (pt) {
           return '<bdi dir="ltr">(' + NS.formatSignedLTR(pt.x, 2) + ', ' + NS.formatSignedLTR(pt.y, 2) + ')</bdi>';
         }).join(' , ')
-      : 'אין נקודות חיתוך (מרווח קבוע)';
-    box.innerHTML = '<div class="insight-heading">נקודות אוניסון (חיתוך)</div><div>' + hitsHtml + '</div>';
+      : 'לא נמצאה נקודת חיתוך בחלון הגרף';
+    box.innerHTML = '<div class="insight-heading">נקודות חיתוך בחלון הגרף</div><div>' + hitsHtml + '</div>';
     ctrl.appendChild(box);
     ctx.updateReadout(X_MIN);
   }
@@ -7896,12 +7442,116 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     };
   }
 
+  function renderCalculation(st, ctrl, ctx) {
+    const cs = ctx.step;
+    const first = st.fnA || st;
+    cs.presetId = first.presetId;
+    cs.fnA = NS.makePresetFn(first.presetId, first.params);
+    $('stageEqA').innerHTML = NS.formatPresetEquationHTML(first.presetId, first.params, 'f');
+    if (st.fnB) {
+      cs.fnB = NS.makePresetFn(st.fnB.presetId, st.fnB.params);
+      $('stageEqB').style.display = 'block';
+      $('stageEqA').innerHTML = '<span style="color:var(--curve-1)">' + NS.formatPresetEquationHTML(first.presetId, first.params, 'f') + '</span>';
+      $('stageEqB').innerHTML = '<span style="color:var(--curve-2)">' + NS.formatPresetEquationHTML(st.fnB.presetId, st.fnB.params, 'g') + '</span>';
+    }
+    ctx.updateReadout(X_MIN);
+    const form = document.createElement('form');
+    form.className = 'sub-card calc-card';
+    const prompt = document.createElement('strong');
+    prompt.textContent = st.prompt;
+    form.append(prompt);
+    if (st.tableXs) {
+      $('stageEqA').textContent = 'מהי משוואת הישר?';
+      const table = document.createElement('table');
+      table.className = 'val-table';
+      table.dir = 'ltr';
+      table.setAttribute('aria-label', 'טבלת ערכים להשלמה');
+      const xRow = table.insertRow();
+      const yRow = table.insertRow();
+      xRow.insertCell().textContent = 'x';
+      yRow.insertCell().textContent = 'f(x)';
+      st.tableXs.forEach(x => {
+        xRow.insertCell().textContent = NS.formatSignedLTR(x,0);
+        yRow.insertCell().textContent = st.hiddenXs.includes(x) ? '?' : NS.formatSignedLTR(cs.fnA(x),0);
+      });
+      form.append(table);
+    }
+    const rows = st.fields.map(field => {
+      const group = document.createElement('div');
+      const label = document.createElement('label');
+      label.textContent = field.label;
+      const input = document.createElement('input');
+      input.className = 'build-num-input';
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.maxLength = 20;
+      input.placeholder = '?';
+      const feedback = document.createElement('small');
+      feedback.setAttribute('role','status');
+      label.append(input);
+      group.append(label,feedback);
+      form.append(group);
+      input.oninput = () => {
+        input.removeAttribute('aria-invalid');
+        feedback.textContent = '';
+      };
+      return {input,feedback,field};
+    });
+    const submit = document.createElement('button');
+    submit.className = 'btn-primary';
+    submit.type = 'submit';
+    submit.textContent = 'בדיקת החישוב';
+    const solution = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'הצגת דרך הפתרון';
+    const worked = document.createElement('p');
+    worked.textContent = st.solution;
+    solution.append(summary,worked);
+    solution.hidden = true;
+    form.append(submit,solution);
+    let logged = false;
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const values = rows.map(({input}) => NS.parseCourseNumber(input.value));
+      let allCorrect = true;
+      rows.forEach(({input, feedback, field}, i) => {
+        const correct = Number.isFinite(values[i]) && Math.abs(values[i] - field.answer) < 1e-8;
+        allCorrect = allCorrect && correct;
+        input.setAttribute('aria-invalid', String(!correct));
+        feedback.textContent = correct ? '✓ נכון' : Number.isFinite(values[i]) ? field.hint : 'הזינו מספר עשרוני או שבר עם מכנה שונה מאפס.';
+      });
+      if (!values.every(Number.isFinite)) return;
+      if (!logged) {
+        logged = true;
+        ctx.recordAssessment({concept:st.concept, ok:allCorrect, confidenceLevel:null});
+      }
+      solution.hidden = false;
+      if (allCorrect) {
+        rows.forEach(row => { row.input.readOnly = true; });
+        submit.disabled = true;
+        submit.textContent = '✓ החישוב נכון';
+        solution.open = true;
+        if (st.tableXs) {
+          $('stageEqA').innerHTML = NS.formatPresetEquationHTML(first.presetId, first.params, 'f');
+          const cells = form.querySelector('table').rows[1].cells;
+          st.tableXs.forEach((x,i) => { cells[i+1].textContent = NS.formatSignedLTR(cs.fnA(x),0); });
+        }
+        ctx.markStepDone();
+      } else {
+        submit.textContent = 'בדיקה חוזרת';
+      }
+    };
+    ctrl.append(form);
+  }
+
   function renderBuildLinear(st, ctrl, ctx) {
     const cs = ctx.step;
     const challenges = Array.isArray(st.challenges) && st.challenges.length ? st.challenges : [
       { id: 'two_pts_1', mode: 'two_points', label: '2 נקודות · עולה', p1: { x: -2, y: -1 }, p2: { x: 2, y: 3 } }
     ];
     const attemptedChallenges = new Set();
+    const solved = new Set();
     $('btnCourseReset').style.display = 'inline-flex';
 
     const card = document.createElement('div');
@@ -7985,9 +7635,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         lblM.className = 'build-input-label ltr-math';
         lblM.textContent = 'm =';
         inputM = document.createElement('input');
-        inputM.type = 'number';
-        inputM.step = 'any';
-        inputM.setAttribute('inputmode', 'decimal');
+        inputM.type = 'text';
         inputM.className = 'build-num-input ltr-math';
         inputM.setAttribute('aria-label', 'שיפוע m');
         inputM.placeholder = '?';
@@ -8004,7 +7652,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         fbM.hidden = true;
 
         const runCheckM = function () {
-          const userM = parseFloat(inputM.value);
+          const userM = NS.parseCourseNumber(inputM.value);
           const res = NS.evaluateLinearBuilderAttempt(ch, userM, 0);
           fbM.hidden = false;
           fbM.className = 'build-feedback ' + (res.mOk ? 'ok' : 'err');
@@ -8042,9 +7690,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       lblB.className = 'build-input-label ltr-math';
       lblB.textContent = 'b =';
       const inputB = document.createElement('input');
-      inputB.type = 'number';
-      inputB.step = 'any';
-      inputB.setAttribute('inputmode', 'decimal');
+      inputB.type = 'text';
       inputB.className = 'build-num-input ltr-math';
       inputB.setAttribute('aria-label', 'מספר חופשי b');
       inputB.placeholder = '?';
@@ -8066,8 +7712,8 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       s3.hidden = true;
 
       const runBuild = function () {
-        const userM = ch.mode === 'point_slope' ? ch.m : parseFloat(inputM.value);
-        const userB = parseFloat(inputB.value);
+        const userM = ch.mode === 'point_slope' ? ch.m : NS.parseCourseNumber(inputM.value);
+        const userB = NS.parseCourseNumber(inputB.value);
         const res = NS.evaluateLinearBuilderAttempt(ch, userM, userB);
 
         if (fbM) {
@@ -8133,7 +7779,18 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
           NS.audio.playEarcon('success', 0);
           ctx.updateReadout(0);
           ctx.syncPlayLabels();
-          ctx.markStepDone();
+          solved.add(ch.id);
+          modeRow.children[idx].classList.add('solved');
+          const next = challenges.findIndex(item => !solved.has(item.id));
+          if (next < 0) ctx.markStepDone();
+          else {
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'btn-secondary';
+            more.textContent = 'לתרגיל הבא · ' + solved.size + ' מתוך ' + challenges.length + ' הושלמו';
+            more.onclick = () => selectChallenge(next);
+            s3.append(more);
+          }
           UI.announce('הישר נבנה בהצלחה! אפשר להאזין לו.');
         } else {
           cs.fnA = null;
@@ -8290,7 +7947,12 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       }
     }));
 
-    sampleFirst(ctx, card, false);
+    if (st.type === 'sketch_quiz') {
+      sampleFirst(ctx, card, false);
+    } else {
+      cs.revealed = true;
+      $('stageEqA').textContent = st.duetQuiz ? 'שני הגרפים' : 'גרף הפונקציה';
+    }
     ctrl.appendChild(card);
   }
 
@@ -8332,7 +7994,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 
     const meterHead = document.createElement('div');
     meterHead.style.cssText = 'display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-top:12px';
-    meterHead.innerHTML = '<span>מד התאמה הרמונית:</span>';
+    meterHead.innerHTML = '<span>קרבה לישר היעד</span>';
     meterHead.appendChild(pctLabel);
     const meter = document.createElement('div');
     meter.className = 'accuracy-meter';
@@ -8359,25 +8021,26 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     checkBtn.addEventListener('click', function () {
       NS.audio.ensureContext();
       const rms = NS.computeRMS(cs.fnA, cs.yourFn, -4.5, 4.5, 160);
-      const pct = NS.rmsToAccuracyPct(rms);
+      const exact = Object.keys(st.targetParams).every(k => st.targetParams[k] === cs.yourParams[k]);
+      const pct = exact ? 100 : Math.min(99, NS.rmsToAccuracyPct(rms));
       if (!firstCheckLogged) {
         firstCheckLogged = true;
         if (ctx.recordAssessment) {
-          ctx.recordAssessment({ concept: st.concept || 'slope', ok: pct >= 90, confidenceLevel: null });
+          ctx.recordAssessment({ concept: st.concept || 'slope', ok: exact, confidenceLevel: null });
         }
       }
       pctLabel.textContent = pct + '%';
-      pctLabel.style.color = pct >= 90 ? 'var(--success)' : 'var(--text-primary)';
+      pctLabel.style.color = exact ? 'var(--success)' : 'var(--text-primary)';
       barFill.style.width = pct + '%';
       fb.style.display = 'block';
-      if (pct >= 90) {
+      if (exact) {
         cs.revealed = true;
         $('stageEqA').innerHTML = 'מטרה <bdi dir="ltr">' + NS.formatPresetEquationHTML(st.presetId, st.targetParams, 'f') + '</bdi>';
-        fb.innerHTML = '<strong>מעולה (' + pct + '%)!</strong> הישר שבניתם קרוב לישר המטרה.';
+        fb.innerHTML = '<strong>מעולה (' + pct + '%)!</strong> השיפוע הוא 3 חלקי 4 והערך באפס הוא מינוס אחת. הישרים מתלכדים.';
         NS.audio.playEarcon('success', 0);
         ctx.markStepDone();
       } else {
-        fb.innerHTML = '<strong>התאמה נוכחית: ' + pct + '%.</strong> לחצו ״השווה בדואט״ כדי לשמוע היכן הקולות מתפצלים.';
+        fb.innerHTML = '<strong>התאמה נוכחית: ' + pct + '%.</strong> בדקו שהישר עובר בשתי הנקודות. אפשר להשוות בדואט.';
       }
     });
 
@@ -8398,19 +8061,19 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     cs.answered = false;
     cs.revealed = false;
     cs.currentX = X_MIN;
-    $('stageEqA').innerHTML = 'שאלה ' + (cs.examIdx + 1) + ' מתוך ' + cs.examItems.length + ' · <bdi dir="ltr">f(x) = ?</bdi>';
+    $('stageEqA').textContent = cs.examIdx === 7 ? 'גובה לפי זמן · ציר אופקי בשניות' : 'שאלה ' + (cs.examIdx + 1) + ' מתוך ' + cs.examItems.length;
 
     const card = document.createElement('div');
     card.className = 'sub-card';
     card.innerHTML =
       '<div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.82rem;color:var(--text-muted)">' +
-      '<span>מבחן סיום · שאלה ' + (cs.examIdx + 1) + '/' + cs.examItems.length + '</span>' +
+      '<span>מבדק מסכם · שאלה ' + (cs.examIdx + 1) + '/' + cs.examItems.length + '</span>' +
       '<span>ניקוד: <strong>' + cs.examScore + '/' + cs.examItems.length + '</strong></span></div>';
 
     const nextQBtn = document.createElement('button');
     nextQBtn.className = 'btn-primary';
     nextQBtn.style.cssText = 'display:none;margin-top:10px';
-    nextQBtn.textContent = cs.examIdx < cs.examItems.length - 1 ? 'לשאלה הבאה במבחן ←' : 'סיום המבחן והצגת תוצאות';
+    nextQBtn.textContent = cs.examIdx < cs.examItems.length - 1 ? 'לשאלה הבאה במבדק ←' : 'סיום המבדק והצגת תוצאות';
     nextQBtn.addEventListener('click', function () {
       if (cs.examIdx < cs.examItems.length - 1) {
         cs.examIdx++;
@@ -8418,7 +8081,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       } else {
         if (ctx.setExamResult) ctx.setExamResult(cs.examScore, cs.examItems.length);
         ctx.markStepDone();
-        ctx.goToLessonStep(8, 2);
+        ctx.nextStep();
       }
     });
 
@@ -8439,7 +8102,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
           cs.examScore++;
           NS.audio.playEarcon('success', 0);
         }
-        $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
+        $('stageEqA').innerHTML = item.sourceLesson === 8 ? '<bdi dir="ltr">h(t) = 5 − (t − 2)²</bdi>' : NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
         if (ctx.recordAssessment) {
           ctx.recordAssessment({ concept: item.concept, ok: res.ok, confidenceLevel: res.confidenceLevel });
         }
@@ -8450,7 +8113,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     }));
 
     card.appendChild(nextQBtn);
-    sampleFirst(ctx, card, false);
+    cs.revealed = true;
     ctrl.appendChild(card);
     ctx.syncPlayLabels();
   }
@@ -8489,7 +8152,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       cs.fnA = NS.makePresetFn(item.presetId, item.params);
     }
 
-    $('stageEqA').innerHTML = 'חימום זיכרון ' + (cs.warmupIdx + 1) + '/' + cs.warmupItems.length + ' · מאחורי הווילון';
+    $('stageEqA').innerHTML = 'חימום ' + (cs.warmupIdx + 1) + '/' + cs.warmupItems.length + '';
     $('stageEqB').style.display = 'none';
 
     const shuffled = NS.shuffleQuestion({
@@ -8515,7 +8178,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     skipBtn.type = 'button';
     skipBtn.className = 'btn-secondary';
     skipBtn.style.cssText = 'min-height:28px;padding:2px 10px;font-size:0.74rem';
-    skipBtn.textContent = 'דלג לשיעור ←';
+    skipBtn.textContent = 'דילוג לשיעור ←';
     skipBtn.addEventListener('click', function () {
       if (ctx.finishWarmup) ctx.finishWarmup(true);
     });
@@ -8571,7 +8234,8 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     }));
 
     card.appendChild(nextWBtn);
-    sampleFirst(ctx, card, false);
+    ctrl.append(UI.createLearningAid(NS.Scaffolds.warmup(cs.warmupLesson, cs.warmupIdx), ctx.countAid));
+    cs.revealed = true;
     ctrl.appendChild(card);
     ctx.syncPlayLabels();
   }
@@ -8580,6 +8244,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     const cs = ctx.step;
     cs.warmupIdx = 0;
     cs.warmupItems = st.items || [];
+    cs.warmupLesson = st.lessonId;
     if (!cs.warmupItems.length) {
       if (ctx.finishWarmup) ctx.finishWarmup(true);
       return;
@@ -8591,16 +8256,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     const cs = ctx.step;
     cs.examIdx = 0;
     cs.examScore = 0;
-    cs.examItems = [
-      NS.getDetectiveQuestion(1, 10 + Math.floor(Math.random() * 5)),
-      NS.getDetectiveQuestion(2, 10 + Math.floor(Math.random() * 5)),
-      NS.getDetectiveQuestion(2, 20 + Math.floor(Math.random() * 5)),
-      NS.getDetectiveQuestion(3, 10 + Math.floor(Math.random() * 5))
-    ];
-    // Make sure the two middle questions exercise distinct concepts.
-    if (cs.examItems[1].concept === cs.examItems[2].concept) {
-      cs.examItems[2] = NS.getDetectiveQuestion(2, cs.examItems[1].concept === 'vertex' ? 3 : 0);
-    }
+    cs.examItems = NS.FINAL_EXAM.map(NS.shuffleQuestion);
     renderExamQuestion(ctrl, ctx);
   }
 
@@ -8611,7 +8267,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     wrap.className = 'grad-card';
     const scoreBanner = (typeof ctx.lastExamScore === 'number' && ctx.lastExamTotal > 0)
       ? '<div style="margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);font-weight:800;font-size:0.95rem">' +
-        'ציון מבחן הסיום: <span class="ltr-math">' + ctx.lastExamScore + ' / ' + ctx.lastExamTotal + '</span></div>'
+        'ציון המבדק המסכם: <span class="ltr-math">' + ctx.lastExamScore + ' / ' + ctx.lastExamTotal + '</span></div>'
       : '';
 
     wrap.innerHTML =
@@ -8628,9 +8284,9 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     }
     NS.Transfer.addSummary(wrap);
 
-    // Core Track vs Enrichment completion summary card
-    const coreLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'core'; });
-    const enrichLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'enrichment'; });
+    // Completion by grade
+    const coreLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'grade8'; });
+    const enrichLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'grade9'; });
     const coreDone = coreLessons.filter(function (l) { return !!ctx.completedLessons[l.id]; }).length;
     const enrichDone = enrichLessons.filter(function (l) { return !!ctx.completedLessons[l.id]; }).length;
     const corePct = coreLessons.length ? Math.round((coreDone / coreLessons.length) * 100) : 0;
@@ -8640,12 +8296,12 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     trackSummary.className = 'track-summary-grid';
     trackSummary.innerHTML =
       '<div class="track-summary-card core' + (coreDone === coreLessons.length ? ' complete' : '') + '">' +
-        '<div class="track-summary-head">מסלול חט״ב · שיעורים 1–5</div>' +
+        '<div class="track-summary-head">כיתה ח׳ · שיעורים 1–4</div>' +
         '<div class="track-summary-val"><bdi dir="ltr">' + coreDone + ' / ' + coreLessons.length + '</bdi> שיעורים הושלמו (<bdi dir="ltr">' + corePct + '%</bdi>)</div>' +
         '<div class="mastery-bar-track"><div class="mastery-bar-fill strong" style="width:' + corePct + '%"></div></div>' +
       '</div>' +
       '<div class="track-summary-card enrichment' + (enrichDone === enrichLessons.length ? ' complete' : '') + '">' +
-        '<div class="track-summary-head">העשרה לתיכון · שיעורים 6–8</div>' +
+        '<div class="track-summary-head">כיתה ט׳ · שיעורים 5–8</div>' +
         '<div class="track-summary-val"><bdi dir="ltr">' + enrichDone + ' / ' + enrichLessons.length + '</bdi> שיעורים הושלמו (<bdi dir="ltr">' + enrichPct + '%</bdi>)</div>' +
         '<div class="mastery-bar-track"><div class="mastery-bar-fill medium" style="width:' + enrichPct + '%"></div></div>' +
       '</div>';
@@ -8659,7 +8315,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       // 1. Mastery by mathematical concept
       const masterySec = document.createElement('div');
       masterySec.className = 'mastery-section';
-      masterySec.innerHTML = '<h4 class="mastery-section-title">תשובות נכונות בתרגול עם צליל</h4>';
+      masterySec.innerHTML = '<h4 class="mastery-section-title">תשובות נכונות לפי נושא</h4>';
       const list = document.createElement('div');
       list.className = 'mastery-list';
 
@@ -8718,7 +8374,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       pills.innerHTML =
         '<span class="stat-pill">חיזויים: <bdi dir="ltr">' + pred.correct + '/' + pred.total + '</bdi></span>' +
         '<span class="stat-pill">בחירת נימוק <bdi dir="ltr">' + se.correct + '/' + se.total + '</bdi></span>' +
-        '<span class="stat-pill">רמזים שנפתחו: <bdi dir="ltr">' + (ctx.analytics.hintsUsed || 0) + '</bdi></span>';
+        '<span class="stat-pill">פתיחות עזרה בקורס · <bdi dir="ltr">' + (ctx.analytics.hintsUsed || 0) + '</bdi></span>';
       calSec.appendChild(pills);
       dash.appendChild(calSec);
 
@@ -8770,12 +8426,12 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 
     const bReel = document.createElement('button');
     bReel.className = 'btn-primary';
-    bReel.textContent = 'צפה במסע הסרטון המלא (MathMotion)';
+    bReel.textContent = 'מסע הפונקציות · העשרה';
     bReel.addEventListener('click', function () { ctx.openFreeLab('reel'); });
 
     const bLab = document.createElement('button');
     bLab.className = 'btn-secondary';
-    bLab.textContent = 'פתח מעבדה חופשית';
+    bLab.textContent = 'למעבדה החופשית';
     bLab.addEventListener('click', function () { ctx.openFreeLab('lab'); });
 
     actions.appendChild(bReel);
@@ -8793,6 +8449,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     duet_listen: renderDuetListen,
     explore_gallery: renderExploreGallery,
     build_linear: renderBuildLinear,
+    calculate: renderCalculation,
     pairs: renderPairs,
     quiz: renderQuiz,
     sketch_quiz: renderQuiz,
@@ -9382,37 +9039,38 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
   const DAY = 86400000;
   // Parallel classroom examples, not equated test forms. Each first response counts once.
   // Per item: mathematical evidence, question, correct answer, distractors, worked explanation.
+  // Topic IDs 1–8 also serve as the lesson-to-practice links.
   const topics = [
-    ['פונקציה קבועה',
-      ['f(x) = −4', 'מה נכון לכל ערך של x?', 'הערך שלילי וקבוע', 'הערך יורד כי יש מינוס', 'הערך שלילי רק משמאל לאפס', 'הציבו 0 ואז 3. בשני המקרים התוצאה היא מינוס ארבע. סימן הפלט שלילי והשינוי אפס.'],
-      ['g(x) = 0', 'מה הסימן של הערך בכל נקודה?', 'אפס, שאינו חיובי ואינו שלילי', 'חיובי כי אין סימן מינוס', 'שלילי משמאל לאפס וחיובי מימין', 'כל קלט מחזיר אפס. הגרף מתלכד עם הציר האופקי.']],
+    ['קריאת נקודה וערך קבוע',
+      ['f(x) = −4', 'מה הערך בקלט 6?', '\u2066−4\u2069', '6', '\u2066−24\u2069', 'בנוסחה אין משתנה. כל קלט, כולל 6, נותן את הערך מינוס ארבע.'],
+      ['g(x) = 0', 'אילו נקודות שייכות לגרף?', 'כל הנקודות על ציר \u2066x\u2069', 'רק ראשית הצירים', 'כל הנקודות על ציר \u2066y\u2069', 'לכל קלט הפלט אפס. כל נקודה מהצורה \u2066(x, 0)\u2069 שייכת לגרף.']],
     ['כיוון וסימן',
-      ['f(x) = 3 − x     ·     0 ≤ x ≤ 2', 'מה קורה לאורך כל הקטע?', 'יורדת וחיובית', 'יורדת ושלילית', 'עולה וחיובית', 'בקצות הקטע הערכים הם 3 ואז 1. הישר יורד, ושני הערכים מעל אפס. כל הקטע ביניהם נשאר מעל הציר.'],
-      ['g(x) = 2x − 7     ·     1 ≤ x ≤ 3', 'מה קורה לאורך כל הקטע?', 'עולה ושלילית', 'עולה וחיובית', 'יורדת ושלילית', 'בקצה השמאלי הערך מינוס חמש ובימני מינוס אחת. השיפוע חיובי אך גם הערך הגבוה בקטע שלילי.']],
+      ['f(x) = 5 − x     ·     1 ≤ x ≤ 3', 'מה נכון בכל הקטע?', 'יורדת וחיובית', 'יורדת ושלילית', 'עולה וחיובית', 'בקצות הקטע הערכים הם 4 ואז 2. הישר יורד וגם הערך הקטן ביותר בקטע חיובי.'],
+      ['g(x) = 2x − 7     ·     1 ≤ x ≤ 3', 'מה נכון בכל הקטע?', 'עולה ושלילית', 'עולה וחיובית', 'יורדת ושלילית', 'הערכים עולים ממינוס חמש למינוס אחת. השיפוע חיובי אך גם הערך הגבוה בקטע שלילי.']],
     ['שיפוע של ישר',
-      ['(1, 2)     (3, 8)', 'מה השיפוע של הישר העובר בשתי הנקודות?', '3', '6', '⅓', 'השינוי האנכי הוא 6 והשינוי האופקי הוא 2. מחלקים 6 ב־2 ומקבלים 3.'],
-      ['(−2, 5)     (1, −1)', 'מה השיפוע של הישר העובר בשתי הנקודות?', '−2', '−6', '2', 'השינוי האנכי הוא מינוס שש והשינוי האופקי הוא שלוש. המנה היא מינוס שתיים.']],
-    ['מספר פתרונות',
-      ['f(x) = 2x + 1     ·     g(x) = 2x − 4', 'בכמה נקודות שני הגרפים נפגשים?', 'באף נקודה', 'בנקודה אחת', 'בכל נקודה', 'לכל קלט ההפרש הוא 5. לישרים אותו שיפוע וחיתוכים שונים עם הציר האנכי.'],
-      ['f(x) = 3(x + 1)     ·     g(x) = 3x + 3', 'בכמה נקודות שני הגרפים נפגשים?', 'בכל נקודה', 'באף נקודה', 'רק בנקודה אחת', 'פתחו סוגריים בביטוי הראשון. מתקבלת אותה נוסחה בדיוק, ולכן כל קלט נותן ערכים שווים.']],
-    ['קודקוד פרבולה',
-      ['f(x) = −(x + 2)² + 3', 'איפה נמצא הקודקוד ומה סוגו?', 'מקסימום כאשר x = −2', 'מינימום כאשר x = −2', 'מקסימום כאשר x = 2', 'הריבוע מתאפס במינוס שתיים. בכל מקום אחר מחסירים מ־3 מספר חיובי, ולכן 3 הוא הערך הגדול ביותר.'],
-      ['g(x) = 2(x − 3)² − 1', 'איפה נמצא הקודקוד ומה סוגו?', 'מינימום כאשר x = 3', 'מינימום כאשר x = −3', 'מקסימום כאשר x = 3', 'הריבוע אינו שלילי והוא מתאפס בשלוש. שם מתקבל הערך הקטן ביותר, מינוס אחת.']],
-    ['פנייה חדה',
-      ['f(x) = |x − 2|     ·     g(x) = (x − 2)²', 'לאיזה גרף פינה חדה כאשר x = 2?', 'רק לגרף של f', 'רק לגרף של g', 'לשני הגרפים', 'בגרף הערך המוחלט השיפוע משמאל הוא מינוס אחת ומימין אחת. בפרבולה השיפועים מתקרבים לאפס משני הצדדים.'],
-      ['f(x) = x² + 1     ·     g(x) = 2|x| + 1', 'באיזה גרף אין שיפוע יחיד כאשר x = 0?', 'רק בגרף של g', 'רק בגרף של f', 'בשניהם יש שיפוע אפס', 'בגרף השני השיפוע משתנה ממינוס שתיים לשתיים בפינה. לגרף הראשון משיק אופקי בנקודת המינימום.']],
-    ['תחום הגדרה',
-      ['f(x) = 3/x     ·     x = 0.25', 'המעבדה משתיקה ערכים שגודלם מעל 6.35. מה קורה בנקודה הזאת?', 'הערך 12, מחוץ לטווח השמע', 'הפונקציה אינה מוגדרת', 'הערך אפס כי יש שקט', 'רבע אינו אפס. בחלוקה של 3 ברבע מקבלים 12. אין צליל למרות שקיים ערך.'],
-      ['g(x) = 2/(x − 1)     ·     x = 1', 'מדוע אין ערך בנקודה הזאת?', 'המכנה מתאפס', 'הערך גדול מטווח השמע', 'הערך שווה לאפס', 'בהצבה מתקבל מכנה אפס. אין ערך ממשי למנה הזאת. ב־1.1 לעומת זאת מתקבל 20, ערך מוגדר מחוץ לטווח.']],
-    ['תבניות הקו הישר וחיתוכים',
-      ['y = −3x', 'מה נכון לגבי הישר הזה?', 'עובר בראשית \u2066(0, 0)\u2069 בלבד ואינו חותך את הצירים בנקודה אחרת', 'אינו עובר בראשית כי השיפוע שלילי', 'פונקציה קבועה המקבילה לציר \u2066x\u2069', 'במשוואה \u2066y = −3x\u2069 מתקיים \u2066b = 0\u2069, ולכן עבור \u2066x = 0\u2069 מקבלים \u2066y = 0\u2069 — הישר עובר בראשית \u2066(0, 0)\u2069. מאחר ש־\u2066m = −3 ≠ 0\u2069, הפתרון היחיד של \u2066−3x = 0\u2069 הוא \u2066x = 0\u2069.'],
-      ['x = 5     ·     y = 5', 'איזו טענה מתארת נכון את שני הישרים?', '\u2066y = 5\u2069 פונקציה קבועה עם חיתוך ב־\u2066(0, 5)\u2069; \u2066x = 5\u2069 קו אנכי ואינו פונקציה', 'שניהם פונקציות קבועות המקבילות לציר \u2066x\u2069', '\u2066x = 5\u2069 פונקציה קבועה עם חיתוך ב־\u2066(0, 5)\u2069; \u2066y = 5\u2069 אינו פונקציה', 'בישר \u2066y = 5\u2069 לכל \u2066x\u2069 יש פלט יחיד \u2066y = 5\u2069 — פונקציה קבועה המקבילה לציר \u2066x\u2069 עם שיפוע \u2066m = 0\u2069 וחיתוך יחיד עם ציר \u2066y\u2069 ב־\u2066(0, 5)\u2069. בקו \u2066x = 5\u2069 לאותו קלט \u2066x = 5\u2069 מתאימים אינסוף ערכי \u2066y\u2069, ולכן אינו פונקציה.']],
-    ['מציאת ייצוג אלגברי',
-      ['(1, 3)     ·     (3, 7)', 'מה הייצוג האלגברי של הישר העובר בשתי הנקודות?', '\u2066y = 2x + 1\u2069', '\u2066y = 2x + 3\u2069', '\u2066y = 0.5x + 2.5\u2069', 'שלב 1: \u2066m = (7 − 3) / (3 − 1) = 4 / 2 = 2\u2069. שלב 2: מציבים \u2066(1, 3)\u2069 בנוסחה \u2066b = y₁ − m · x₁\u2069 ומקבלים \u2066b = 3 − 2 · 1 = 1\u2069. לכן \u2066y = 2x + 1\u2069.'],
-      ['m = −2     ·     (2, 5)', 'מה משוואת הישר ששיפועו הנתון ועובר בנקודה?', '\u2066y = −2x + 9\u2069', '\u2066y = −2x + 5\u2069', '\u2066y = −2x − 9\u2069', 'מציבים \u2066m = −2\u2069 ואת הנקודה \u2066(2, 5)\u2069 בנוסחה \u2066b = y₁ − m · x₁\u2069: מקבלים \u2066b = 5 − (−2) · 2 = 5 + 4 = 9\u2069. לכן \u2066y = −2x + 9\u2069.']],
-    ['סימטריה והזזה אופקית בפרבולה',
-      ['f(x) = (x + 3)²', 'מהו קודקוד הפרבולה וכיצד היא מוזזת ביחס ל־x²?', 'קודקוד מינימלי ב־\u2066(−3, 0)\u2069 — הזזה 3 יחידות שמאלה', 'קודקוד מינימלי ב־\u2066(3, 0)\u2069 — הזזה 3 יחידות ימינה', 'קודקוד מינימלי ב־\u2066(0, 3)\u2069 — הזזה 3 יחידות למעלה', 'הריבוע \u2066(x + 3)²\u2069 מתאפס כאשר \u2066x + 3 = 0\u2069, כלומר ב־\u2066x = −3\u2069. שם מתקבל הערך המינימלי \u20660\u2069, ולכן הגרף מוזז 3 יחידות שמאלה ביחס ל־\u2066x²\u2069.'],
-      ['f(x) = x²', 'כמה ערכי x מחזירים y = 9 וכמה מחזירים y = 0 (הקודקוד)?', 'עבור \u2066y = 9\u2069 יש שניים (\u2066x = −3, x = 3\u2069); עבור \u2066y = 0\u2069 יש אחד (\u2066x = 0\u2069)', 'עבור \u2066y = 9\u2069 יש רק \u2066x = 3\u2069; עבור \u2066y = 0\u2069 יש אחד (\u2066x = 0\u2069)', 'עבור \u2066y = 9\u2069 וגם עבור \u2066y = 0\u2069 יש שני ערכי \u2066x\u2069', 'מעל המינימום מתקבלים זוגות סימטריים: \u2066(−3)² = 9\u2069 וגם \u20663² = 9\u2069. בנקודת הקיצון עצמה (\u2066y = 0\u2069) יש פתרון יחיד \u2066x = 0\u2069.']]
+      ['(1, 2)     (3, 8)', 'מה שיפוע הישר העובר בשתי הנקודות?', '3', '6', '⅓', 'השינוי האנכי הוא 6 והשינוי האופקי הוא 2. מחלקים 6 ב־2 ומקבלים 3.'],
+      ['(−2, 5)     (1, −1)', 'מה שיפוע הישר העובר בשתי הנקודות?', '\u2066−2\u2069', '\u2066−6\u2069', '2', 'השינוי האנכי הוא מינוס שש והשינוי האופקי הוא שלוש. המנה היא מינוס שתיים.']],
+    ['מספר פתרונות למערכת',
+      ['f(x) = 2x + 1     ·     g(x) = 2x − 4', 'בכמה נקודות הגרפים נפגשים?', 'באף נקודה', 'בנקודה אחת', 'באינסוף נקודות', 'לכל קלט ההפרש הוא 5. לישרים אותו שיפוע וחיתוכים שונים עם הציר האנכי.'],
+      ['f(x) = 3(x + 1)     ·     g(x) = 3x + 3', 'בכמה נקודות הגרפים נפגשים?', 'באינסוף נקודות', 'באף נקודה', 'בנקודה אחת', 'אחרי פתיחת סוגריים מתקבלת אותה נוסחה בדיוק, ולכן כל קלט נותן ערכים שווים.']],
+    ['סימטריה ופתיחה',
+      ['f(x) = 2x²', 'לאילו קלטים מתאים הערך 8?', '\u2066−2, 2\u2069', 'רק 2', '\u2066−4, 4\u2069', 'מחלקים ב־2 ומקבלים \u2066x² = 4\u2069. שני מספרים מנוגדים מקיימים זאת.'],
+      ['g(x) = −2x²', 'איזה סוג קיצון יש לפונקציה ומה ערכו?', 'מקסימום שערכו 0', 'מינימום שערכו 0', 'מקסימום שערכו 2', 'הפרבולה פתוחה כלפי מטה. הערך אפס בראשית ובכל נקודה אחרת הוא שלילי.']],
+    ['קודקוד והזזות',
+      ['f(x) = −(x + 2)² + 3', 'איפה נמצא הקודקוד ומה סוגו?', 'מקסימום ב־\u2066(−2, 3)\u2069', 'מינימום ב־\u2066(−2, 3)\u2069', 'מקסימום ב־\u2066(2, 3)\u2069', 'הריבוע מתאפס במינוס שתיים. בכל מקום אחר מחסירים מ־3 מספר חיובי.'],
+      ['g(x) = 2(x − 3)² − 1', 'איפה נמצא הקודקוד ומה סוגו?', 'מינימום ב־\u2066(3, −1)\u2069', 'מינימום ב־\u2066(−3, −1)\u2069', 'מקסימום ב־\u2066(3, −1)\u2069', 'הריבוע אינו שלילי ומתאפס בקלט 3. שם מתקבל הערך הקטן ביותר, מינוס אחת.']],
+    ['אפסים ותחומי סימן',
+      ['f(x) = (x − 2)(x + 4)', 'מתי הפונקציה שלילית?', '\u2066−4 < x < 2\u2069', '\u2066−2 < x < 4\u2069', '\u2066x < −4\u2069 או \u2066x > 2\u2069', 'האפסים הם מינוס ארבע ושתיים. ביניהם גורם אחד שלילי והאחר חיובי.'],
+      ['g(x) = 9 − x²', 'מתי הפונקציה חיובית?', '\u2066−3 < x < 3\u2069', '\u2066−3 ≤ x ≤ 3\u2069', '\u2066x < −3\u2069 או \u2066x > 3\u2069', 'נדרש \u2066x² < 9\u2069. הפתרונות נמצאים בין מינוס שלוש לשלוש ללא הקצוות.']],
+    ['מודל ריבועי',
+      ['h(t) = 9 − (t − 3)²   ·   0 ≤ t ≤ 6', 'הזמן נמדד בשניות והגובה במטרים. מתי מתקבל הגובה המרבי?', 'אחרי 3 שניות', 'אחרי 9 שניות', 'אחרי 6 שניות', 'הגובה המרבי הוא 9 מטרים. הוא מתקבל כאשר הריבוע מתאפס, אחרי 3 שניות.'],
+      ['A(x) = x(6 − x)   ·   0 < x < 6', 'אורכי הצלעות במטרים. מה השטח המרבי של המלבן במ״ר?', '9', '3', '6', 'נכתוב \u2066A(x) = 9 − (x − 3)²\u2069. הרוחב 3 מטרים נותן את השטח המרבי, 9 מ״ר.']],
+    ['משוואת ישר',
+      ['(1, 3)     ·     (3, 7)', 'איזה ישר עובר בשתי הנקודות?', '\u2066y = 2x + 1\u2069', '\u2066y = 2x + 3\u2069', '\u2066y = 0.5x + 2.5\u2069', 'השיפוע הוא \u20664 / 2 = 2\u2069. נציב את הנקודה הראשונה ונקבל \u2066b = 3 − 2 = 1\u2069.'],
+      ['m = −2     ·     (2, 5)', 'איזה ישר בעל השיפוע הנתון עובר בנקודה?', '\u2066y = −2x + 9\u2069', '\u2066y = −2x + 5\u2069', '\u2066y = −2x − 9\u2069', 'בהצבה מקבלים \u2066b = 5 − (−2)·2 = 9\u2069.']],
+    ['חיתוך ישר ופרבולה',
+      ['y = x²    ·    y = 4', 'כמה נקודות משותפות יש לשני הגרפים?', 'שתיים', 'אחת', 'אפס', 'מתקיים \u2066x² = 4\u2069 ולכן נקודות החיתוך הן \u2066(−2, 4)\u2069 ו־\u2066(2, 4)\u2069.'],
+      ['y = x²    ·    y = 2x − 1', 'כמה נקודות משותפות יש לשני הגרפים?', 'אחת', 'שתיים', 'אפס', 'אחרי העברת אגפים מתקבל \u2066(x − 1)² = 0\u2069. יש פתרון יחיד ונקודת המפגש היא \u2066(1, 1)\u2069.']]
   ];
 
   let log = {}, temporary = false, stop, current, modal, body, title;
@@ -9468,8 +9126,8 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     setTitle('תרגול ללא שמע');
     body.append(make('p', 'transfer-info', 'בחרו נושא. נסו להסביר את הדרך במילים שלכם לפני בדיקת התשובה. כעבור יממה תיפתח שאלה חדשה באותו נושא בדפדפן הזה.'));
     const groups = [
-      { title: 'ליבת חט״ב (כיתות ז׳–ט׳)', ids: [1, 2, 3, 4, 5, 8, 9, 10] },
-      { title: 'העשרה לתיכון', ids: [6, 7] }
+      { title: 'כיתה ח׳ · ישרים', ids: [1, 2, 3, 9, 4] },
+      { title: 'כיתה ט׳ · פרבולות', ids: [5, 6, 7, 10, 8] }
     ];
     groups.forEach(group => {
       body.append(make('div', 'transfer-group-head', group.title));
@@ -9478,7 +9136,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         const t = topics[id - 1];
         if (!t) return;
         const phase = stage(id, Date.now());
-        const row = button(id + ' · ' + t[0], () => question(id), 'choice-btn');
+        const row = button(t[0], () => question(id), 'choice-btn');
         const saved = log[id];
         const marker = ok => ok ? 'נכון' : 'כדאי לתרגל';
         const tag = !saved ? 'התחלה' : phase === 'due' ? 'חזרה חדשה' :
@@ -9545,7 +9203,8 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     });
     const actions = make('div','silent-actions');
     actions.append(check, button('לכל הנושאים',menu));
-    body.append(choices,label,reason,fb,actions);
+    const aid = NS.UI.createLearningAid(NS.Scaffolds.practice(id,later));
+    body.append(aid,choices,label,reason,fb,actions);
   }
   function open(id) {
     stop();
@@ -9696,6 +9355,8 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
   function lesson(les,unit) {
     $('lessonEyebrow').textContent = unit.title.split(' · ')[0]+'   ·   '+unit.grade.split(' + ')[0];
     $('lessonIntro').textContent = les.subtitle;
+    const guideBase = location.pathname.endsWith('/dist/sound-functions-lab-standalone.html') ? '../' : '';
+    $('teacherGuide').href = guideBase + 'teacher-guide.html#l' + les.id;
     if($('ribbon').dataset.lesson !== String(les.id)){
       $('ribbon').dataset.lesson = String(les.id);
       paintRibbon();
@@ -9857,7 +9518,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       } else if (boardId === 'shift_left') {
         boardPresetActive = false;
         if (voiceRow) voiceRow.hidden = true;
-        app.goToLessonStep(5, 2);
+        app.goToLessonStep(6, 0);
       }
       window.dispatchEvent(new Event('resize'));
     }
@@ -10192,6 +9853,11 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     if (btn) btn.setAttribute('aria-expanded', state.objectivesCollapsed ? 'false' : 'true');
   }
 
+  function countAid() {
+    ensureAnalytics().hintsUsed++;
+    NS.Storage.saveProgress(state);
+  }
+
   function toggleScaffolds() {
     const st = getCurrentStep();
     const cs = state.step;
@@ -10214,7 +9880,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
   function syncPlayLabels() {
     const cs=state.step;
     const st=state.warmupActive ? {type:'quiz'} : getCurrentStep();
-    const duet=st.type==='duet_listen';
+    const duet=st.type==='duet_listen'||(st.type==='calculate'&&!!st.fnB);
     const pair=st.type==='pairs';
     const tune=st.type==='tune';
     const playing = id => cs.isPlaying && cs.playWhich===id;
@@ -10260,21 +9926,21 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
   }
 
   function maybeAppendCoreCompleteBanner(review) {
-    if (!review || state.lessonId !== 5) return;
+    if (!review || state.lessonId !== 4) return;
     const lesson = getCurrentLesson();
     if (state.stepIdx !== lesson.steps.length - 1) return;
     if (review.querySelector('.core-complete-banner')) return;
-    const core = computeTrackStats('core');
+    const core = computeTrackStats('grade8');
     if (core.doneLessons < core.totalLessons) return;
     const banner = document.createElement('div');
     banner.className = 'core-complete-banner';
     const text = document.createElement('div');
-    text.innerHTML = '<strong>כל הכבוד!</strong> השלמתם את כל מסלול חט״ב (שיעורים 1–5).';
+    text.innerHTML = '<strong>כל הכבוד!</strong> השלמתם את שיעורי כיתה ח׳.';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn-primary';
-    btn.textContent = 'המשיכו להעשרה לתיכון (שיעור 6) ←';
-    btn.addEventListener('click', function () { enterLesson(6); });
+    btn.textContent = 'לכיתה ט׳ · שיעור 5 ←';
+    btn.addEventListener('click', function () { enterLesson(5); });
     banner.appendChild(text);
     banner.appendChild(btn);
     review.prepend(banner);
@@ -10282,11 +9948,9 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
   }
 
   function updateHeaderProgress() {
-    const lesson = getCurrentLesson();
-    const isCore = lesson.track === 'core';
-    const stats = isCore ? computeTrackStats('core') : computeTrackStats(null);
+    const stats = computeTrackStats(null);
     $('headerLessonProgress').textContent = 'שיעור ' + state.lessonId + ' מתוך ' + NS.COURSE_LESSONS.length;
-    $('headerStepProgress').textContent = (isCore ? 'מסלול חט״ב: ' : 'כל הקורס: ') + stats.pct + '%';
+    $('headerStepProgress').textContent = 'התקדמות בקורס · ' + stats.pct + '%';
     $('headerProgressBar').style.width = stats.pct + '%';
   }
 
@@ -10318,7 +9982,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       const done = !!state.completedSteps[state.lessonId + ':' + idx];
       const node = document.createElement('button');
       node.className = 'step-node' + (!state.warmupActive && idx === state.stepIdx ? ' active' : '') + (done ? ' done' : '');
-      const cleanLabel = st.label.replace(/^[^\s]+\s+/, '');
+      const cleanLabel = st.label;
       node.innerHTML =
         '<span class="step-num">' + (done ? '✓' : (idx + 1)) + '</span>' +
         '<span>' + cleanLabel + '</span>';
@@ -10369,9 +10033,10 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
   function checkMission() {
     const st = getCurrentStep();
     const cs = state.step;
-    if (!st.missionType || cs.missionDone) return;
+    if (state.warmupActive || !st.missionType || cs.missionDone) return;
     let passed = false;
-    if (st.missionType === 'param_lt') passed = typeof cs.params[st.missionParam] === 'number' && cs.params[st.missionParam] < st.missionTarget;
+    if (st.missionType === 'param_eq') passed = cs.params[st.missionParam] === st.missionTarget;
+    else if (st.missionType === 'param_lt') passed = typeof cs.params[st.missionParam] === 'number' && cs.params[st.missionParam] < st.missionTarget;
     else if (st.missionType === 'param_gte') passed = typeof cs.params[st.missionParam] === 'number' && cs.params[st.missionParam] >= st.missionTarget;
     else if (st.missionType === 'scrub_near_x') passed = Math.abs(cs.currentX - st.missionTarget) <= (st.missionTolerance || 0.4);
     if (!passed) return;
@@ -10409,7 +10074,17 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 
   function updateReadout(x) {
     const cs = state.step;
+    $('cTelSlopeWrap').hidden = cs.presetId === 'quadratic' || !!cs.fnB;
     $('cTelX').textContent = NS.formatSignedLTR(x, 2);
+    const together = cs.fnA && cs.fnB && !state.warmupActive &&
+      ['duet_listen','calculate'].includes(getCurrentStep().type);
+    $('cTelNote').parentElement.hidden = !!together;
+    if (together) {
+      const value = fn => NS.formatSignedLTR(fn(x), 2);
+      $('cTelYWrap').innerHTML = '<bdi dir="ltr" style="color:var(--curve-1)">f(x) = ' + value(cs.fnA) +
+        '</bdi> · <bdi dir="ltr" style="color:var(--curve-2)">g(x) = ' + value(cs.fnB) + '</bdi>';
+      return;
+    }
     if (cs.verticalLine && !cs.fnA) {
       if (Math.abs(x - cs.verticalLine.x) <= 0.18) {
         $('cTelYWrap').innerHTML = 'ערך <bdi dir="ltr">y</bdi>: <strong id="cTelY">אינסוף ערכים</strong>';
@@ -10439,7 +10114,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     $('cTelYWrap').innerHTML = '<bdi dir="ltr">y = <strong id="cTelY">' + NS.formatSignedLTR(y, 2) + '</strong></bdi>';
     $('cTelNote').textContent = NS.viewportGainFactor(y) > 0 ? NS.yToNoteInfo(y, state.step.scaleMode).hebrew : 'מוגדר, מחוץ לטווח השמע';
     const dInfo = NS.analyzeDerivative(fn, x);
-    if (fn === state.step.fnA && getCurrentStep().presetId === 'wiggle' && x === 0) $('cTelSlope').textContent = 'אין נגזרת באפס';
+    if (fn === state.step.fnA && cs.presetId === 'wiggle' && x === 0) $('cTelSlope').textContent = 'אין נגזרת באפס';
     else if (dInfo.kind === 'corner') $('cTelSlope').textContent = 'שפיץ חד (אין שיפוע יחיד)';
     else if (dInfo.kind === 'jump' || dInfo.kind === 'undefined') $('cTelSlope').textContent = '—';
     else {
@@ -10457,7 +10132,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       if (cs.visited.size < st.items.length) return false;
     }
     if (st.predict) return false;
-    if (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'tune' || st.type === 'build_linear' || st.type === 'final_exam') {
+    if (st.type === 'calculate' || st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'tune' || st.type === 'build_linear' || st.type === 'final_exam') {
       return false;
     }
     if (st.missionText && !cs.missionDone) return false;
@@ -10490,6 +10165,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     return {
       step: state.step,
       renderer: courseRenderer,
+      nextStep: function () { goToLessonStep(state.lessonId, state.stepIdx + 1); },
       completedLessons: state.completedLessons,
       analytics: ensureAnalytics(),
       lastExamScore: state.lastExamScore,
@@ -10503,6 +10179,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       recordPrediction: recordPrediction,
       recordSelfExplain: recordSelfExplain,
       toggleScaffolds: toggleScaffolds,
+      countAid,
       finishWarmup: finishWarmup,
       updateReadout: updateReadout,
       checkMission: checkMission,
@@ -10510,7 +10187,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       markStepDone: markStepDone,
       allActivitiesDone: function () { return !firstMissing() && state.lastExamTotal > 0; },
       resumeFirstMissing: function () {
-        const next = firstMissing() || { lessonId: 8, stepIdx: 1 };
+        const next = firstMissing() || { lessonId: 8, stepIdx: NS.getLessonById(8).steps.findIndex(s => s.type === 'final_exam') };
         goToLessonStep(next.lessonId, next.stepIdx);
       },
       stopAllAudio: stopAllAudio,
@@ -10549,10 +10226,10 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
-      answered: false, revealed: false, missionDone: false, userSketch: [],
+      layers: {}, answered: false, revealed: false, missionDone: false, userSketch: [],
       activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
-      keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
+      presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       predictionLocked: false, predictionRevealed: false, scaffoldsFaded: false, fadedLayerBackup: null,
       hintCountedThisStep: false, onSample: null, onAudioObserved: null, onAudioCompleted: null, warmupDuet: false
     });
@@ -10567,7 +10244,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     $('lessonReview').replaceChildren();
     $('lessonReview').hidden = true;
     $('stepHeading').textContent = 'חזרה משולבת — לפני שמתחילים את שיעור ' + lesson.id;
-    $('stepInstruction').textContent = 'שתי שאלות קצרות משיעורים קודמים לחיזוק הזיכרון לטווח ארוך לפני הנושא החדש.';
+    $('stepInstruction').textContent = 'פתרו שתי שאלות משיעורים קודמים. אפשר להיעזר בגרף ובנגינה.';
     $('coursePianoStatus').style.display = 'none';
     $('courseSketchBar').style.display = 'none';
     $('stageEqB').style.display = 'none';
@@ -10581,12 +10258,12 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     const ctrl = $('stepControls');
     ctrl.innerHTML = '';
     if (NS.StepRenderers.warmup) {
-      NS.StepRenderers.warmup({ items: items }, ctrl, buildRendererContext());
+      NS.StepRenderers.warmup({ items: items, lessonId }, ctrl, buildRendererContext());
     }
 
     $('btnPrevStep').disabled = (state.lessonId === 1);
     $('btnNextStep').style.display = 'inline-flex';
-    $('btnNextStep').textContent = 'דלג לשיעור ' + lesson.id + ' ←';
+    $('btnNextStep').textContent = 'דילוג לשיעור ' + lesson.id + ' ←';
     $('btnNextStep').classList.remove('ready');
 
     renderStepPills();
@@ -10644,7 +10321,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 
     const hint = $('canvasDragHint');
     if (hint) {
-      const isBlindStep = (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'final_exam' || st.type === 'build_linear');
+      const isBlindStep = ['sketch_quiz', 'pairs', 'build_linear'].includes(st.type);
       hint.classList.toggle('hidden', isBlindStep);
     }
 
@@ -10663,7 +10340,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       answered: false, revealed: false, missionDone: false, userSketch: [],
       activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
-      keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
+      presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       scaleMode: cfg.scaleMode || 'continuous',
       playMode: cfg.playMode || 'continuous',
       layers: fadedLayers,
@@ -10724,13 +10401,18 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       render(st, ctrl, buildRendererContext());
     }
 
-    // Lesson Summary + Exit Ticket on final step of Lessons 1–7
+    const aid = NS.Scaffolds.activity(lesson.id, state.stepIdx);
+    if (aid && st.type !== 'final_exam' && st.type !== 'graduation') {
+      ctrl.prepend(NS.UI.createLearningAid(aid, countAid));
+    }
+
+    // Lesson-specific reflection, including on the final dashboard.
     if (Array.isArray(lesson.keyPoints) && lesson.keyPoints.length > 0 && state.stepIdx === lesson.steps.length - 1 && NS.UI.createExitTicket) {
       NS.Transfer.addInvitation(review, lesson.id);
       review.appendChild(NS.UI.createExitTicket(lesson, state.exitTickets && state.exitTickets[lesson.id], function (data) {
         return saveExitTicket(lesson.id, data);
       }));
-      maybeAppendCoreCompleteBanner(review);
+      if (st.type === 'graduation') review.hidden = false;
     }
 
     $('btnPrevStep').disabled = (state.lessonId === 1 && state.stepIdx === 0);
@@ -10761,7 +10443,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     const grid = $('mapUnitsGrid');
     grid.innerHTML = '';
 
-    const coreStats = computeTrackStats('core');
+    const coreStats = computeTrackStats(mapFilter === 'all' ? null : mapFilter);
     const toolbar = document.createElement('div');
     toolbar.className = 'map-filter-bar';
 
@@ -10769,8 +10451,8 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     tabsWrap.className = 'map-filter-tabs';
     const filters = [
       { id: 'all', label: 'הכל' },
-      { id: 'core', label: 'מסלול חט״ב (1–5)' },
-      { id: 'enrichment', label: 'העשרה לתיכון (6–8)' }
+      { id: 'grade8', label: 'כיתה ח׳' },
+      { id: 'grade9', label: 'כיתה ט׳' }
     ];
     let btnToFocus = null;
     filters.forEach(function (f) {
@@ -10789,7 +10471,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 
     const pill = document.createElement('span');
     pill.className = 'badge badge-core-pct';
-    pill.textContent = 'מסלול חט״ב: ' + coreStats.pct + '% (' + coreStats.doneLessons + '/' + coreStats.totalLessons + ')';
+    pill.textContent = 'התקדמות · ' + coreStats.pct + '% (' + coreStats.doneLessons + '/' + coreStats.totalLessons + ')';
 
     toolbar.appendChild(tabsWrap);
     toolbar.appendChild(pill);
@@ -10799,9 +10481,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     NS.COURSE_UNITS.forEach(function (unit) {
       const unitLessons = NS.COURSE_LESSONS.filter(function (l) {
         if (l.unitId !== unit.id) return false;
-        if (mapFilter === 'core') return l.track === 'core';
-        if (mapFilter === 'enrichment') return l.track === 'enrichment';
-        return true;
+        return mapFilter === 'all' || l.track === mapFilter;
       });
       if (!unitLessons.length) return;
 
@@ -10810,9 +10490,6 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
       box.innerHTML = '<div class="unit-head"><span style="color:' + unit.color + '">' + unit.title + '</span><span class="badge">' + unit.grade + '</span></div>';
       unitLessons.forEach(function (les) {
         const done = !!state.completedLessons[les.id];
-        const trackBadge = les.track === 'enrichment'
-          ? '<span class="badge badge-enrich">העשרה</span>'
-          : '<span class="badge badge-core">ליבה</span>';
         const btn = document.createElement('button');
         btn.className = 'map-lesson-btn' + (les.id === state.lessonId ? ' current' : '') + (done ? ' completed' : '');
         btn.innerHTML =
@@ -10820,7 +10497,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
           '<span class="map-lesson-status">' + (done ? '✓' : les.id) + '</span>' +
           '<div><div style="font-size:0.86rem;font-weight:700">' + les.title + '</div>' +
           '<div style="font-size:0.74rem;color:var(--text-muted)">' + les.subtitle + '</div></div></div>' +
-          '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' + trackBadge +
+          '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
           '<span class="badge ltr-math">' + les.badge + '</span></div>';
         btn.addEventListener('click', function () {
           closeMap();
@@ -10945,7 +10622,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         const beatInt = Math.floor(cs.currentX);
         if (beatInt !== cs.lastBeatInt) { cs.lastBeatInt = beatInt; audio.playBeatPulse(beatInt); }
 
-        const isDuetPlay = cs.playWhich === 'duet' || (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && st.duetQuiz) || (state.warmupActive && cs.warmupDuet)) && cs.playWhich === 'A');
+        const isDuetPlay = cs.playWhich === 'duet' || (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && st.duetQuiz) || (state.warmupActive && cs.warmupDuet)) && cs.playWhich === 'A');
         if (cs.verticalLine && !cs.fnA) {
           cs.displayX = cs.currentX;
           audio.updateVoice(0, { active: false });
@@ -11109,7 +10786,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         stopAllAudio();
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
-        const isDuetScrub = (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
+        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
         if (cs.verticalLine && !cs.fnA) {
           audio.updateVoice(0, { active: false });
           audio.updateVoice(1, { active: false });
@@ -11144,7 +10821,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         const prevX = cs.currentX;
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
-        const isDuetScrub = (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
+        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
         if (cs.verticalLine && !cs.fnA) {
           audio.updateVoice(0, { active: false });
           audio.updateVoice(1, { active: false });
@@ -11244,7 +10921,9 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
     });
 
     $('btnCoursePlay').addEventListener('click', function () {
-      startCoursePlay(!state.warmupActive && getCurrentStep().type === 'duet_listen' ? 'duet' : 'A');
+      const st = getCurrentStep();
+      const duet = !state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB));
+      startCoursePlay(duet ? 'duet' : 'A');
     });
     $('btnCoursePlayB').addEventListener('click', function () {
       startCoursePlay(getCurrentStep().type === 'tune' ? 'yours' : 'B');
@@ -11351,7 +11030,7 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
         cs.currentX = nextX;
         cs.displayX = nextX;
         cs.traced = true;
-        const isDuet = (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
+        const isDuet = (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
         if (cs.verticalLine && !cs.fnA) {
           if ((prevKeyX < cs.verticalLine.x && nextX >= cs.verticalLine.x) ||
               (prevKeyX > cs.verticalLine.x && nextX <= cs.verticalLine.x) ||

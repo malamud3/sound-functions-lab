@@ -442,11 +442,12 @@
               if (badge) badge.textContent = '✕';
             }
           });
+          fb.style.display = 'block';
           seConfirm.style.display = 'block';
           seConfirm.style.color = seOk ? 'var(--success)' : 'var(--text-secondary)';
           seConfirm.textContent = seOk
-            ? 'נימוק מדויק! קשרתם את השמיעה לעיקרון המתמטי.'
-            : 'העיקרון המדויק מסומן בירוק — כדאי לזכור אותו לשאלה הבאה.';
+            ? 'הנימוק מתאים לתשובה.'
+            : 'השוו את הנימוק שבחרתם לנימוק המסומן ב־✓.';
           if (cfg.onSelfExplain) cfg.onSelfExplain(seOk);
           if (cfg.onComplete) cfg.onComplete();
         });
@@ -480,7 +481,7 @@
         }
       });
 
-      fb.style.display = 'block';
+      fb.style.display = cfg.selfExplain ? 'none' : 'block';
       const specificWrong = (!ok && Array.isArray(cfg.optionFeedback) && cfg.optionFeedback[chosenIdx])
         ? cfg.optionFeedback[chosenIdx]
         : null;
@@ -500,7 +501,7 @@
           '<div>' + cfg.explanation + '</div>';
       }
 
-      announce(ok ? 'תשובה נכונה' : 'לא מדויק, ראו הסבר');
+      announce(cfg.selfExplain ? 'בחרו כעת נימוק לתשובה הנכונה' : ok ? 'תשובה נכונה' : 'לא מדויק, ראו הסבר');
       if (cfg.onReveal) {
         cfg.onReveal({ ok: ok, chosenIndex: chosenIdx, confidenceLevel: confidenceLevel });
       }
@@ -558,7 +559,7 @@
 
     const kpTitle = document.createElement('div');
     kpTitle.style.cssText = 'font-size:0.88rem;font-weight:800;color:var(--text-primary)';
-    kpTitle.textContent = 'סיכום השיעור ב-3 נקודות מפתח:';
+    kpTitle.textContent = 'מה למדנו בשיעור?';
     card.appendChild(kpTitle);
 
     const ul = document.createElement('ul');
@@ -572,35 +573,8 @@
 
     const prompt = document.createElement('div');
     prompt.style.cssText = 'font-size:0.86rem;font-weight:800;color:var(--text-primary);margin-top:4px';
-    prompt.textContent = 'מה גיליתם? בחרו נושא או כתבו דוגמה. הכרטיס נשמר בדפדפן הזה, ללא בדיקה אוטומטית. הימנעו מפרטים אישיים.';
+    prompt.textContent = 'כרטיס יציאה · ' + lesson.exit + ' כתבו תשובה קצרה ללא פרטים אישיים. התשובה נשמרת בדפדפן בלבד ואינה נבדקת אוטומטית.';
     card.appendChild(prompt);
-
-    const presets = [
-      'הקשר שבין הצליל באוזן לצורה בגרף',
-      'ההבדל המדויק מהתפיסה השגויה הנפוצה',
-      'הקשר בין המשוואה, הטבלה והצליל'
-    ];
-
-    let selectedChip = (savedTicket && savedTicket.chip) ? savedTicket.chip : '';
-
-    const chipsRow = document.createElement('div');
-    chipsRow.className = 'exit-chips';
-    const chipBtns = [];
-    presets.forEach(function (text) {
-      const cb = document.createElement('button');
-      cb.type = 'button';
-      cb.className = 'exit-chip' + (selectedChip === text ? ' active' : '');
-      cb.textContent = text;
-      cb.addEventListener('click', function () {
-        selectedChip = selectedChip === text ? '' : text;
-        chipBtns.forEach(function (el, i) {
-          el.classList.toggle('active', presets[i] === selectedChip);
-        });
-      });
-      chipBtns.push(cb);
-      chipsRow.appendChild(cb);
-    });
-    card.appendChild(chipsRow);
 
     const inputRow = document.createElement('div');
     inputRow.className = 'exit-input-row';
@@ -608,15 +582,16 @@
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'expr-input';
-    input.maxLength = 140;
-    input.placeholder = 'למשל, בדקתי שתי נקודות וגיליתי ש…';
+    input.maxLength = 280;
+    input.dir = 'auto';
+    input.placeholder = 'התשובה והדרך שלי…';
     input.setAttribute('aria-label', 'הסבר במילים שלכם, ללא פרטים אישיים');
     input.value = (savedTicket && savedTicket.note) ? savedTicket.note : '';
 
     const saveBtn = document.createElement('button');
     saveBtn.type = 'button';
     saveBtn.className = 'btn-secondary';
-    saveBtn.textContent = '✓ שמור כרטיס יציאה';
+    saveBtn.textContent = 'שמירת כרטיס היציאה';
 
     const statusBadge = document.createElement('span');
     statusBadge.className = 'badge badge-success';
@@ -624,16 +599,16 @@
     statusBadge.style.display = savedTicket ? 'inline-flex' : 'none';
 
     input.addEventListener('input', function () { statusBadge.style.display = 'none'; });
-    chipsRow.addEventListener('click', function () { statusBadge.style.display = 'none'; });
+
     saveBtn.addEventListener('click', function () {
       const note = input.value.trim();
-      if (!selectedChip && !note) {
+      if (!note) {
         input.focus();
-        input.placeholder = 'בחרו נושא או כתבו תובנה לפני שמירה';
+        input.placeholder = 'כתבו תשובה לפני השמירה';
         announce(input.placeholder);
         return;
       }
-      if (onSave && !onSave({ chip: selectedChip, note: note, savedAt: Date.now() })) {
+      if (onSave && !onSave({ note: note, savedAt: Date.now() })) {
         statusBadge.textContent = 'לא ניתן לשמור בדפדפן הזה';
         statusBadge.style.display = 'inline-flex';
         return;
@@ -651,7 +626,92 @@
     return card;
   }
 
+  // A separate, optional path. Neither opening help nor solving the checkpoint
+  // calls the activity's scoring, prediction or completion callbacks.
+  function createLearningAid(guide, onOpen) {
+    const make = (tag, text, cls) => {
+      const el = document.createElement(tag);
+      if (text) el.textContent = text;
+      if (cls) el.className = cls;
+      return el;
+    };
+    const panel = make('details', '', 'learning-aid');
+    const summary = make('summary', 'איך מתחילים?');
+    const meter = make('span','עזרה בשלבים','aid-meter');
+    summary.append(meter);
+    const body = make('div','','aid-body');
+    const list = make('ol');
+    const stages = [['שאלה מכוונת',guide.cue], ['צעד ראשון',guide.method], ['דוגמה עם מספרים אחרים',guide.example]];
+    const next = make('button','','aid-next');
+    next.type = 'button';
+    function addCheckpoint(container, item) {
+      const block = make('div','','aid-check');
+      const label = make('label',item.prompt);
+      const input = make('input','','build-num-input');
+      input.type = 'text';
+      input.maxLength = 14;
+      input.inputMode = 'numeric';
+      input.dir = 'ltr';
+      input.autocomplete = 'off';
+      input.placeholder = '?';
+      label.append(input);
+      const check = make('button','בדיקה','btn-secondary');
+      check.type = 'button';
+      const feedback = make('p','','aid-result');
+      feedback.setAttribute('role','status');
+      check.onclick = () => {
+        const value = NS.parseCourseNumber(input.value);
+        const correct = value === item.answer;
+        input.setAttribute('aria-invalid',String(!correct));
+        feedback.textContent = correct ? '✓ נכון. חזרו למשימה ונסו את הצעד הבא.' :
+          Number.isFinite(value) ? item.retry : 'הזינו מספר כדי לבדוק את צעד הביניים.';
+      };
+      input.oninput = () => {
+        input.removeAttribute('aria-invalid');
+        feedback.textContent = '';
+      };
+      input.onkeydown = e => {
+        if (e.key === 'Enter') { e.preventDefault(); check.click(); }
+      };
+      block.append(make('strong','נסו צעד קטן · ללא ציון'),label,check,feedback);
+      container.append(block);
+    }
+    function advance() {
+      const i = list.children.length;
+      const [title, text] = stages[i];
+      const item = make('li');
+      item.append(make('strong',title),make('p',text));
+      if (i === 1 && guide.checkpoint) addCheckpoint(item, guide.checkpoint);
+      list.append(item);
+      next.textContent = ['הראו לי צעד ראשון','לצפייה בדוגמה פתורה','חזרה למשימה'][i];
+      if (i) {
+        item.tabIndex = -1;
+        item.focus({preventScroll:true});
+        item.scrollIntoView({block:'nearest'});
+      }
+    }
+    advance();
+    next.onclick = () => {
+      if (list.children.length < stages.length) advance();
+      else {
+        panel.open = false;
+        summary.focus();
+      }
+    };
+    panel.ontoggle = () => {
+      if (panel.open && onOpen) {
+        onOpen();
+        onOpen = null;
+      }
+      meter.textContent = panel.open ? 'הסתרת העזרה' : 'עזרה בשלבים';
+    };
+    body.append(list,next);
+    panel.append(summary,body);
+    return panel;
+  }
+
   NS.UI = {
+    createLearningAid,
     $: $,
     announce: announce,
     createSliderRow: createSliderRow,

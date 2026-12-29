@@ -1,1139 +1,427 @@
 (function (root) {
   'use strict';
-
   const NS = (root.SoundMath = root.SoundMath || {});
-
+  // Keep inline formulas left-to-right even in plain-text labels and announcements.
+  const math = text => text.replace(/@([^@]+)@/g, '\u2066$1\u2069');
   const COURSE_UNITS = [
-    {
-      id: 'unitA',
-      title: 'יחידה א׳ · יסודות השמיעה',
-      grade: 'כיתה ז׳',
-      color: '#22c55e'
-    },
-    {
-      id: 'unitB',
-      title: 'יחידה ב׳ · פונקציה קווית ומערכות',
-      grade: 'כיתה ח׳',
-      color: '#38bdf8'
-    },
-    {
-      id: 'unitC',
-      title: 'יחידה ג׳ · קצב משתנה, פרבולה ושפיץ',
-      grade: 'כיתה ט׳',
-      color: '#facc15'
-    },
-    {
-      id: 'unitD',
-      title: 'יחידה ד׳ · משפחות מתקדמות וגמר',
-      grade: 'העשרה + MathMotion',
-      color: '#c084fc'
-    }
-  ];
-
-  const COURSE_LESSONS = [
-    // ==================== LESSON 1 ====================
-    {
-      id: 1,
-      unitId: 'unitA',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'גובה הצליל וקו האפס',
-      subtitle: 'גלו איך הפונקציה הקבועה y = b ומיקומה ביחס לציר האפס משפיעים על הצליל.',
-      badge: 'y = b',
-      objectives: [
-        'להבחין באוזן בין פונקציה חיובית לשלילית לפי גוון הצליל',
-        'לזהות פונקציה קבועה \u2066y = b\u2069 המקבילה לציר \u2066x\u2069 עם שיפוע \u2066m = 0\u2069',
-        'לדעת שלישר \u2066y = b\u2069 יש חיתוך יחיד עם ציר \u2066y\u2069 ב־\u2066(0, b)\u2069, ואין חיתוך עם ציר \u2066x\u2069 כש־\u2066b ≠ 0\u2069'
-      ],
-      keyPoints: [
-        'פונקציה קבועה <bdi dir="ltr">y = b</bdi> מקבילה לציר <bdi dir="ltr">x</bdi>, ושיפועה <bdi dir="ltr">m = 0</bdi> (תו אחד יציב)',
-        'נקודת חיתוך <strong>אחת בלבד</strong> עם ציר <bdi dir="ltr">y</bdi> ב־<bdi dir="ltr">(0, b)</bdi> — ואין חיתוך עם ציר <bdi dir="ltr">x</bdi> כש־<bdi dir="ltr">b ≠ 0</bdi>',
-        'גובה הצליל מייצג את ערך <bdi dir="ltr">y</bdi>, וגוון חם מסמן ערך שלילי (מתחת לציר <bdi dir="ltr">x</bdi>)'
-      ],
-      steps: [
-        {
-          type: 'listen',
-          label: '🎧 האזנה',
-          title: 'פונקציה קבועה',
-          instruction: 'הביטו בגרף ובחרו תחזית. אחר כך נגנו והשוו בין הצליל של הקו לצליל הייחוס.',
-          tip: 'צליל הייחוס מייצג את ציר האפס. פונקציה קבועה <bdi dir="ltr">y = b</bdi> מקבילה לציר <bdi dir="ltr">x</bdi>, שיפועה <bdi dir="ltr">m = 0</bdi>, ונקודת החיתוך היחידה עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, b)</bdi>.',
-          predict: {
-            question: 'איך יישמע הקו שבגרף כשננגן אותו משמאל לימין?',
-            options: ['צליל קבוע ויציב', 'צליל שהולך ועולה', 'צליל שהולך ויורד'],
-            correctIndex: 0,
-            reveal: 'הישר <bdi dir="ltr">y = b</bdi> מקביל לציר <bdi dir="ltr">x</bdi> ולכן שיפועו <bdi dir="ltr">m = 0</bdi>: הגובה אינו משתנה ושומעים תו אחד יציב. נקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, 2)</bdi>, וכש־<bdi dir="ltr">b ≠ 0</bdi> אין חיתוך עם ציר <bdi dir="ltr">x</bdi>.'
-          },
-          presetId: 'constant',
-          params: { c: 2 },
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: true,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'שנו את הגובה \u2066c\u2069 (\u2066b\u2069 במשוואה \u2066y = b\u2069) וחצו את קו האפס',
-          instruction: 'הורידו את המחוון \u2066c\u2069 (כלומר \u2066b\u2069 במשוואה \u2066y = b\u2069) אל מתחת לאפס (\u2066c < 0\u2069), עקבו בטבלה אחרי הערך הקבוע וההפרש \u2066Δy = 0\u2069, ולחצו על התווים הצבעוניים להשוואה.',
-          missionText: 'הורידו את \u2066c\u2069 (הקבוע \u2066b\u2069 ב־\u2066y = b\u2069) אל מתחת לציר \u2066x\u2069 (\u2066c < 0\u2069) כדי לשמוע את הגוון החם',
-          missionType: 'param_lt',
-          missionParam: 'c',
-          missionTarget: 0,
-          presetId: 'constant',
-          params: { c: 2 },
-          sliders: ['c'],
-          showMiniTable: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: true,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: true }
-          }
-        },
-        {
-          type: 'quiz',
-          label: '🎯 בדיקת הבנה',
-          title: 'זיהוי עיוור: מעל או מתחת לציר x?',
-          instruction: 'הקשיבו לצליל מאחורי הווילון הקולי ובחרו את התיאור המתאים לו.',
-          presetId: 'constant',
-          params: { c: -2.5 },
-          config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: true },
-          prompt: 'מה שמעתם עכשיו?',
-          options: [
-            'פונקציה קבועה שלילית (מתחת לציר x — צליל חם ונמוך)',
-            'פונקציה קבועה חיובית (מעל לציר x — צליל בהיר וגבוה)',
-            'פונקציה עולה בקצב קבוע',
-            'פונקציה יורדת בקצב קבוע'
-          ],
-          correctIndex: 0,
-          explanation: 'הגובה נותר קבוע לכל אורך המסע, והגוון החם עם הסאב-אוקטבה סימן שהוא מתחת לציר <bdi dir="ltr">x</bdi>: <bdi dir="ltr">f(x) = −2.5</bdi>.',
-          concept: 'sign',
-          optionFeedback: [
-            null,
-            'הגובה אכן נשאר קבוע, אבל הגוון היה חם ועמום עם צליל בס, סימן שהפונקציה מתחת לציר <bdi dir="ltr">x</bdi>. גוון בהיר שייך לערכים חיוביים.',
-            'בפונקציה עולה הצליל מטפס בהדרגה. כאן גובה הצליל לא השתנה בכלל לאורך כל המסע.',
-            'בפונקציה יורדת הצליל צונח בהדרגה. כאן הגובה נשאר יציב, ולכן קצב ההשתנות הוא אפס.'
-          ],
-          selfExplain: {
-            options: [
-              'כאן הגוון החם והגובה שמתחת לצליל הייחוס מתאימים לערך שלילי',
-              'כל פונקציה קבועה מקבלת רק ערכים חיוביים',
-              'עוצמת הצליל מגלה את השיפוע של הפונקציה'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 2 ====================
-    {
-      id: 2,
-      unitId: 'unitA',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'כיוון השינוי, סימן הפונקציה ורביעיית הקווים',
-      subtitle: 'איך נבדיל בין פונקציה יורדת לפונקציה שלילית, ובין ישר לקו אנכי?',
-      badge: 'כיוון ≠ סימן',
-      objectives: [
-        'להבחין בין חיוביות ושליליות (ביחס לציר \u2066x\u2069) לבין תחומי עלייה וירידה (ביחס לציר \u2066y\u2069)',
-        'למצוא חיתוך יחיד עם ציר \u2066y\u2069 ב־\u2066(0, b)\u2069 (הצבת \u2066x = 0\u2069), וחיתוך יחיד עם ציר \u2066x\u2069 ב־\u2066(x, 0)\u2069 כש־\u2066m ≠ 0\u2069 (הצבת \u2066y = 0\u2069)',
-        'להבדיל בין \u2066y = mx\u2069 (עוברת בראשית \u2066(0, 0)\u2069) לבין \u2066y = mx + b\u2069 כש־\u2066b ≠ 0\u2069 (אינה עוברת בראשית)'
-      ],
-      keyPoints: [
-        '<strong>חיוביות ושליליות</strong> נמדדות ביחס לציר <bdi dir="ltr">x</bdi> (גוון בהיר מול חם), ואילו <strong>תחומי עלייה וירידה</strong> נמדדים ביחס לציר <bdi dir="ltr">y</bdi> (גובה עולה מול יורד)',
-        'חיתוך יחיד עם ציר <bdi dir="ltr">y</bdi> ב־<bdi dir="ltr">(0, b)</bdi> (מציבים <bdi dir="ltr">x = 0</bdi>), וחיתוך יחיד עם ציר <bdi dir="ltr">x</bdi> ב־<bdi dir="ltr">(x, 0)</bdi> כש־<bdi dir="ltr">m ≠ 0</bdi> (מציבים <bdi dir="ltr">y = 0</bdi>)',
-        'ישר <bdi dir="ltr">y = mx</bdi> עובר תמיד בראשית <bdi dir="ltr">(0, 0)</bdi>; לעומתו, <bdi dir="ltr">y = mx + b</bdi> כש־<bdi dir="ltr">b ≠ 0</bdi> אינו עובר בראשית'
-      ],
-      steps: [
-        {
-          type: 'listen',
-          label: '🎧 האזנה',
-          title: 'מתי משתנה גוון הצליל?',
-          instruction: 'עקבו בעיניים אחרי הקו משמאל לימין. בחרו תחזית והקשיבו לשינוי בגוון.',
-          tip: '<strong>תחומי עלייה וירידה</strong> (ביחס לציר <bdi dir="ltr">y</bdi>) = כיוון הצליל · <strong>חיוביות ושליליות</strong> (ביחס לציר <bdi dir="ltr">x</bdi>) = גוון הצליל.',
-          predict: {
-            question: 'הקו בגרף יורד. מתי לדעתכם הגוון יתחלף מבהיר לחם?',
-            options: [
-              'כבר מההתחלה, כי הפונקציה יורדת',
-              'רק כשהקו חוצה את ציר x (ב-x = 2)',
-              'הגוון לא יתחלף בכלל'
-            ],
-            correctIndex: 1,
-            reveal: 'הגוון תלוי ב<strong>חיוביות ושליליות</strong> (ביחס לציר <bdi dir="ltr">x</bdi>), ולא בכיוון (<strong>תחומי עלייה וירידה</strong> ביחס לציר <bdi dir="ltr">y</bdi>). לכן הצליל יורד כל הזמן, אך הגוון מתחלף רק בחיתוך עם ציר <bdi dir="ltr">x</bdi> ב־<bdi dir="ltr">(2, 0)</bdi>.'
-          },
-          presetId: 'linear_dec',
-          params: { m: -1, b: 2 },
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'תפסו את נקודת האפס בגרירה ידנית',
-          instruction: 'גררו עם העכבר/אצבע על הגרף ועצרו בדיוק ברגע המעבר מחיובית לשלילית — חיתוך יחיד עם ציר \u2066x\u2069 ב־\u2066(2, 0)\u2069, שם נשמע ה״פינג״ (הצבת \u2066y = 0\u2069).',
-          missionText: 'גררו עם העכבר ועצרו ליד נקודת האפס (\u2066x ≈ 2\u2069)',
-          missionType: 'scrub_near_x',
-          missionTarget: 2,
-          missionTolerance: 0.45,
-          presetId: 'linear_dec',
-          params: { m: -1, b: 2 },
-          sliders: [],
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore_gallery',
-          label: '📐 רביעיית הקווים',
-          title: 'ארבעת הקווים שעל הלוח',
-          instruction: 'האזינו לכל ארבעת הקווים ושימו לב להבדל שבין ישרים עולים, יורדים, קבועים והקו האנכי \u2066x = 5\u2069.',
-          items: [
-            { presetId: 'linear_inc', params: { m: 1, b: 1 }, label: 'y = x + 1 (m > 0)', desc: 'שיפוע חיובי: פונקציה עולה, אינה עוברת בראשית (<bdi dir="ltr">b ≠ 0</bdi>).' },
-            { presetId: 'linear_dec', params: { m: -1, b: 2 }, label: 'y = −x + 2 (m < 0)', desc: 'שיפוע שלילי: יורדת, חיובית משמאל ל־<bdi dir="ltr">x = 2</bdi> ושלילית מימין.' },
-            { presetId: 'constant', params: { c: 4 }, label: 'y = 4 (m = 0)', desc: 'פונקציה קבועה: מקבילה לציר <bdi dir="ltr">x</bdi>, חיתוך יחיד עם ציר <bdi dir="ltr">y</bdi> <span style="white-space:nowrap">ב־<bdi dir="ltr">(0,&nbsp;4)</bdi>.</span>' },
-            { verticalLineX: 5, label: 'x = 5 · אינו פונקציה', desc: 'קו אנכי אינו פונקציה: לאותו קלט <bdi dir="ltr">x = 5</bdi> יש אינסוף ערכי <bdi dir="ltr">y</bdi>, ולכן כל הצלילים מתנגשים ברגע אחד!' }
-          ],
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'pairs',
-          label: '⚖️ השוואה',
-          title: 'הבחנה מהירה: עולה מול יורדת',
-          instruction: 'האזינו לשני הצלילים A ו-B, ובחרו איזה מהם מייצג שיפוע שלילי (יורדת).',
-          fnA: { presetId: 'linear_inc', params: { m: 0.75, b: -1 } },
-          fnB: { presetId: 'linear_dec', params: { m: -0.75, b: 1 } },
-          question: 'איזה צליל (A או B) מייצג פונקציה קווית יורדת?',
-          correct: 'B',
-          explanation: 'בישר היורד ערך הפונקציה קטן ככל שמתקדמים ימינה. סימן השיפוע שלילי גם כשהישר מעל ציר האפס.',
-          concept: 'direction',
-          wrongFeedback: 'בצליל שבחרתם הגובה טיפס משמאל לימין, ולכן השיפוע שלו חיובי. חפשו את הצליל שצונח בגובהו.',
-          selfExplain: {
-            options: [
-              'שיפוע שלילי = הצליל יורד בגובהו משמאל לימין',
-              'שיפוע שלילי = הגוון של הצליל חם',
-              'שיפוע שלילי = הצליל שקט יותר'
-            ],
-            correctIndex: 0
-          }
-        },
-        {
-          type: 'quiz',
-          label: '🎯 בדיקת הבנה',
-          title: 'בדיקת המלכודת הנפוצה בחטיבה',
-          instruction: 'האזינו לצליל המסתורי ובדקו מה קורה לו בחלקו השמאלי.',
-          presetId: 'linear_dec',
-          params: { m: -0.8, b: 1.5 },
-          config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-          prompt: 'איזה משפט מתאר נכון את הפונקציה לפני הפינג (חציית ציר x)?',
-          options: [
-            'היא יורדת בגובה — אבל עדיין חיובית (בהירה)',
-            'היא עולה בגובה והופכת שלילית',
-            'פונקציה יורדת היא תמיד שלילית',
-            'אין לה נקודת חיתוך עם ציר x'
-          ],
-          correctIndex: 0,
-          explanation: 'פונקציה יכולה לרדת (שיפוע שלילי) ועדיין להיות חיובית (מעל ציר <bdi dir="ltr">x</bdi>) — שומעים גם ירידה בגובה וגם צליל בהיר עד <bdi dir="ltr">x ≈ 1.88</bdi>.',
-          concept: 'direction',
-          optionFeedback: [
-            null,
-            'הצליל ירד בגובהו, לא עלה. כיוון התנועה של הצליל מראה את כיוון הפונקציה.',
-            'זו התפיסה השגויה הנפוצה ביותר! ״יורדת״ מתארת כיוון, ו״שלילית״ מתארת מיקום מתחת לציר <bdi dir="ltr">x</bdi>. בחלק השמאלי הצליל ירד אבל נשאר בהיר, כלומר חיובי.',
-            'שמעתם ״פינג״ באמצע המסע וגוון שהתחלף מבהיר לחם. זו בדיוק נקודת החיתוך עם ציר <bdi dir="ltr">x</bdi>.'
-          ],
-          selfExplain: {
-            options: [
-              'כיוון הצליל מראה עלייה או ירידה, והגוון מראה חיובי או שלילי. אלה שני מאפיינים נפרדים',
-              'פונקציה יורדת תמיד מתחילה מעל ציר x',
-              'ה״פינג״ נשמע רק כשהפונקציה משנה כיוון'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 3 ====================
-    {
-      id: 3,
-      unitId: 'unitB',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'השיפוע m ומציאת הייצוג האלגברי',
-      subtitle: 'משווים את השינוי בגובה הצליל להפרשים בטבלה, ובונים משוואת ישר מנקודות ומשיפוע.',
-      badge: 'y = mx + b',
-      objectives: [
-        'לקשר בין השיפוע m לבין המרווח המוזיקלי הקבוע Δy בצעדים שווים של Δx = 1',
-        'לחשב את השיפוע בעזרת m = (y₂ − y₁) / (x₂ − x₁) ולהציב כדי למצוא את b',
-        'להבדיל בין y = mx לבין y = mx + b כש־b ≠ 0 ולכוונן ישר לפי שמיעה'
-      ],
-      keyPoints: [
-        '<bdi dir="ltr">m = (y₂ − y₁) / (x₂ − x₁)</bdi> הוא השינוי החתום בערך הפונקציה בכל צעד <bdi dir="ltr">Δx = 1</bdi> — בפונקציה קווית <bdi dir="ltr">Δy</bdi> קבוע',
-        'למציאת <bdi dir="ltr">b</bdi> מציבים נקודה ואת <bdi dir="ltr">m</bdi> בנוסחה <bdi dir="ltr">b = y₁ − m · x₁</bdi>, ונקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, b)</bdi>',
-        'הישר <bdi dir="ltr">y = mx</bdi> עובר בראשית <bdi dir="ltr">(0, 0)</bdi>; לעומתו, <bdi dir="ltr">y = mx + b</bdi> כש־<bdi dir="ltr">b ≠ 0</bdi> אינו עובר בראשית'
-      ],
-      steps: [
-        {
-          type: 'listen',
-          label: '🎧 האזנה',
-          title: 'צעד אחד בכל פעימה',
-          instruction: 'בכל פעימה מתקדמים יחידה אחת ימינה. חזו מה תשמעו ובדקו אחר כך את ההפרשים בטבלה.',
-          tip: 'במיפוי הרציף של השיעור, עלייה ביחידה אחת ב־y מעלה את הצליל בשני חצאי טון. אפשר להשוות במעבדה לסולם דו מז׳ור, שבו המרווחים שונים.',
-          predict: {
-            question: 'בכל פעימה x גדל ב־1. מה יקרה למרווח בין תו לתו?',
-            options: ['המרווח יהיה זהה בכל צעד', 'המרווחים ילכו ויגדלו', 'המרווחים ילכו ויקטנו'],
-            correctIndex: 0,
-            reveal: 'בישר הקצב קבוע: בכל צעד y גדל באותו שיעור (Δy = m), ולכן הצליל מטפס במדרגות שוות.'
-          },
-          presetId: 'linear_inc',
-          params: { m: 1, b: -1 },
-          showMiniTable: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'steps',
-            anchor: false,
-            signTimbre: true,
-            earcons: false,
-            metronome: true,
-            layers: { showKeyPoints: true, showSteps: true, showSignZones: false, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'מה קורה כשמכפילים את השיפוע?',
-          instruction: 'השאירו את b קבוע. נגנו עם m = 1 ושוב עם m = 2. השוו את שני הערכים הראשונים של Δy בכל טבלה.',
-          missionText: 'העלו את השיפוע ל-m = 2 (או יותר) והאזינו למרווחים',
-          missionType: 'param_gte',
-          missionParam: 'm',
-          missionTarget: 2,
-          presetId: 'linear_inc',
-          params: { m: 1, b: 0 },
-          sliders: ['m', 'b'],
-          showMiniTable: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'steps',
-            anchor: false,
-            signTimbre: true,
-            earcons: false,
-            metronome: true,
-            layers: { showKeyPoints: true, showSteps: true, showSignZones: false, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'build_linear',
-          label: '🧮 משוואה',
-          title: 'מציאת הייצוג האלגברי של ישר',
-          instruction: 'בחרו מסלול (2 נקודות או נקודה ושיפוע), מצאו את m ואת b, ובנו את הישר המלא כדי לשמוע אותו פוגע בנקודות!',
-          concept: 'slope',
-          challenges: [
-            { id: 'two_pts_1', mode: 'two_points', label: '2 נקודות · עולה', p1: { x: -2, y: -1 }, p2: { x: 2, y: 3 } },
-            { id: 'two_pts_2', mode: 'two_points', label: '2 נקודות · יורד', p1: { x: -1, y: 4 }, p2: { x: 1, y: 0 } },
-            { id: 'pt_slope_1', mode: 'point_slope', label: 'נקודה ושיפוע', p1: { x: 2, y: 1 }, m: -1 }
-          ]
-        },
-        {
-          type: 'tune',
-          label: '🎯 כיוון באוזן',
-          title: 'מכווני הצלילים: בנו ישר זהה למטרה',
-          instruction: 'האזינו ליעד המוסתר, כוונו את m (קצב העלייה) ואת b (ערך הפונקציה באפס), ולחצו ״בדוק התאמה״. האחוזים לא נחשפים בזמן הגרירה!',
-          presetId: 'linear_inc',
-          targetParams: { m: 0.75, b: -1 },
-          startParams: { m: 0.25, b: 2 },
-          hint: 'האם צליל המטרה עולה מהר יותר או לאט יותר מהצליל שלכם?',
-          concept: 'slope'
-        }
-      ]
-    },
-
-    // ==================== LESSON 4 ====================
-    {
-      id: 4,
-      unitId: 'unitB',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'שני קולות, שני ישרים',
-      subtitle: 'בדקו מה אפשר ללמוד מהמרווח בין שני צלילים.',
-      badge: 'f(x) = g(x)',
-      objectives: [
-        'לזהות באוזן ישרים מקבילים לפי מרווח קבוע',
-        'לזהות נקודת חיתוך כרגע של אוניסון',
-        'לקבוע לפי השמיעה כמה פתרונות יש למערכת'
-      ],
-      keyPoints: [
-        'אוניסון = <bdi dir="ltr">f(x) = g(x)</bdi> = פתרון המערכת',
-        'שיפועים שווים וחיתוכים שונים עם ציר y נותנים ישרים מקבילים ללא פתרון.',
-        'ישרים בעלי שיפועים שונים נפגשים פעם אחת. שני ישרים זהים חולקים את כל הנקודות.'
-      ],
-      steps: [
-        {
-          type: 'duet_listen',
-          label: '🎧 דואט א׳',
-          title: 'ישרים מקבילים: מרווח קבוע לעד',
-          instruction: 'לשני הישרים שיפוע שווה וחיתוכים שונים עם ציר y. נגנו ובדקו אם המרווח נשמר כאשר שני הצלילים בטווח.',
-          fnA: { presetId: 'linear_inc', params: { m: 0.75, b: 1.75 } },
-          fnB: { presetId: 'linear_inc', params: { m: 0.75, b: -1.75 } },
-          config: { scaleMode: 'continuous' }
-        },
-        {
-          type: 'duet_listen',
-          label: '🎧 דואט ב׳',
-          title: 'שני קולות בשיפועים שונים',
-          instruction: 'השוו את המשוואות וחזו כמה פעמים תשמעו את שני הקולות באותו גובה. בדקו בהאזנה.',
-          predict: {
-            question: 'לשני הישרים בגרף יש שיפועים שונים. מה תשמעו בדואט?',
-            options: [
-              'שני הקולות ייפגשו בתו אחד (אוניסון) פעם אחת',
-              'הקולות לא ייפגשו לעולם',
-              'הקולות ייפגשו פעמיים'
-            ],
-            correctIndex: 0,
-            reveal: 'שיפועים שונים פירושם שהמרווח בין הקולות משתנה, ולכן בנקודה אחת הוא נסגר לאוניסון. זהו הפתרון היחיד של המערכת.'
-          },
-          fnA: { presetId: 'linear_inc', params: { m: 0.5, b: 1 } },
-          fnB: { presetId: 'linear_inc', params: { m: 1.5, b: -1 } },
-          config: { scaleMode: 'continuous' }
-        },
-        {
-          type: 'quiz',
-          label: '🎯 בדיקת הבנה',
-          title: 'פתרון מערכת משוואות באוזניים בלבד',
-          instruction: 'האזינו לדואט המסתורי (שני קולות במקביל). האם הם נפגשו?',
-          duetQuiz: true,
-          fnA: { presetId: 'linear_inc', params: { m: 0.5, b: 1.5 } },
-          fnB: { presetId: 'linear_inc', params: { m: 0.5, b: -2 } },
-          config: { scaleMode: 'continuous' },
-          prompt: 'מה שמעתם בדואט המסתורי?',
-          options: [
-            'מרווח הרמוני קבוע ללא אוניסון — ישרים מקבילים (0 פתרונות)',
-            'אוניסון יחיד בנקודה אחת — ישרים נחתכים',
-            'שני אוניסונים — פרבולה וישר',
-            'אחד הקולות שתק בחצי השמאלי'
-          ],
-          correctIndex: 0,
-          explanation: 'שני הקולות טיפסו בדיוק באותו קצב ושמרו על אותו מרווח לכל אורך הדרך — לכן אין להם נקודת חיתוך.',
-          concept: 'system',
-          optionFeedback: [
-            null,
-            'באוניסון שני הקולות מתלכדים לתו אחד ונשמע פעמון. כאן המרווח בין הקולות נשאר קבוע כל הזמן ולא נסגר.',
-            'שני אוניסונים אפשריים רק כשאחת הפונקציות מתעקלת, כמו פרבולה. שני ישרים שונים נפגשים לכל היותר פעם אחת.',
-            'שני הקולות נשמעו לאורך כל הציר. במערכת הזאת גם ערכים מחוץ לטווח השמע עשויים לגרום לשקט.'
-          ],
-          selfExplain: {
-            options: [
-              'לישרים האלה שיפועים שווים וחיתוכים שונים עם ציר y, ולכן אין להם נקודה משותפת',
-              'כל שני ישרים נחתכים בדיוק פעם אחת',
-              'ישרים מקבילים נפגשים בקצה הגרף'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 5 ====================
-    {
-      id: 5,
-      unitId: 'unitC',
-      track: 'core',
-      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
-      title: 'הפרבולה, נקודת הקיצון וההזזה האופקית',
-      subtitle: 'גלו את נקודת הקיצון, הזוגות הסימטריים והסיבה ש־(x + 3)² מזיזה שמאלה.',
-      badge: 'a(x−p)² + k',
-      objectives: [
-        'להבחין בין נקודת קיצון מינימלית (פרבולה ״מחייכת״, \u2066a > 0\u2069) לבין נקודת קיצון מקסימלית (״בוכה״, \u2066a < 0\u2069)',
-        'להבין שהמעבר בין תחומי העלייה והירידה מתרחש בדיוק בנקודת הקיצון',
-        'לזהות זוגות סימטריים \u2066f(p − d) = f(p + d)\u2069 ולדעת ש־\u20660.5(x + 3)²\u2069 מזיזה את הגרף שמאלה ל־\u2066x = −3\u2069'
-      ],
-      keyPoints: [
-        '<strong>נקודת קיצון מינימלית</strong> מתקבלת בפרבולה ״מחייכת״ (<bdi dir="ltr">a &gt; 0</bdi>) ו<strong>נקודת קיצון מקסימלית</strong> בפרבולה ״בוכה״ (<bdi dir="ltr">a &lt; 0</bdi>)',
-        '<strong>המעבר בין תחומי העלייה והירידה מתרחש בדיוק בנקודת הקיצון</strong> — שם <bdi dir="ltr">|Δy|</bdi> מינימלי והצליל מאט לפני ההיפוך',
-        '<strong>זוגות סימטריים:</strong> <bdi dir="ltr">f(p − d) = f(p + d)</bdi> — עבור <bdi dir="ltr">y</bdi> שמעל המינימום או מתחת למקסימום יש שני ערכי <bdi dir="ltr">x</bdi>, ובקודקוד ערך <bdi dir="ltr">x</bdi> יחיד',
-        '<strong>הזזה אופקית:</strong> <bdi dir="ltr">0.5(x + 3)²</bdi> מזיזה את הגרף <strong>שמאלה</strong> ל־<bdi dir="ltr">x = −3</bdi>'
-      ],
-      steps: [
-        {
-          type: 'listen',
-          label: '🎧 האזנה',
-          title: 'מדרגות Δx = 1 בפרבולה',
-          instruction: 'בכל צעד x גדל ביחידה אחת. חזו איך ישתנה גודל הקפיצה בגובה הצליל סביב נקודת הקיצון.',
-          tip: 'השוו בין העמודות בטבלה. Δy כולל סימן. גודל הקפיצה הוא הערך המוחלט שלו — ושימו לב לזוגות הסימטריים משני צדי הקודקוד!',
-          predict: {
-            question: 'מה יקרה לגודל הקפיצות בין תווים סמוכים, כלומר לערך המוחלט של Δy?',
-            options: [
-              'גודל הקפיצות יישאר קבוע, כמו בישר',
-              'הקפיצות יקטנו לקראת הקודקוד ויגדלו אחריו',
-              'הקפיצות ילכו ויגדלו לאורך כל הדרך'
-            ],
-            correctIndex: 1,
-            reveal: 'ההפרשים החתומים גדלים בכל צעד ב־<bdi dir="ltr">0.8</bdi>. השינוי בין תחום הירידה לעלייה מתרחש בדיוק בנקודת הקיצון (<bdi dir="ltr">x = 0</bdi>), וזוגות סימטריים <bdi dir="ltr">f(−d) = f(+d)</bdi> משמיעים אותו תו בדיוק.'
-          },
-          presetId: 'quadratic',
-          params: { a: 0.4, p: 0, k: -1 },
-          showMiniTable: true,
-          showSymmetryPairs: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'steps',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: true,
-            layers: { showKeyPoints: true, showSteps: true, showSignZones: false, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'הפכו נקודת קיצון מינימלית למקסימלית',
-          instruction: 'הזיזו את הפרמטר \u2066a\u2069 אל מתחת לאפס (\u2066a < 0\u2069) והקשיבו איך פרבולה ״מחייכת״ הופכת ל״בוכה״ — ועקבו בטבלה אחרי הזוגות הסימטריים!',
-          missionText: 'שנו את \u2066a\u2069 לערך שלילי (\u2066a < 0\u2069) וצרו פרבולה עם מקסימום',
-          missionType: 'param_lt',
-          missionParam: 'a',
-          fadeLayers: ['showKeyPoints', 'showSignZones'],
-          missionTarget: 0,
-          presetId: 'quadratic',
-          params: { a: 0.4, p: 0, k: -1 },
-          sliders: ['a', 'p', 'k'],
-          showMiniTable: true,
-          showSymmetryPairs: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'duet_listen',
-          label: '🎧 הזזה אופקית',
-          title: 'הזזה אופקית: \u2066x²\u2069 מול \u2066(x + 3)²\u2069',
-          instruction: 'האזינו לשתי פרבולות זהות בצורתן: האחת סביב \u2066x = 0\u2069 והשנייה עם \u2066+3\u2069 בתוך הסוגריים. חזו מה יקרה לקודקוד.',
-          predict: {
-            question: 'איזו פרבולה תגיע לנקודת הקיצון (הצליל הנמוך ביותר) מוקדם יותר?',
-            options: [
-              '\u20660.5(x + 3)²\u2069 — מוקדם יותר, ב־\u2066x = −3\u2069 (הזזה שמאלה)',
-              '\u20660.5(x + 3)²\u2069 — מאוחר יותר, ב־\u2066x = +3\u2069 (הזזה ימינה)',
-              'שתיהן יגיעו לקודקוד באותו רגע (\u2066x = 0\u2069)'
-            ],
-            correctIndex: 0,
-            reveal: 'הביטוי <bdi dir="ltr">(x + 3)²</bdi> שווה <bdi dir="ltr">0</bdi> כאשר <bdi dir="ltr">x + 3 = 0</bdi>, כלומר ב־<bdi dir="ltr">x = −3</bdi>. לכן <bdi dir="ltr">0.5(x + 3)²</bdi> מזיזה את הגרף 3 יחידות <strong>שמאלה</strong> ומגיעה לנקודת הקיצון 3 יחידות מוקדם יותר!'
-          },
-          fnA: { presetId: 'quadratic', params: { a: 0.5, p: 0, k: 0 } },
-          fnB: { presetId: 'quadratic', params: { a: 0.5, p: -3, k: 0 } },
-          config: { scaleMode: 'continuous' }
-        },
-        {
-          type: 'sketch_quiz',
-          label: '✏️ שרבוט + חידה',
-          title: 'ציירו את המנגינה באצבע ואז זהו את הקודקוד',
-          instruction: 'האזינו לצליל הסטריאו, ציירו על הווילון הקולי את תנועת הצליל (שיטת קודאי), ובחרו היכן נמצא הקודקוד!',
-          presetId: 'quadratic',
-          params: { a: 0.35, p: 2, k: -2 },
-          config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-          prompt: 'היכן נמצאת נקודת הקודקוד (ההיפוך) של הפרבולה?',
-          options: [
-            'מימין לציר y (x = +2)',
-            'משמאל לציר y (x = −2)',
-            'בדיוק במרכז (x = 0)',
-            'אין נקודת היפוך'
-          ],
-          correctIndex: 0,
-          explanation: 'חלפה למעלה ממחצית הדרך לפני רגע ההאטה וההיפוך בצד ימין של הסטריאו — הקודקוד ב־<bdi dir="ltr">(2, −2)</bdi>.',
-          concept: 'vertex',
-          optionFeedback: [
-            null,
-            'הסטריאו מגלה את המיקום: רגע ההאטה וההיפוך נשמע באוזן ימין, ולכן x חיובי.',
-            'אם הקודקוד היה במרכז, ההיפוך היה נשמע באמצע המסע, בדיוק בין שתי האוזניים. כאן הוא הגיע מאוחר יותר, מימין.',
-            'לכל פרבולה יש קודקוד אחד. שמעתם את הצליל יורד, מאט, ואז עולה שוב: זה ההיפוך.'
-          ],
-          selfExplain: {
-            options: [
-              'בקודקוד קצב השינוי מתאפס, ולכן הצליל מאט לפני שהוא מתהפך',
-              'הקודקוד הוא תמיד הנקודה הגבוהה ביותר בגרף',
-              'הקודקוד נמצא תמיד על ציר y'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 6 ====================
-    {
-      id: 6,
-      unitId: 'unitC',
-      track: 'enrichment',
-      trackLabel: 'העשרה לתיכון',
-      title: 'בין פנייה חלקה לפינה חדה',
-      subtitle: 'השוו בין הפרבולה לגרף הערך המוחלט בעזרת צליל.',
-      badge: 'x² מול |x|',
-      objectives: [
-        'להבחין באוזן בין עיקול חלק (x²) לבין שפיץ חד (|x|)',
-        'להסביר למה ל-|x| אין משיק יחיד בנקודה x = 0',
-        'לקשר בין שינוי פתאומי בשיפוע לבין שינוי פתאומי בצליל'
-      ],
-      keyPoints: [
-        'בפרבולה השיפוע משתנה בהדרגה ומגיע ל-0 בקודקוד',
-        'בערך מוחלט השיפוע קופץ מ-<bdi dir="ltr">−1</bdi> ל-<bdi dir="ltr">+1</bdi> בבת אחת',
-        'שפיץ = אין משיק יחיד'
-      ],
-      steps: [
-        {
-          type: 'duet_listen',
-          label: '🎧 דואט השוואה',
-          title: 'כיצד משתנה הכיוון ליד נקודת המינימום?',
-          instruction: 'השוו בין שתי הפונקציות ליד מרכז הגרף. חזו מה יקרה לגובה של כל צליל לקראת שינוי הכיוון.',
-          predict: {
-            question: 'הביטו בשני הגרפים סביב x = 0. מה ההבדל שתשמעו?',
-            options: [
-              'הפרבולה תאט בהדרגה, והערך המוחלט יתהפך בבת אחת',
-              'שני הצלילים יתהפכו בדיוק באותה צורה',
-              'הערך המוחלט יאט בהדרגה, והפרבולה תתהפך בחדות'
-            ],
-            correctIndex: 0,
-            reveal: 'בפרבולה גודל השיפוע קטן בהדרגה עד 0, ולכן הצליל מאט. בערך המוחלט השיפוע קופץ מ-−1 ל-+1, ולכן ההיפוך חד ומיידי.'
-          },
-          fnA: { presetId: 'quadratic', params: { a: 0.35, p: 0, k: -1 } },
-          fnB: { presetId: 'abs', params: { a: 1.0, p: 0, k: -1 } },
-          config: { scaleMode: 'continuous' }
-        },
-        {
-          type: 'explore',
-          label: '🎛️ חקר מונחה',
-          title: 'בדקו את השיפוע בנקודת השפיץ x = 0',
-          instruction: 'גררו את הסמן אל x = 0 (או פתחו רמז חזותי ולחצו על השורה x = 0 בטבלה). ראו איך המערכת מזהה שאין שם משיק יחיד!',
-          missionText: 'עצרו על נקודת השפיץ (x ≈ 0) וצפו בחיווי ⚡ שפיץ חד',
-          missionType: 'scrub_near_x',
-          missionTarget: 0,
-          missionTolerance: 0.14,
-          fadeLayers: ['showKeyPoints', 'showSignZones'],
-          fadeTable: true,
-          presetId: 'abs',
-          params: { a: 1, p: 0, k: 0 },
-          sliders: [],
-          showMiniTable: true,
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: true, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'pairs',
-          label: '⚖️ השוואה',
-          title: 'מבחן אוזניים: מי הפרבולה ומי הערך המוחלט?',
-          instruction: 'האזינו ל-A ול-B בזהירות סביב נקודת המינימום.',
-          fnA: { presetId: 'abs', params: { a: 0.9, p: 0, k: -1 } },
-          fnB: { presetId: 'quadratic', params: { a: 0.35, p: 0, k: -1 } },
-          question: 'איזה צליל הוא פרבולה חלקה (x²) עם האטה ברורה בקודקוד?',
-          correct: 'B',
-          explanation: 'בפרבולה קצב השינוי מתקרב לאפס לפני העלייה. בגרף הערך המוחלט הפנייה חדה.',
-          concept: 'corner',
-          wrongFeedback: 'בצליל שבחרתם ההיפוך היה חד ומיידי, בלי רגע של האטה. זה הסימן של ערך מוחלט ושל שפיץ.',
-          selfExplain: {
-            options: [
-              'בפרבולה השיפוע משתנה ברציפות ומגיע לאפס. בגרף הערך המוחלט שבשאלה הוא משתנה בבת אחת ממינוס 0.9 לפלוס 0.9.',
-              'לערך מוחלט אין נקודת מינימום',
-              'פרבולה עולה מהר יותר מערך מוחלט בכל נקודה'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 7 ====================
-    {
-      id: 7,
-      unitId: 'unitD',
-      track: 'enrichment',
-      trackLabel: 'העשרה לתיכון',
-      title: 'גבולות, קטיעות וגלים',
-      subtitle: 'חקרו את הקשר בין צליל, תחום הגדרה ומחזוריות.',
-      badge: '2ln(x) · 2/x · sin · 1.5ˣ',
-      objectives: [
-        'להבחין בין נקודה מחוץ לתחום ההגדרה לבין ערך מחוץ לטווח השמע',
-        'לקשר את התנהגות הגרף ליד אסימפטוטה אנכית לקטיעה בצליל',
-        'להבחין בין מחזוריות רכה (sin) לבין ״שיגורים״ (tan)'
-      ],
-      keyPoints: [
-        'כשאין צליל בודקים את הנוסחה ואת ערך הפונקציה. ייתכן שערך מוגדר יצא מטווח השמע.',
-        'למשל, הפונקציה <bdi dir="ltr">2/x</bdi> אינה מוגדרת באפס, אך ב־<bdi dir="ltr">x = 0.1</bdi> ערכה 20 והיא מושתקת.',
-        '<bdi dir="ltr">sin</bdi> עולה ויורדת ברכות, <bdi dir="ltr">tan</bdi> משגרת שוב ושוב'
-      ],
-      steps: [
-        {
-          type: 'explore_gallery',
-          label: '🎛️ גלריית האזנה',
-          title: '4 התנהגויות קוליות מיוחדות',
-          instruction: 'נגנו כל אחת מארבע הפונקציות עד הסוף. נסו את הלוגריתם בנקודה שלילית ואת הפונקציה המעריכית בקצה הימני. מה מראה הערך של y בכל מקרה?',
-          fadeLayers: ['showKeyPoints', 'showSignZones'],
-          items: [
-            { presetId: 'ln', params: { a: 2, k: 0 }, label: '2ln(x)', desc: 'תחום הגדרה x > 0: שקט מוחלט בכל החצי השמאלי!' },
-            { presetId: 'reciprocal', params: { a: 2, k: 0 }, label: '2/x', desc: 'אסימפטוטה אנכית ב-x = 0: הפסקת צליל וקפיצה ממעמקים לגובה.' },
-            { presetId: 'sine', params: { A: 2.5, w: 1.2, k: 0 }, label: '2.5sin(1.2x)', desc: 'מחזוריות רכה: המנגינה חוזרת על עצמה בקצב קבוע.' },
-            { presetId: 'exp', params: { a: 1, b: 1.5, k: 0 }, label: '1.5ˣ', desc: 'הגובה עולה בקצב גובר. הצליל דועך מחוץ לטווח, והפונקציה עדיין מוגדרת.' }
-          ],
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: true,
-            metronome: false,
-            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'pairs',
-          label: '⚖️ השוואה',
-          title: 'לאיזה גרף יש ענף משמאל לאפס?',
-          instruction: 'האזינו ל-A ול-B וגלו איזו מהן אינה מוגדרת כלל עבור x ≤ 0.',
-          fnA: { presetId: 'reciprocal', params: { a: 2, k: 0 } },
-          fnB: { presetId: 'ln', params: { a: 2, k: 0 } },
-          question: 'איזה צליל מייצג את הפונקציה הלוגריתמית?',
-          correct: 'B',
-          explanation: 'הלוגריתם אינו מוגדר עבור x קטן מאפס או שווה לו. בפונקציה ההופכית רק האפס מחוץ לתחום, אבל גם ערכים קרובים לאפס חורגים מטווח השמע.',
-          concept: 'domain',
-          wrongFeedback: 'למספרים שליליים יש הופכי. לעומת זאת, הלוגריתם הממשי מוגדר רק למספרים חיוביים. בדקו את שתי הנוסחאות במינוס אחת.',
-          selfExplain: {
-            options: [
-              'תחום ההגדרה של ln הוא x > 0, ולכן משמאל ל-0 אין צליל בכלל',
-              'הפונקציה 2/x לא מוגדרת בכל החצי השמאלי',
-              'ln תמיד שלילית ולכן שקטה'
-            ],
-            correctIndex: 0
-          }
-        },
-        {
-          type: 'quiz',
-          label: '🎯 בדיקת הבנה',
-          title: 'זיהוי עיוור: מי ״משגרת״ שוב ושוב?',
-          instruction: 'הקשיבו לפונקציה המסתורית ונסו לזהות את סוג ההתנהגות שלה.',
-          presetId: 'tan',
-          params: { a: 0.9, w: 0.6 },
-          config: { scaleMode: 'continuous', signTimbre: true, earcons: false, anchor: false },
-          prompt: 'איזו פונקציה יוצרת סדרה של ״שיגורים״ עולים עם אסימפטוטות אנכיות?',
-          options: [
-            'פונקציית טנגנס a·tan(ωx)',
-            'גל סינוס מחזורי A·sin(ωx)',
-            'פונקציה מעריכית eˣ',
-            'פרבולה x²'
-          ],
-          correctIndex: 0,
-          explanation: 'טנגנס היא מחזורית אך כוללת אסימפטוטות בכל מקום שבו cos(ωx) = 0.',
-          concept: 'domain',
-          optionFeedback: [
-            null,
-            'גם סינוס מחזורי, אבל הוא עולה ויורד ברכות בין שני גבהים קבועים. כאן הצליל המריא ונקטע שוב ושוב: אלה האסימפטוטות.',
-            'פונקציה מעריכית ממריאה פעם אחת בלבד, בצד ימין. כאן ההמראה חזרה על עצמה כמה פעמים.',
-            'לפרבולה יש שינוי כיוון אחד בלבד. כאן היו קטיעות חוזרות.'
-          ],
-          selfExplain: {
-            options: [
-              'טנגנס לא מוגדרת בכל נקודה שבה cos(ωx) = 0, ולכן הצליל נקטע ומתחיל מחדש',
-              'טנגנס עולה פעם אחת בלבד לאורך כל הציר',
-              'אסימפטוטה אנכית נשמעת כתו קבוע וארוך'
-            ],
-            correctIndex: 0
-          }
-        }
-      ]
-    },
-
-    // ==================== LESSON 8 ====================
-    {
-      id: 8,
-      unitId: 'unitD',
-      track: 'enrichment',
-      trackLabel: 'העשרה לתיכון',
-      title: 'תנודות ומבחן סיום',
-      subtitle: 'חקרו את התנהגות הפונקציה ליד האפס ובדקו מה למדתם.',
-      badge: 'x·sin(ω/x)',
-      objectives: [
-        'לחקור את גובה הצליל בסביבת האפס ולקשר אותו לגבולות של ערכי הפונקציה',
-        'לזהות משפחות של פונקציות בשאלות שמיעה',
-        'לבחור נושא לחזרה בעזרת תוצאות התרגול'
-      ],
-      steps: [
-        {
-          type: 'explore',
-          label: '🎧 אפקט הוואו',
-          title: 'מה קורה לתנודות סמוך לאפס?',
-          instruction: 'חזו מה תשמעו ליד מרכז הגרף. האזינו, ואז שנו את הפרמטר ובדקו מה השתנה.',
-          missionText: 'העלו את דחיסות התנודות ל-ω ≥ 8 והאזינו שוב',
-          missionType: 'param_gte',
-          missionParam: 'w',
-          missionTarget: 8,
-          predict: {
-            question: 'מה יקרה לגובה הצליל ככל שמתקרבים ל-x = 0?',
-            options: [
-              'התנודות יתגברו והצליל יקפוץ לגבהים',
-              'התנודות יתכווצו והצליל יתקרב לתו של y = 0',
-              'הצליל ייעלם לגמרי'
-            ],
-            correctIndex: 1,
-            reveal: 'מחוץ לאפס מתקיים <bdi dir="ltr">|x·sin(ω/x)| ≤ |x|</bdi>. לכן הגבול הוא אפס והגובה מתקרב לתו הייחוס. הביטוי המקורי אינו מוגדר באפס. במעבדה הגדרנו שם ערך אפס כהמשך רציף.'
-          },
-          presetId: 'wiggle',
-          params: { a: 1, w: 6 },
-          sliders: ['w'],
-          config: {
-            scaleMode: 'continuous',
-            playMode: 'continuous',
-            anchor: false,
-            signTimbre: true,
-            earcons: false,
-            metronome: false,
-            layers: { showKeyPoints: false, showSteps: false, showSignZones: false, showTangent: false, showPianoAxis: false }
-          }
-        },
-        {
-          type: 'final_exam',
-          label: '🏆 מבחן סיום',
-          title: 'מבחן שמיעה דינמי (4 שאלות)',
-          instruction: 'ארבע שאלות שמיעה הן מדגם קצר של נושאים. אפשר להאזין שוב לפני הבחירה.'
-        },
-        {
-          type: 'graduation',
-          label: '📊 סיכום אישי',
-          title: 'התקדמות והמלצות לתרגול',
-          instruction: 'בדקו אילו שלבים כבר ביצעתם ולאילו נושאים תרצו לחזור.'
-        }
-      ]
-    }
+    { id: 'unitA', title: 'יחידה א׳ · קריאת גרפים', grade: 'כיתה ח׳', color: '#22c55e' },
+    { id: 'unitB', title: 'יחידה ב׳ · ישרים ומערכות', grade: 'כיתה ח׳', color: '#38bdf8' },
+    { id: 'unitC', title: 'יחידה ג׳ · חקר פרבולות', grade: 'כיתה ט׳', color: '#facc15' },
+    { id: 'unitD', title: 'יחידה ד׳ · משוואות ויישומים', grade: 'כיתה ט׳', color: '#c084fc' }
   ];
 
   const CONCEPT_META = [
-    { id: 'sign', title: 'סימן וגוון (מעל/מתחת לציר x)', lessonId: 1 },
-    { id: 'direction', title: 'כיוון מול סימן (עלייה/ירידה ≠ חיוביות)', lessonId: 2 },
-    { id: 'slope', title: 'שיפוע כמרווח קבוע (<bdi dir="ltr">m</bdi> ו-<bdi dir="ltr">Δy</bdi>)', lessonId: 3 },
-    { id: 'system', title: 'מערכות משוואות ואוניסון (f = g)', lessonId: 4 },
-    { id: 'vertex', title: 'קצב משתנה וקודקוד פרבולה', lessonId: 5 },
-    { id: 'corner', title: 'עיקול חלק מול שפיץ חד (|x|)', lessonId: 6 },
-    { id: 'domain', title: 'תחום הגדרה, אסימפטוטות ומחזוריות', lessonId: 7 }
-  ];
+    ['value', 'ערך הפונקציה וקריאת טבלה'],
+    ['direction', 'חיתוך עם הצירים ותחומי חיוביות ושליליות'],
+    ['slope', 'שיפוע ומשוואת ישר'],
+    ['system', 'מערכות משוואות והשוואת ישרים'],
+    ['vertex', 'סימטריה, קיצון ותחומי עלייה וירידה'],
+    ['shift', 'הזזות והצגה קודקודית'],
+    ['roots', 'ייצוגים, נקודות אפס וסימן הפרבולה'],
+    ['model', 'חיתוך גרפים ויישומים']
+  ].map(([id, title], i) => ({id, title, lessonId:i + 1}));
 
-  // Spaced & interleaved retrieval warm-up questions for Lessons 3–8
+  const line = (m, b) => m === 0 ? {presetId:'constant', params:{c:b}} :
+    {presetId:m > 0 ? 'linear_inc' : 'linear_dec', params:{m,b}};
+  const quad = (a, p, k) => ({presetId:'quadratic', params:{a,p,k}});
+  const duet = (fnA, fnB) => ({fnA, fnB, duetQuiz:true});
+  const steps = {scaleMode:'continuous', playMode:'steps', metronome:true, earcons:false, layers:{showSteps:true}};
+  const continuous = {scaleMode:'continuous', playMode:'continuous', layers:{showSignZones:true}};
+
+  // Each distractor is stored with the feedback for that choice.
+  function question(sourceLesson, plot, prompt, correct, explanation, ...wrong) {
+    return {
+      ...plot, sourceLesson, concept:CONCEPT_META[sourceLesson - 1].id, prompt:math(prompt),
+      options:[correct, ...wrong.map(w => w[0])].map(math), correctIndex:0,
+      explanation:math(explanation), optionFeedback:[null, ...wrong.map(w => math(w[1]))]
+    };
+  }
+  function check(title, q, reasons, sketch = false) {
+    return {type:sketch ? 'sketch_quiz' : 'quiz', label:sketch ? 'שרטוט ובדיקה' : 'בדיקת הבנה', title,
+      instruction:sketch ? 'שרטטו בקירוב לפי הנתונים או הצליל. בחרו תשובה ונמקו. רק הבחירות נבדקות.' :
+        'פתרו לפי הנתונים. אפשר להיעזר בנגינה. בחרו תשובה, דרגו את הביטחון שלכם ובחרו נימוק.',
+      ...q, selfExplain:{options:reasons.map(math), correctIndex:0}};
+  }
+  function predict(plot, title, instruction, question, options, correctIndex, reveal, extra = {}) {
+    return {type:plot.fnB ? 'duet_listen' : 'listen', label:plot.fnB ? 'השוואה' : 'תחזית',
+      title, instruction:math(instruction), config:continuous, ...plot, ...extra,
+      predict:{question:math(question), options:options.map(math), correctIndex, reveal:math(reveal)}};
+  }
+  function explore(plot, title, instruction, key, target, missionText, extra = {}) {
+    return {type:'explore', label:'חקר', title, instruction:math(instruction), ...plot,
+      sliders:[key], showMiniTable:true, missionParam:key, missionTarget:target,
+      missionType:'param_eq', missionText:math(missionText), config:continuous, ...extra};
+  }
+  function calculate(plot, title, instruction, prompt, fields, solution) {
+    return {type:'calculate', label:'חישוב', title, instruction:math(instruction), ...plot,
+      prompt:math(prompt), fields:fields.map(([label, answer, hint]) =>
+        ({label:math(label), answer, hint:math(hint)})), solution:math(solution)};
+  }
+
+  const COURSE_LESSONS = [
+    {
+      id:1, unitId:'unitA', title:'מה מספרת נקודה על הגרף?', badge:'y = b',
+      subtitle:'קוראים משמאל לימין. ככל שערך הפונקציה גדול יותר, הצליל גבוה יותר. מה קורה כשהגרף אופקי?',
+      objectives:['לקרוא זוג סדור ולבדוק בהצבה אם נקודה שייכת לגרף', 'לקשר בין טבלה, גרף ונוסחה של פונקציה קבועה', 'להבחין בין ערך אפס לשיפוע אפס'],
+      keyPoints:[
+        'בנקודה @(x, y)@ שעל הגרף מתקיים @y = f(x)@. מתחילים בשיעור הראשון ומחשבים את השני.',
+        'בפונקציה @y = b@ כל הקלטים נותנים אותו פלט. השיפוע אפס גם כאשר @b@ שלילי.',
+        'אם @b ≠ 0@ אין נקודת אפס. אם @b = 0@ הגרף מתלכד עם ציר @x@ ולכל קלט מתקבל אפס.'
+      ],
+      exit:'בגרף של @f(x) = −3@ כתבו שתי נקודות שונות והסבירו מדוע השיפוע אפס.',
+      steps:[
+        predict(line(0,2), 'מקשרים בין גובה לערך', 'השוו את ערכי הפונקציה בקצות הגרף. צליל הרקע מייצג את האפס.',
+          'איך יישמע הגרף של @f(x) = 2@ כשמתקדמים משמאל לימין?',
+          ['צליל קבוע ויציב','צליל שהולך ועולה','צליל שהולך ויורד'], 0,
+          'למשל, @f(−1) = f(3) = 2@. על הישר האופקי כל הנקודות בגובה 2. לכן הצליל קבוע וגבוה מצליל הייחוס.',
+          {showMiniTable:true, config:{...continuous,anchor:true}}),
+        explore(line(0,2), 'גובה הקו והשיפוע', 'עצרו באפס והשוו לציר האופקי. המשיכו לערך שלילי ובדקו בשתי שורות בטבלה מה השתנה ומה נשאר קבוע.',
+          'c', -2, 'הציבו @b = −2@. מהו ההפרש בין שני ערכים עוקבים?',
+          {config:{...continuous,anchor:true,layers:{showPianoAxis:true}}, tip:math('העמודה @Δy@ מציגה את הערך הנוכחי פחות הערך בשורה הקודמת. לחצו על שורה כדי לסמן את הנקודה.')}),
+        {...calculate(line(1,2),'מטבלה חלקית למשוואה','נתונים שני ערכים של פונקציה קווית. היעזרו בטבלה ובגרף כדי למצוא את הערכים החסרים.',
+          'כשמתקדמים יחידה ימינה, בכמה גדל הערך? השלימו גם את שני הערכים החסרים.',
+          [['השינוי בכל צעד',1,'בין הנקודות יש שני צעדים שווים. חלקו את העלייה הכוללת במספר הצעדים.'],
+           ['@f(0)@',2,'אפס נמצא באמצע בין שני הקלטים.'],['@f(4)@',6,'התחילו מהנקודה @(1, 3)@ והתקדמו שלושה צעדים.']],
+          'בשני צעדים עולים מ־1 ל־3, כלומר ביחידה בכל צעד. לכן @f(0) = 2@, הנוסחה היא @f(x) = x + 2@ ומתקבל @f(4) = 6@.'), tableXs:[-1,0,1,4], hiddenXs:[0,4]},
+        check('האם הנקודה על הישר?', question(1,line(0,-4),
+          'איזו נקודה נמצאת על הגרף של @f(x) = −4@?', '@(3, −4)@',
+          'מציבים @x = 3@ ומקבלים @f(3) = −4@. כל הנקודות על הגרף הן מהצורה @(x, −4)@.',
+          ['@(−4, 3)@','הערך הקבוע צריך להופיע במקום השני בזוג הסדור.'],
+          ['@(3, 4)@','בדקו את הסימן של הערך הקבוע. הגרף נמצא מתחת לציר האופקי.']),
+          ['לכל קלט הפלט הוא @−4@','הקלט חייב להיות @−4@','שיפוע אפס מחייב פלט אפס'])
+      ]
+    },
+    {
+      id:2, unitId:'unitA', title:'יורדת ועדיין חיובית', badge:'y = mx + b',
+      subtitle:'מוצאים היכן ישר חותך כל ציר ובודקים באילו תחומים ערכיו חיוביים או שליליים.',
+      objectives:['לקבוע כיוון שינוי לפי ערכי הפונקציה כשמתקדמים ימינה','למצוא חיתוכים עם שני הצירים כאשר @m ≠ 0@','לכתוב תחומי חיוביות ושליליות ולהסביר מדוע ישר אנכי אינו גרף של פונקציה של @x@'],
+      keyPoints:[
+        'כדי לבדוק עלייה או ירידה משווים ערכים כאשר @x@ גדל. כדי לבדוק סימן משווים כל ערך לאפס.',
+        'מציבים @x = 0@ לחיתוך עם ציר @y@. פותרים @mx + b = 0@ לחיתוך עם ציר @x@. אם @m ≠ 0@ הפתרון יחיד.',
+        'בנקודת אפס הערך אינו חיובי ואינו שלילי. לכן קצה זה אינו נכלל באף אחד משני תחומי הסימן.'
+      ],
+      exit:'עבור @y = 4 − 2x@ תנו דוגמה לקלט שבו הערך חיובי ודוגמה לקלט שבו הוא שלילי. האם כיוון השינוי התחלף?',
+      steps:[
+        predict(line(-1,2),'סימן הפונקציה','בגרף הזה ערך שלילי מקבל גוון חם. עקבו אחרי הגובה גם כשהגוון משתנה.',
+          'הישר @y = 2 − x@ יורד. מתי ערכי הפונקציה שליליים ולכן הגוון חם?',
+          ['כאשר @x < 2@','כאשר @x > 2@','לכל @x@ כי הישר יורד'],1,
+          'פותרים @2 − x = 0@ ומקבלים @x = 2@. משמאל לנקודה @(2, 0)@ הערכים חיוביים ומימין לה הם שליליים. השיפוע נשאר @−1@.'),
+        {type:'explore',label:'חקר',title:'שני חיתוכים שונים',...line(-1,2),sliders:[],showMiniTable:true,config:continuous,
+          instruction:math('מצאו בטבלה את השורה שבה @x = 0@ ואת השורה שבה @y = 0@. איזה שיעור שווה לאפס בכל חיתוך?'),
+          missionText:math('בחרו את השורה של נקודת האפס או עצרו לידה בגרף.'),missionType:'scrub_near_x',missionTarget:2,missionTolerance:0.15},
+        { type:'explore_gallery', label:'ארבעה ישרים', title:'אילו ישרים מייצגים פונקציה?',
+          instruction:math('נגנו כל ישר עד הסוף. לכל ישר שאלו כמה ערכי @y@ מתאימים לקלט @x = 5@.'),
+          items:[
+            {...line(1,1),label:'y = x + 1',desc:math('עולה. הגרף חותך את ציר @y@ בנקודה @(0, 1)@.')},
+            {...line(-1,2),label:'y = −x + 2',desc:math('יורדת. ב־@x = 1@ הערך עדיין חיובי.')},
+            {...line(0,4),label:'y = 4',desc:math('קבועה. לכל קלט יש פלט יחיד, @4@.')},
+            {verticalLineX:5,label:'x = 5',desc:math('בישר אנכי לקלט @5@ יש אינסוף פלטים. האקורד מדגים כמה מהם. זו אינה פונקציה של @x@.')}
+          ],config:continuous},
+        {type:'pairs',label:'האזנה',title:'מה מסמן שיפוע שלילי?',
+          instruction:'נגנו את שני הקטעים עד הסוף. השוו את כיוון השינוי בגובה בכל קטע.',
+          fnA:line(0.5,-1),fnB:line(-0.5,1),question:'איזה קטע מתאים לפונקציה יורדת?',correct:'B',concept:'direction',
+          explanation:math('בישר @y = −0.5x + 1@ כל צעד ימינה מוריד את הערך בחצי יחידה.'),
+          wrongFeedback:'בקטע שבחרתם הגובה עולה. בדקו את כיוון ההתקדמות משמאל לימין.',
+          selfExplain:{options:['ככל שהקלט גדל הפלט קטן','כל ערכי הפונקציה שליליים','הישר חותך את הציר האנכי מתחת לאפס'],correctIndex:0}},
+        check('היכן הישר מעל הציר?',question(2,line(-2,4),
+          'באיזה תחום הפונקציה @f(x) = 4 − 2x@ חיובית?', '@x < 2@',
+          'נקודת האפס היא @(2, 0)@. הישר יורד, ולמשל @f(0) = 4@, לכן הוא חיובי משמאל לנקודת האפס.',
+          ['@x > 2@','בדקו את @x = 3@. מתקבל @−2@.'],
+          ['@x ≤ 2@','בקצה @x = 2@ ערך הפונקציה הוא אפס.']),
+          ['משמאל לנקודת האפס הגרף מעל ציר @x@','כל קלט חיובי נותן פלט חיובי','שיפוע שלילי מחייב פלט שלילי'])
+      ]
+    },
+    {
+      id:3, unitId:'unitB', title:'משתי נקודות למשוואת ישר', badge:'m = Δy / Δx',
+      subtitle:'מחשבים שינוי ליחידה, מוצאים את נקודת החיתוך עם הציר האנכי ובודקים את המשוואה בהצבה.',
+      objectives:['לחשב שיפוע גם כשהמרחק האופקי שונה מיחידה','לבנות משוואת ישר משתי נקודות או מנקודה ושיפוע','לזהות מתי מתקיים יחס ישר בין המשתנים'],
+      keyPoints:[
+        'כאשר @x₁ ≠ x₂@ מחשבים @m = (y₂ − y₁) / (x₂ − x₁)@. שומרים על אותו סדר חיסור במונה ובמכנה.',
+        'מציבים נקודה ידועה ומקבלים @b = y₁ − mx₁@. כדי לבדוק את המשוואה מציבים גם את הנקודה השנייה.',
+        'הישר @y = mx@ עובר בראשית. כאשר @b ≠ 0@, הגרף של @y = mx + b@ חותך את הציר האנכי בנקודה אחרת.'
+      ],
+      exit:'הישר עובר דרך @(1, 3)@ ו־@(3, 7)@. מצאו את משוואתו והסבירו אם הוא עובר בראשית.',
+      steps:[
+        predict(line(1,-1),'שינוי ליחידה','בכל פעימה מתקדמים יחידה ימינה. בדקו בטבלה מה הקשר בין השיפוע להפרשים.',
+          'בישר @y = x − 1@ מגדילים את @x@ ביחידה בכל צעד. כיצד משתנה @y@?',
+          ['גדל ביחידה בכל צעד','קטן ביחידה בכל צעד','גדל ביותר ויותר בכל צעד'],0,
+          'למשל, הערכים ב־@x = 0, 1, 2@ הם @−1, 0, 1@. ההפרש קבוע ולכן המרווח בין הצלילים הנשמעים קבוע. כאן @m = 1@ ו־@b = −1@.',
+          {showMiniTable:true,config:steps}),
+        explore(line(1,0),'מה קורה כשמכפילים את השיפוע?', 'השוו בין השורות של @x = 0@ ושל @x = 2@ לפני שינוי השיפוע ואחריו. מה נשאר קבוע?',
+          'm',2,'כוונו ל־@m = 2@. בדקו את השינוי בשני צעדים.',{config:steps,tip:math('ב־@y = 2x@ מתקבל @Δy = 4@ כאשר @Δx = 2@. לכן @m = 4 / 2 = 2@. שני הישרים עוברים בראשית.')}),
+        {type:'build_linear',label:'בנייה',title:'בונים משוואה ובודקים בהצבה',
+          instruction:math('פתרו את שלושת התרגילים. חשבו את @m@ אם אינו נתון, הציבו נקודה למציאת @b@ ובדקו את הישר שהתקבל.'),
+          concept:'slope',challenges:[
+            {id:'two_pts_1',mode:'two_points',label:'שתי נקודות א׳',p1:{x:-2,y:-1},p2:{x:2,y:3}},
+            {id:'two_pts_2',mode:'two_points',label:'שתי נקודות ב׳',p1:{x:-1,y:4},p2:{x:1,y:0}},
+            {id:'pt_slope_1',mode:'point_slope',label:'נקודה ושיפוע',p1:{x:2,y:1},m:-1}
+          ]},
+        {type:'tune',label:'התאמה',title:'מתאימים ישר לשתי נקודות',concept:'slope',
+          instruction:math('נגנו את היעד. הישר עובר דרך @(0, −1)@ ו־@(4, 2)@. חשבו את השיפוע ואת הערך באפס, כוונו את המחוונים ובדקו.'),
+          hint:math('המרחק האופקי הוא @4@. איזה חלק מהעלייה הכוללת מתקבל בצעד אחד?'),
+          presetId:'linear_inc',targetParams:{m:0.75,b:-1},startParams:{m:0.25,b:2}},
+        check('מה מסמל כל מספר?',question(3,line(2,3),
+          'במכל היו 3 ליטרים. בכל דקה נוספים 2 ליטרים. איזו נוסחה מתארת את הכמות בליטרים אחרי @x@ דקות, עבור @x ≥ 0@?',
+          '@y = 2x + 3@','בתחילת המילוי @x = 0@ והכמות היא 3 ליטרים. השיפוע הוא תוספת של 2 ליטרים לדקה. אחרי שתי דקות יש 7 ליטרים.',
+          ['@y = 3x + 2@','הציבו אפס דקות. הנוסחה שבחרתם מתחילה בשני ליטרים.'],
+          ['@y = 2x@','נוסחה זו מתארת רק את הכמות שנוספה.']),
+          ['הכמות ההתחלתית היא @b@ והתוספת לדקה היא @m@','הכמות ההתחלתית היא השיפוע','כל מילוי בקצב קבוע מתחיל באפס'])
+      ]
+    },
+    {
+      id:4,unitId:'unitB',title:'מתי שני ישרים נפגשים?',badge:'f(x) = g(x)',
+      subtitle:'פותרים מערכת משוואות ובודקים מתי ערך של פונקציה אחת גדול מערך האחרת.',
+      objectives:['למצוא זוג סדור שמקיים שתי משוואות ולבדוק אותו','להבחין בין ישרים נחתכים, מקבילים ומתלכדים','לפתור בעיית השוואה ולפרש את הפתרון בהקשר'],
+      keyPoints:[
+        'משווים את הביטויים כדי למצוא את @x@. מציבים בשניהם ומוודאים שהתקבל אותו @y@.',
+        'שיפועים שונים נותנים פתרון יחיד. בשיפועים שווים בודקים את @b@. חיתוכים שונים עם ציר @y@ נותנים אפס פתרונות וחיתוך זהה נותן אינסוף פתרונות.',
+        'כדי לפתור @f(x) > g(x)@ מחפשים היכן הגרף של @f@ גבוה מהגרף של @g@. נקודת השוויון אינה נכללת.'
+      ],
+      exit:'עבור @y = 2x + 1@ כתבו משוואה של ישר מקביל אחר ושל ישר שנחתך איתו. נמקו בעזרת השיפועים.',
+      steps:[
+        predict(duet(line(0.5,1),line(0.5,-2)), 'מה נשאר קבוע בין הישרים?', 'השוו את המקדמים ובדקו את הפרש הגבהים בשני קלטים.',
+          'בישרים @y = 0.5x + 1@ ו־@y = 0.5x − 2@, מה יקרה להפרש בין הערכים?',
+          ['יקטן עד לאפס','יישאר 3','יהיה אפס לכל קלט'],1,
+          'כשמחסרים את הביטויים, האיברים עם @x@ מצטמצמים ונשאר @1 − (−2) = 3@. הישרים מקבילים ושונים. אין פתרון משותף.'),
+        predict(duet(line(0.5,1),line(1.5,-1)),'שוויון בגובה הצליל','השוו בין הביטויים ומצאו את הקלט שבו שני הפלטים שווים.',
+          'באיזו נקודה הגרפים של @f(x) = 0.5x + 1@ ושל @g(x) = 1.5x − 1@ נפגשים?',
+          ['@(0, 1)@','@(2, 0)@','@(2, 2)@'],2,
+          'מהשוויון @0.5x + 1 = 1.5x − 1@ מקבלים @x = 2@. בהצבה מתקבל @f(2) = g(2) = 2@. ברגע הזה שני הצלילים באותו גובה.'),
+        calculate(duet(line(-1,5),line(1,1)), 'פתרון בשני נעלמים','פתרו את המערכת @y = 5 − x@ וגם @y = x + 1@. בדקו את הפתרון בשתי המשוואות.',
+          'מהם שיעורי נקודת החיתוך? בכמה הישר היורד גבוה מהישר העולה ב־@x = 0@?',
+          [['@x@ בנקודת החיתוך',2,'השוו @5 − x = x + 1@. הוסיפו @x@ לשני האגפים.'],
+           ['@y@ בנקודת החיתוך',3,'הציבו את הקלט שמצאתם במשוואה @y = x + 1@.'],
+           ['הפרש הגבהים ב־@x = 0@',4,'חסרו את ערך הישר העולה מערך הישר היורד באותו קלט.']],
+          'מקבלים @2x = 4@ ולכן @x = 2@. בשני הישרים @y = 3@. ב־@x = 0@ ההפרש הוא @5 − 1 = 4@.'),
+        check('האם השמות השונים משנים את הגרף?',question(4,line(1,2),
+          'כמה פתרונות יש למערכת @y = x + 2@ וגם @2y = 2x + 4@?', 'אינסוף פתרונות',
+          'מחלקים את שני אגפי המשוואה השנייה ב־2. מתקבלת המשוואה הראשונה, ולכן כל נקודה על הישר פותרת את המערכת.',
+          ['פתרון יחיד','גם @(0, 2)@ וגם @(1, 3)@ מקיימות את שתי המשוואות.'],
+          ['אין פתרון','בדקו גם את נקודת החיתוך עם ציר @y@ אחרי בידוד @y@.']),
+          ['שתי המשוואות מתארות אותו ישר','די בכך שהשיפועים שווים','שתי משוואות תמיד נותנות פתרון אחד']),
+        check('איזו תוכנית זולה יותר?',question(4,duet(line(0.5,2),line(1,0)),
+          'השכרת אופניים עולה בתוכנית א׳ 2 שקלים ועוד חצי שקל לדקה. בתוכנית ב׳ משלמים שקל לדקה. עבור כמה דקות שלמות @x@ תוכנית א׳ זולה יותר?',
+          '@x > 4@','משווים @2 + 0.5x = x@. אחרי 4 דקות שתי התוכניות עולות 4 שקלים. בכל דקה נוספת מחיר א׳ עולה בחצי שקל פחות ממחיר ב׳.',
+          ['@x ≥ 4@','אחרי 4 דקות המחירים שווים. מבקשים מחיר נמוך ממש.'],
+          ['@0 ≤ x < 4@','בדקו דקה אחת. א׳ עולה 2.5 שקלים וב׳ עולה שקל אחד.']),
+          ['אחרי נקודת השוויון המחיר בתוכנית א׳ גדל לאט יותר','דמי הפתיחה לבדם קובעים איזו תוכנית זולה','בנקודת החיתוך שתי התוכניות בחינם'])
+      ]
+    },
+    {
+      id:5,unitId:'unitC',title:'מהישר אל הפרבולה',badge:'y = ax²',
+      subtitle:'משווים שינויים בטבלה, מזהים זוגות סימטריים ומוצאים היכן הפרבולה עולה ויורדת.',
+      objectives:['להבחין בין שינוי קבוע בישר לשינוי שאינו קבוע בפרבולה','לזהות ציר סימטריה וקודקוד ולתאר תחומי עלייה וירידה','לחקור את השפעת הסימן והגודל של @a@'],
+      keyPoints:[
+        'בפונקציה @f(x) = ax²@ כאשר @a ≠ 0@, הקודקוד הוא @(0, 0)@ וציר הסימטריה הוא @x = 0@.',
+        'כאשר @a > 0@ הפרבולה יורדת עבור @x < 0@ ועולה עבור @x > 0@. כאשר @a < 0@ הכיוונים מתחלפים והקודקוד הוא נקודת מקסימום.',
+        'בכל קלט שאינו אפס, הגדלת @|a|@ מגדילה את המרחק של הגרף מציר @x@. כאשר @a = 0@ מתקבל ישר אופקי.'
+      ],
+      exit:'מצאו שני קלטים שונים שעבורם @f(x) = −x²@ מקבלת את הערך @−9@. איך הם קשורים לציר הסימטריה?',
+      steps:[
+        predict(quad(1,0,0),'קלטים מנוגדים','חשבו את הערכים לפני ההאזנה. השוו לטבלה אחרי הנגינה. מחוץ לטווח השמע ייתכן שקט.',
+          'בגרף של @y = x²@, מה נשמע בקלטים @−2@ ו־@2@?',
+          ['שני צלילים בגבהים מנוגדים','אותו גובה בשתי הנקודות','צליל גבוה יותר ב־@x = 2@'],1,
+          'מתקיים @(−2)² = 2² = 4@. הנקודות נמצאות במרחק שווה מציר הסימטריה. מ־0 ל־1 הערך גדל ב־1, ומ־1 ל־2 הוא גדל ב־3.',
+          {config:steps,showMiniTable:true,showSymmetryPairs:true}),
+        explore(quad(1,0,0),'כיוון הפתיחה ורוחב הפרבולה','השוו את הערך ב־@x = 2@ כאשר @a = 1@, כאשר @a = 0.5@ וכאשר @a = −0.5@. מה קורה כשהמחוון עובר באפס?',
+          'a',-0.5,'צרו פרבולה עם מקסימום שעוברת בנקודה @(2, −2)@.',
+          {showSymmetryPairs:true,tip:math('הציבו @x = 2@ וקבלו @y = 4a@. כשהמקדם אפס מתקבלת הפונקציה הקבועה @y = 0@.')}),
+        calculate(quad(0.5,0,0),'משווים הפרשים','השתמשו בנוסחה @f(x) = 0.5x²@. בכל צעד מגדילים את הקלט ביחידה.',
+          'חשבו את שני השינויים ואת הערך בקלט הנגדי.',
+          [['@f(1) − f(0)@',0.5,'הציבו 1 ו־0 בנפרד.'],['@f(2) − f(1)@',1.5,'העלו תחילה בריבוע, הכפילו בחצי ואז חסרו.'],['@f(−2)@',2,'השתמשו בסימטריה של הגרף.']],
+          'הערכים לפי הסדר הם @0, 0.5, 2@. ההפרשים הם @0.5@ ו־@1.5@. כמו כן @f(−2) = f(2) = 2@.'),
+        check('באיזה צד הפונקציה עולה?',question(5,quad(-1,0,0),
+          'עבור @f(x) = −x²@, באיזה תחום הפונקציה עולה וגם שלילית?', '@x < 0@',
+          'משמאל לקודקוד הערכים עולים עד אפס. למשל @f(−2) = −4@ ו־@f(−1) = −1@. בשני הקלטים הערכים שליליים.',
+          ['@x > 0@','מימין לקודקוד הפונקציה יורדת.'],['@x ≤ 0@','בקודקוד ערך הפונקציה אפס.']),
+          ['משמאל לקודקוד מתקדמים ימינה מתחת לציר ועולים','פלט שלילי מחייב ירידה','פרבולה הפתוחה כלפי מטה יורדת בכל תחומה'],true)
+      ]
+    },
+    {
+      id:6,unitId:'unitC',title:'הזזות וקודקוד הפרבולה',badge:'a(x−p)² + k',
+      subtitle:'מזיזים את הגרף בכיוון אחד בכל פעם ומקשרים בין הנוסחה, הקודקוד וציר הסימטריה.',
+      objectives:['לקבוע את כיוון ההזזה לפי הביטוי שבתוך הסוגריים ומחוץ להם','למצוא קודקוד, סוג קיצון וציר סימטריה','להיעזר בסימטריה כדי למצוא נקודה נוספת ולכתוב תחומי עלייה וירידה'],
+      keyPoints:[
+        'בהצגה @a(x − p)² + k@ כאשר @a ≠ 0@ הקודקוד הוא @(p, k)@ וציר הסימטריה הוא @x = p@.',
+        'הסוגריים מתאפסים כאשר @x = p@. למשל @x + 3 = 0@ כאשר @x = −3@. המספר @k@ שמוסיפים קובע את גובה הקודקוד.',
+        'לקלטים במרחק שווה משני צדי הציר יש אותו פלט. בפתיחה כלפי מעלה הפונקציה יורדת משמאל לציר ועולה מימין. בפתיחה כלפי מטה הכיוונים מתחלפים.'
+      ],
+      exit:'לפרבולה @y = (x − 2)² − 1@ שייכת הנקודה @(0, 3)@. מצאו את הנקודה הסימטרית לה והסבירו.',
+      steps:[
+        predict(duet(quad(0.5,0,0),quad(0.5,-3,0)),'הזזה אופקית','השוו בין שני הגרפים. מצאו מתי כל ביטוי בריבוע מתאפס.',
+          'כיצד מתקבל הגרף של @g(x) = 0.5(x + 3)²@ מהגרף של @f(x) = 0.5x²@?',
+          ['הזזה של 3 יחידות שמאלה','הזזה של 3 יחידות ימינה','הזזה של 3 יחידות למעלה'],0,
+          'הביטוי @x + 3@ מתאפס ב־@x = −3@. נקודת המינימום עוברת מ־@(0, 0)@ ל־@(−3, 0)@ ולכן שומעים אותה מוקדם יותר.'),
+        explore(quad(0.5,-3,0),'הזזה אנכית','הזיזו את הגרף כלפי מעלה. בדקו את הקלט שבו מתקבל המינימום לפני ההזזה ואחריה.',
+          'k',1,'הביאו את הקודקוד לנקודה @(−3, 1)@ בלי לשנות את ציר הסימטריה.',{showSymmetryPairs:true}),
+        calculate(quad(-0.5,1,3),'הצגה קודקודית','נתונה @f(x) = −0.5(x − 1)² + 3@. סמנו את נקודת הקיצון ומצאו שני קלטים שנותנים אותו פלט.',
+          'השלימו את פרטי הגרף.',
+          [['@x@ של הקודקוד',1,'מתי הסוגריים מתאפסים?'],['הערך המרבי',3,'מה נשאר אחרי איפוס הריבוע?'],['הקלט הנוסף שנותן @f(−1)@',3,'המרחק של @−1@ מציר הסימטריה הוא שתי יחידות.']],
+          'הקודקוד הוא @(1, 3)@. מן המספר 3 מחסרים מספר שאינו שלילי, ולכן זהו מקסימום. מתקיים @f(−1) = f(3) = 1@.'),
+        check('עלייה וירידה אחרי הזזה',question(6,quad(1,-2,-1),
+          'עבור @f(x) = (x + 2)² − 1@, מהו הקודקוד ובאיזה תחום הפונקציה עולה?',
+          '@(−2, −1)@, עולה כאשר @x > −2@','הביטוי @x + 2@ מתאפס ב־@−2@. הקודקוד הוא נקודת מינימום ולכן מימין לו הפונקציה עולה.',
+          ['@(2, −1)@, עולה כאשר @x > 2@','הציבו 2 ובדקו אם הסוגריים מתאפסים.'],
+          ['@(−2, −1)@, עולה כאשר @x < −2@','משמאל למינימום מתקרבים לערך הקטן ביותר.']),
+          ['מימין לציר הסימטריה הריבוע גדל כשהקלט גדל','המספר מחוץ לסוגריים קובע את ציר הסימטריה','הערך בקודקוד שלילי ולכן הפרבולה פתוחה כלפי מטה'])
+      ]
+    },
+    {
+      id:7,unitId:'unitD',title:'נקודות אפס ותחומי סימן',badge:'(x−r)(x−s)',
+      subtitle:'מזהים אותה פרבולה בשלוש הצגות ובוחרים את ההצגה המתאימה לכל שאלה.',
+      objectives:['לקשר בין הצגה כללית, הצגה קודקודית והצגת מכפלה','לפתור משוואה ריבועית באמצעות פירוק לגורמים או בידוד ריבוע','לקבוע תחומי סימן ולנמק מתי יש אפס, פתרון אחד או שני פתרונות ממשיים'],
+      keyPoints:[
+        'בהצגה הכללית @ax² + bx + c@ נקודת החיתוך עם ציר @y@ היא @(0, c)@. בהצגה קודקודית קוראים את הקודקוד.',
+        'כאשר @a ≠ 0@, הביטוי @a(x − r)(x − s)@ מתאפס ב־@r@ וב־@s@. אם @r = s@ יש נקודת אפס אחת.',
+        'בפרבולה הפתוחה כלפי מעלה עם שני אפסים שונים, הערכים שליליים ביניהם וחיוביים מחוץ להם. בפתיחה כלפי מטה הסימנים הפוכים.'
+      ],
+      exit:'האם @y = (x − 2)²@ משנה סימן בנקודת האפס שלה? הסבירו באמצעות תכונה של ריבוע.',
+      steps:[
+        predict(quad(1,1,-4),'אותו גרף בשלוש הצגות','פתחו סוגריים ובדקו אם @x² − 2x − 3@ ו־@(x − 1)² − 4@ הם אותו ביטוי.',
+          'מהן נקודות האפס של @y = (x − 1)² − 4@?',
+          ['@(1, 0)@ בלבד','@(−1, 0)@ וגם @(3, 0)@','@(−3, 0)@ וגם @(1, 0)@'],1,
+          'נפתור @(x − 1)² = 4@. נקבל @x − 1 = ±2@ ולכן @x = −1@ או @x = 3@. אפשר לראות זאת גם בפירוק @x² − 2x − 3 = (x + 1)(x − 3)@.',{showMiniTable:true,showSymmetryPairs:true}),
+        explore(quad(1,1,-4),'כמה נקודות אפס יש?', 'העלו את הקודקוד אל ציר @x@ ואז מעליו. מתי הגרף חותך את הציר, מתי הוא נוגע בו ומתי אינו פוגש אותו?',
+          'k',0,'חזרו למצב שבו למשוואה @f(x) = 0@ יש פתרון יחיד.',
+          {tip:math('במשפחה @(x − 1)² + k@ הערך הקטן ביותר הוא @k@. השוו אותו לאפס כדי לקבוע כמה פתרונות יש.')}),
+        calculate(quad(1,1,-3),'מוצאים שורשים גם בלי פירוק שלם','נתונה המשוואה @x² − 2x − 2 = 0@. הוסיפו 3 לשני הצדדים וכתבו ריבוע שלם.',
+          'קיבלתם @(x − 1)² = 3@. מצאו את שני הפתרונות ועגלו למאיות.',
+          [['הפתרון הקטן',-0.73,'חשבו @1 − √3@.'],['הפתרון הגדול',2.73,'חשבו @1 + √3@.']],
+          'שני הפתרונות המדויקים הם @1 − √3@ ו־@1 + √3@. בקירוב למאיות הם @−0.73@ ו־@2.73@ והם סימטריים סביב @x = 1@.'),
+        check('קוראים את הסימן מתוך המכפלה',question(7,quad(-1,1,4),
+          'באיזה תחום @f(x) = −(x + 1)(x − 3)@ חיובית?', '@−1 < x < 3@',
+          'האפסים הם @−1@ ו־@3@. ביניהם שני הגורמים שונים בסימנם, והמינוס הופך את המכפלה לחיובית. בדיקה לדוגמה נותנת @f(0) = 3@.',
+          ['@x < −1@ או @x > 3@','מחוץ לשורשים לשני הגורמים אותו סימן. זכרו את המינוס שמחוץ לסוגריים.'],
+          ['@−1 ≤ x ≤ 3@','בשני הקצוות אחד הגורמים מתאפס.']),
+          ['הפרבולה פתוחה כלפי מטה וקודקודה מעל הציר בין האפסים','כל פרבולה חיובית בין האפסים','ערך הפונקציה בנקודת אפס הוא חיובי'])
+      ]
+    },
+    {
+      id:8,unitId:'unitD',title:'חיתוך גרפים ובעיית מקסימום',badge:'f(x) = g(x)',
+      subtitle:'משווים פרבולה לישר, מפרשים פתרונות בהקשר של בעיה ומסכמים את הקורס.',
+      objectives:['למצוא נקודות חיתוך של פרבולה וישר ואת תחומי ההשוואה','להגדיר תחום מתאים לבעיה ולפרש את שיעורי הקודקוד ביחידות הנכונות','לבדוק פתרון בהצבה ובגרף'],
+      keyPoints:[
+        'בנקודת חיתוך לשני הגרפים אותו קלט ואותו פלט. פותרים את משוואת השוויון ומציבים כל פתרון כדי למצוא את גובה הנקודה.',
+        'בבעיית מקסימום בודקים שהקלט של הקודקוד שייך לתחום הנתון ושהפרבולה פתוחה כלפי מטה.',
+        'יש להבחין בין הקלט שמביא למקסימום לבין הערך המרבי עצמו ולציין יחידות לכל אחד.'
+      ],
+      exit:'מהן נקודות החיתוך של @y = x²@ עם @y = x + 2@? בדקו את שני הזוגות בשתי המשוואות.',
+      steps:[
+        predict(duet(quad(1,0,0),line(1,2)), 'משווים פרבולה וישר','השוו @x² = x + 2@. מצאו גם את הערך המשותף בכל פתרון.',
+          'עבור אילו קלטים הגרף של @y = x + 2@ גבוה מהגרף של @y = x²@?',
+          ['@x < −1@ או @x > 2@','@−1 ≤ x ≤ 2@','@−1 < x < 2@'],2,
+          'פותרים @x² − x − 2 = (x + 1)(x − 2) = 0@. מתקבלות הנקודות @(−1, 1)@ ו־@(2, 4)@. ביניהן הישר גבוה יותר, למשל ב־@x = 0@ מתקיים @2 > 0@.'),
+        calculate(quad(-1,2,4),'איזה מלבן נותן את השטח הגדול ביותר?',
+          'היקף מלבן הוא 8 מטרים. אם רוחבו @x@ מטרים, אורכו @4 − x@ מטרים. רק החלק של הגרף שבו @0 < x < 4@ מתאים למלבן.',
+          'השטח הוא @A(x) = x(4 − x)@. מצאו את המקסימום ואת שני הרוחבים שנותנים שטח של 3 מ״ר.',
+          [['הרוחב במטרים בשטח המרבי',2,'כתבו את השטח בצורה @4 − (x − 2)²@. מתי הריבוע מתאפס?'],
+           ['השטח המרבי במ״ר',4,'הכפילו את הרוחב שמצאתם באורך המתאים.'],
+           ['הרוחב הקטן לשטח 3 מ״ר',1,'פתרו @(x − 2)² = 1@ ובחרו בפתרון הקטן.'],
+           ['הרוחב הגדול לשטח 3 מ״ר',3,'חפשו את הקלט הסימטרי לרוחב הקטן.']],
+          'מתקיים @x(4 − x) = 4 − (x − 2)²@. הקודקוד @(2, 4)@ מתאר ריבוע שצלעו 2 מטרים ושטחו 4 מ״ר. הרוחבים 1 ו־3 נותנים שטח 3 מ״ר ושניהם בתחום.'),
+        {type:'final_exam',label:'מבדק',title:'מבדק מסכם על פונקציות',
+          instruction:'שמונה שאלות, אחת מכל שיעור. פתרו לפי הנתונים והיעזרו בגרף או בהאזנה לפי הצורך. אחרי כל תשובה יופיע פתרון.'},
+        {type:'graduation',label:'סיכום',title:'סיכום אישי',instruction:'בדקו מה כבר פתרתם ובחרו נושא לחזרה.'}
+      ]
+    }
+  ];
+  COURSE_LESSONS.forEach(lesson => {
+    lesson.track = lesson.id <= 4 ? 'grade8' : 'grade9';
+    lesson.steps.filter(st => st.type === 'calculate').forEach(st => {
+      st.concept = CONCEPT_META[lesson.id - 1].id;
+    });
+    lesson.objectives = lesson.objectives.map(math);
+    lesson.keyPoints = lesson.keyPoints.map(math);
+    lesson.exit = math(lesson.exit);
+  });
+
   const WARMUP_BANK = {
-    3: [
-      {
-        sourceLesson: 1,
-        concept: 'sign',
-        presetId: 'constant',
-        params: { c: 3 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: true },
-        prompt: 'חזרה מהירה: מה מאפיין את הצליל הקבוע ששמעתם?',
-        options: [
-          'פונקציה קבועה חיובית (מעל ציר x — גוון בהיר)',
-          'פונקציה קבועה שלילית (מתחת לציר x — גוון חם)',
-          'פונקציה עולה בקצב קבוע',
-          'פונקציית מדרגה בדידה'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'הגובה אכן היה קבוע, אך הגוון היה בהיר וצלול מעל צליל העוגן דו4 — סימן ש-y חיובי.',
-          'בפונקציה עולה הגובה מטפס בהדרגה. כאן התו נשאר יציב לחלוטין.',
-          'בפונקציית מדרגה יש קפיצות בדידות כל יחידה; כאן הצליל רציף וקבוע.'
-        ],
-        explanation: 'התו נשאר קבוע ומעל ציר x עם גוון בהיר: f(x) = 3.'
-      },
-      {
-        sourceLesson: 2,
-        concept: 'direction',
-        presetId: 'linear_dec',
-        params: { m: -1, b: 2.5 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: מה נכון לגבי הפונקציה לפני הפינג (חציית ציר x)?',
-        options: [
-          'יורדת בגובה ועדיין חיובית (בהירה)',
-          'עולה בגובה ושלילית (חמה)',
-          'יורדת ותמיד שלילית מההתחלה',
-          'קבועה וחיובית'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'הצליל ירד בגובהו ולא עלה, והגוון שלו לפני הפינג היה בהיר (חיובי).',
-          'זכרו: ירידה מתארת כיוון, ושליליות מתארת מיקום מתחת לציר x. עד הפינג ב-x = 2.5 הצליל בהיר!',
-          'כאן הגובה השתנה באופן עקבי כלפי מטה, לא נשאר קבוע.'
-        ],
-        explanation: 'ירידה וחיוביות הן תכונות נפרדות — עד x = 2.5 הפונקציה יורדת ובכל זאת חיובית!'
-      }
+    3:[
+      question(1,line(0,0),'כמה נקודות משותפות יש לגרף @y = 0@ ולציר @x@?', 'אינסוף',
+        'כל נקודה @(x, 0)@ שייכת גם לגרף וגם לציר.',
+        ['אחת','גם @(1, 0)@ וגם @(2, 0)@ שייכות לשניהם.'],['אף נקודה','הישר עצמו הוא הציר האופקי.']),
+      question(2,line(-1,3),'מה נכון לגבי @f(x) = 3 − x@ בקטע @0 ≤ x ≤ 2@?', 'יורדת וחיובית',
+        'השיפוע הוא @−1@. הערך הקטן בקטע הוא @f(2) = 1@ ולכן כל הערכים חיוביים.',
+        ['יורדת ושלילית','בדקו את הפלט בקצה הימני.'],['עולה וחיובית','השוו את @f(0)@ ל־@f(2)@.'])
     ],
-    4: [
-      {
-        sourceLesson: 1,
-        concept: 'sign',
-        presetId: 'constant',
-        params: { c: -2 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: true },
-        prompt: 'חזרה מהירה: איזה סוג פונקציה מתנגנת מאחורי הווילון?',
-        options: [
-          'פונקציה קבועה שלילית (מתחת לציר x — גוון חם)',
-          'פונקציה קבועה חיובית (מעל לציר x)',
-          'פונקציה יורדת בקצב קבוע',
-          'פונקציית שפיץ |x|'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'שימו לב לגוון החם והנמוך עם הסאב-אוקטבה: הוא מסמן ערכים מתחת לציר x (שליליים).',
-          'הגובה כאן לא ירד לאורך המסע — הוא נותר קבוע לחלוטין על y = −2.',
-          'ב-|x| שומעים ירידה, שפיץ ואז עלייה. כאן הגובה קבוע לכל אורך הדרך.'
-        ],
-        explanation: 'גובה קבוע עם גוון חם (מתחת לעוגן C4): זוהי f(x) = −2.'
-      },
-      {
-        sourceLesson: 3,
-        concept: 'slope',
-        presetId: 'linear_inc',
-        params: { m: 2, b: -2 },
-        config: { scaleMode: 'continuous', playMode: 'steps', signTimbre: true, earcons: false, anchor: false, metronome: true },
-        prompt: 'חזרה מהירה · בכל פעימה x גדל ביחידה. עלייה של יחידה ב־y שווה לשני חצאי טון. מה השיפוע?',
-        options: [
-          'm = 2 (ארבעה חצאי טון בכל צעד)',
-          'm = 1 (שני חצאי טון בכל צעד)',
-          'm = 0 (אותו תו כל הזמן)',
-          'קצב משתנה (פרבולה)'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'בשיפוע 1 שומעים שני חצאי טון בכל צעד. כאן שומעים מרווח כפול.',
-          'ב-m = 0 התו אינו משתנה כלל בין פעימה לפעימה.',
-          'בפרבולה המרווחים גדלים וקטנים בעצמם; כאן כל הדילוגים זהים זה לזה.'
-        ],
-        explanation: 'בכל צעד של יחידה אחת ימינה שומעים עלייה של ארבעה חצאי טון, כלומר שתי יחידות ב־y. מכאן שהשיפוע הוא 2.'
-      }
+    4:[
+      question(2,line(2,-4),'מהי נקודת החיתוך של @y = 2x − 4@ עם ציר @x@?', '@(2, 0)@',
+        'מציבים @y = 0@ ופותרים @2x = 4@. לכן @x = 2@.',
+        ['@(0, −4)@','זהו החיתוך עם הציר האנכי.'],['@(−2, 0)@','בהצבת @−2@ מתקבל @−8@.']),
+      question(3,line(-2,3),'ישר עובר דרך @(0, 3)@ ו־@(2, −1)@. מה שיפועו?', '@−2@',
+        'מתקבל @m = (−1 − 3) / (2 − 0) = −4 / 2 = −2@.',
+        ['@−4@','זהו השינוי האנכי בשני צעדים.'],['@2@','הפלט קטן כשהקלט גדל.'])
     ],
-    5: [
-      {
-        sourceLesson: 2,
-        concept: 'direction',
-        presetId: 'linear_inc',
-        params: { m: 0.8, b: -2 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: מה נכון על הפונקציה בחלקו השמאלי של המסע (לפני הפינג)?',
-        options: [
-          'עולה בגובה ועדיין שלילית (גוון חם)',
-          'יורדת בגובה ועדיין חיובית (גוון בהיר)',
-          'עולה בגובה ותמיד חיובית',
-          'קבועה מתחת לציר x'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'הצליל כאן מטפס כלפי מעלה (עולה), לא יורד.',
-          'זכרו: עלייה ≠ חיוביות! לפני הפינג ב-x = 2.5 הגוון חם (מתחת לציר x) למרות שהצליל מטפס.',
-          'הגובה מטפס בהתמדה — לא מדובר בפונקציה קבועה.'
-        ],
-        explanation: 'כמו שיורדת יכולה להיות חיובית, כך עולה יכולה להיות שלילית עד החצייה של ציר x!'
-      },
-      {
-        sourceLesson: 4,
-        concept: 'system',
-        duetQuiz: true,
-        fnA: { presetId: 'linear_inc', params: { m: 0.4, b: 1 } },
-        fnB: { presetId: 'linear_inc', params: { m: 1.4, b: -1 } },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: כמה נקודות אוניסון (חיתוך) נשמעו בדואט שני הישרים?',
-        options: [
-          'אוניסון אחד (פתרון יחיד למערכת)',
-          'אפס אוניסונים (ישרים מקבילים)',
-          'שני אוניסונים (פרבולה וישר)',
-          'התלכדות לכל אורך הדרך'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'שמעו את רגע ההתלכדות והפעמון: המרווח בין הקולות הצטמצם, נסגר ונפתח שוב.',
-          'שני ישרים שונים יכולים להיפגש לכל היותר פעם אחת. שני מפגשים דורשים עיקול.',
-          'אם הם היו מתלכדים תמיד, לא היה נשמע מרווח לפני ואחרי הפעמון.'
-        ],
-        explanation: 'לשני הישרים שיפועים שונים (0.4 מול 1.4), ולכן הם נפגשים באוניסון יחיד ב-(2, 1.8).'
-      }
+    5:[
+      question(3,line(2,0),'איזו משוואה מתארת ישר שעובר בראשית ובנקודה @(2, 4)@?', '@y = 2x@',
+        'בראשית @b = 0@ ומהנקודה השנייה @m = 4 / 2 = 2@.',
+        ['@y = 2x + 4@','מהו הפלט בקלט אפס?'],['@y = 0.5x@','חלקו את ההפרש האנכי באופקי.']),
+      question(4,duet(line(1,1),line(-1,3)),'היכן נחתכים @y = x + 1@ ו־@y = 3 − x@?', '@(1, 2)@',
+        'מקבלים @2x = 2@. בשני הביטויים הצבת 1 נותנת 2.',
+        ['@(2, 1)@','בדקו את סדר השיעורים בזוג.'],['@(0, 1)@','הנקודה אינה על הישר השני.'])
     ],
-    6: [
-      {
-        sourceLesson: 3,
-        concept: 'slope',
-        presetId: 'linear_inc',
-        params: { m: 1, b: 0 },
-        config: { scaleMode: 'continuous', playMode: 'steps', signTimbre: true, earcons: false, anchor: false, metronome: true },
-        prompt: 'חזרה מהירה: איזו התנהגות של Δy מתאימה לצעדים השווים ששמעתם?',
-        options: [
-          'Δy קבוע ושווה ל-+1 (פונקציה קווית)',
-          'Δy גדל בכל צעד (פרבולה)',
-          'Δy = 0 (פונקציה קבועה)',
-          'Δy מתחלף בין חיובי לשלילי (סינוס)'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'בפרבולה שומעים האטה והאצה של המרווחים. כאן כל צעד היה זהה לחברו.',
-          'ב-Δy = 0 חוזרים שוב ושוב על אותו תו בדיוק.',
-          'כאן הכיוון היה כל הזמן כלפי מעלה ללא היפוכים.'
-        ],
-        explanation: 'בכל צעד ימינה ערך הפונקציה גדל ביחידה אחת, כלומר בשני חצאי טון במיפוי הרציף.'
-      },
-      {
-        sourceLesson: 5,
-        concept: 'vertex',
-        presetId: 'quadratic',
-        params: { a: -0.35, p: -1.5, k: 2.5 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: היכן נשמע קודקוד הפרבולה ומה סוגו?',
-        options: [
-          'מקסימום (פסגה) משמאל לציר y',
-          'מינימום (שקע) משמאל לציר y',
-          'מקסימום (פסגה) מימין לציר y',
-          'אין קודקוד — עלייה רציפה'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'הפונקציה עלתה לפסגה וירדה ממנה — זו נקודת מקסימום, לא מינימום.',
-          'שימו לב לסטריאו: רגע ההאטה וההיפוך הופיע מוקדם, באוזן שמאל (x = −1.5).',
-          'לכל פרבולה יש נקודת היפוך (קודקוד) אחת.'
-        ],
-        explanation: 'זוהי פרבולה הפוכה (a < 0) שקודקוד המקסימום שלה נמצא משמאל לציר y ב-(−1.5, 2.5).'
-      }
+    6:[
+      question(3,line(1,-3),'ישר ששיפועו 1 עובר בנקודה @(2, −1)@. מהו @b@?', '@−3@',
+        'פותרים @−1 = 2 + b@ ומקבלים @b = −3@.',
+        ['@−1@','זהו הערך בקלט 2. דרוש הערך באפס.'],['@1@','חסרו 2 משני הצדדים.']),
+      question(5,quad(-0.5,0,0),'מהו הערך המרבי של @f(x) = −0.5x²@?', '0',
+        'כל ריבוע אינו שלילי. כפל במקדם שלילי נותן ערך שאינו חיובי, ובאפס מתקבל אפס.',
+        ['@−0.5@','זהו הערך בקלט 1. בדקו גם אפס.'],['אין מקסימום','הפרבולה פתוחה כלפי מטה.'])
     ],
-    7: [
-      {
-        sourceLesson: 4,
-        concept: 'system',
-        duetQuiz: true,
-        fnA: { presetId: 'linear_dec', params: { m: -0.6, b: 2 } },
-        fnB: { presetId: 'linear_dec', params: { m: -0.6, b: -1.5 } },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: מה מתאר את הדואט ששמעתם?',
-        options: [
-          'ישרים מקבילים יורדים (מרווח קבוע, 0 פתרונות)',
-          'ישרים נחתכים (אוניסון יחיד)',
-          'פרבולה וערך מוחלט הנפגשים פעמיים',
-          'ישרים מקבילים עולים'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'המרווח בין שני הקולות לא נסגר ולא נשמע פעמון אוניסון.',
-          'אין כאן היפוך כיוון — שני הקולות ירדו ברציפות באותו שיפוע.',
-          'כיוון התנועה היה למטה (שיפוע שלילי m = −0.6), לא למעלה.'
-        ],
-        explanation: 'לשני הקולות אותו שיפוע שלילי (m = −0.6), ולכן הם מקבילים ואינם נפגשים לעולם.'
-      },
-      {
-        sourceLesson: 6,
-        concept: 'corner',
-        presetId: 'abs',
-        params: { a: 0.9, p: 0, k: -1.5 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: שימו לב להיפוך ב-x = 0 — איזו פונקציה זו?',
-        options: [
-          'ערך מוחלט |x| (שפיץ חד ללא האטה)',
-          'פרבולה x² (האטה חלקה בקודקוד)',
-          'פונקציית מדרגה ⌊x⌋',
-          'פונקציה קווית יורדת בלבד'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'בפרבולה גודל השיפוע קטן בהדרגה עד 0 ומרגישים רגע של רגיעה; כאן ההיפוך מיידי וחד.',
-          'במדרגה שומעים קטעים שטוחים וקפיצות, לא ירידה ועלייה רציפות.',
-          'כאן הכיוון התהפך ב-x = 0 לעלייה.'
-        ],
-        explanation: 'שינוי הכיוון המיידי ללא האטה (מ-−0.9 ל-+0.9) הוא סימן ההיכר של ערך מוחלט.'
-      }
+    7:[
+      question(5,quad(0.5,0,0),'עבור @y = 0.5x²@, אילו קלטים נותנים פלט 2?', '@−2, 2@',
+        'כופלים ב־2 ומקבלים @x² = 4@. לשני הקלטים המנוגדים אותו ריבוע.',
+        ['רק 2','בדקו גם את הקלט הנגדי.'],['@−4, 4@','זהו הערך של הריבוע, לפני הוצאת שורש.']),
+      question(6,quad(1,2,-3),'מהו ציר הסימטריה של @y = (x − 2)² − 3@?', '@x = 2@',
+        'הקודקוד הוא @(2, −3)@ וציר הסימטריה עובר בו במאונך לציר האופקי.',
+        ['@x = −2@','פתרו @x − 2 = 0@.'],['@y = −3@','זהו ישר אופקי בגובה המינימום.'])
     ],
-    8: [
-      {
-        sourceLesson: 5,
-        concept: 'vertex',
-        presetId: 'quadratic',
-        params: { a: 0.35, p: 0, k: -2 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: שמעתם ירידה, האטה רכה והיפוך לעלייה במרכז. מה זו?',
-        options: [
-          'פרבולה חלקה עם מינימום במרכז',
-          'ערך מוחלט עם שפיץ חד במרכז',
-          'פרבולה הפוכה (מקסימום)',
-          'לוגריתם ln(x)'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'ב-|x| ההיפוך חד ומיידי; כאן הורגשה האטה חלקה לקראת התחתית.',
-          'בפרבולה הפוכה הצליל עולה לפסגה ואז יורד; כאן הוא ירד לעמק ואז עלה.',
-          'ב-ln(x) יש שתיקה מוחלטת בכל החצי השמאלי.'
-        ],
-        explanation: 'האטה רכה לקראת המינימום במרכז והאצה החוצה הן חותמה של פרבולה (0.35x² − 2).'
-      },
-      {
-        sourceLesson: 7,
-        concept: 'domain',
-        presetId: 'ln',
-        params: { a: 2, k: 0 },
-        config: { scaleMode: 'continuous', signTimbre: true, earcons: true, anchor: false },
-        prompt: 'חזרה מהירה: מדוע הייתה דממה מוחלטת בחצי השמאלי של הציר?',
-        options: [
-          'זוהי ln(x) שאינה מוגדרת עבור x ≤ 0',
-          'זוהי 2/x שיש לה חור רק ב-x = 0',
-          'המערכת השתתקה כי ה-y היה גבוה מדי',
-          'זוהי פונקציה קבועה y = 0'
-        ],
-        correctIndex: 0,
-        optionFeedback: [
-          null,
-          'לפונקציה 2/x יש צליל בחצי השמאלי, וההפסקה מתרחשת רק לרגע קט סביב x = 0.',
-          'ב-x < 0 התדר לא יצא מהגרף — הפונקציה פשוט לא קיימת בתחום זה.',
-          'בפונקציה קבועה שומעים צליל רציף; כאן היה שקט בחצי שמאל ואז עלייה הולכת ומאטה.'
-        ],
-        explanation: 'תחום ההגדרה של הלוגריתם הטבעי ln(x) הוא x > 0 בלבד — ולכן משמאל לאפס יש דממה.'
-      }
+    8:[
+      question(6,quad(-1,-1,4),'מתי @f(x) = 4 − (x + 1)²@ יורדת?', '@x > −1@',
+        'הקודקוד הוא @(−1, 4)@. הפרבולה פתוחה כלפי מטה ויורדת מימין לקודקוד.',
+        ['@x < −1@','משמאל לקודקוד מתקרבים למקסימום.'],['@x > 1@ בלבד','כבר בין @−1@ ל־0 הערך קטן.']),
+      question(7,quad(1,1,-1),'מהן נקודות האפס של @y = x² − 2x@?', '@(0, 0)@ וגם @(2, 0)@',
+        'מוציאים גורם משותף ומקבלים @x(x − 2) = 0@. כל גורם יכול להתאפס.',
+        ['רק @(2, 0)@','חלוקה בקלט עלולה לאבד את הפתרון אפס.'],['@(0, 0)@ וגם @(−2, 0)@','פתרו @x − 2 = 0@.'])
     ]
   };
 
+  // Fixed blueprint, independent examples. Shuffle choices on each attempt.
+  const FINAL_EXAM = [
+    question(1,line(0,-2),'בטבלה של פונקציה קווית מופיעות הנקודות @(−1, −2)@ ו־@(3, −2)@. מהו @f(10)@?', '@−2@',
+      'בשתי נקודות שונות אותו פלט. השיפוע אפס, ולכן הערך קבוע גם מחוץ לחלון הגרף.',
+      ['0','השיפוע הוא אפס. מה גובה הישר?'],['10','זהו הקלט שנתון בשאלה.']),
+    question(2,line(-1,4),'מתי הפונקציה @y = 4 − x@ שלילית?', '@x > 4@',
+      'ב־@x = 4@ הפלט אפס, והישר יורד. מימין לנקודה זו הפלט שלילי.',
+      ['@x < 4@','בדקו את הקלט אפס.'],['@x ≥ 4@','ב־4 הפלט אפס.']),
+    question(3,line(0.5,1),'איזה ישר עובר דרך @(−2, 0)@ ו־@(4, 3)@?', '@y = 0.5x + 1@',
+      'השיפוע הוא @3 / 6 = 0.5@. מציבים @0 = 0.5·(−2) + b@ ומקבלים @b = 1@.',
+      ['@y = 2x + 4@','בדקו את סדר החלוקה בחישוב השיפוע.'],['@y = 0.5x − 1@','הציבו @−2@. האם מתקבל אפס?']),
+    question(4,line(1,2),'איזו משוואה תיתן עם @y = x + 2@ מערכת שאין לה פתרון?', '@y = x − 1@',
+      'לישרים אותו שיפוע וחיתוכים שונים עם הציר האנכי. משוואת השוויון מצטמצמת לטענה השגויה @2 = −1@.',
+      ['@2y = 2x + 4@','אחרי חלוקה ב־2 מתקבל אותו ישר.'],['@y = −x + 2@','שני הישרים עוברים דרך @(0, 2)@.']),
+    question(5,quad(-1,0,0),'אם @f(x) = −x²@, מה קורה בין @x = −2@ ל־@x = −1@?', 'הפונקציה עולה ונשארת שלילית',
+      'הערך עולה מ־@−4@ ל־@−1@. כל הקטע משמאל לקודקוד ומתחת לציר האופקי.',
+      ['הפונקציה יורדת ונשארת שלילית','המספר @−1@ גדול מ־@−4@.'],['הפונקציה עולה וחיובית','שימו לב לסימן שמחוץ לריבוע.']),
+    question(6,quad(-1,3,2),'מהי נקודת הקיצון של @y = 2 − (x − 3)²@ ומה סוגה?', 'מקסימום ב־@(3, 2)@',
+      'הסוגריים מתאפסים ב־3. מחסרים מ־2 מספר שאינו שלילי ולכן 2 הוא מקסימום.',
+      ['מינימום ב־@(3, 2)@','בדקו את סימן המקדם של הריבוע.'],['מקסימום ב־@(−3, 2)@','מתי מתקיים @x − 3 = 0@?']),
+    question(7,quad(1,2,-1),'באיזה תחום @f(x) = x² − 4x + 3@ שלילית?', '@1 < x < 3@',
+      'הפירוק הוא @(x − 1)(x − 3)@. בין השורשים גורם אחד חיובי והאחר שלילי.',
+      ['@x < 1@ או @x > 3@','מחוץ לשורשים לגורמים אותו סימן.'],['@1 ≤ x ≤ 3@','בשורשים הפלט אפס.']),
+    question(8,quad(-1,2,5),'גובה כדור במטרים מתואר על ידי @h(t) = 5 − (t − 2)²@ בקטע @0 ≤ t ≤ 4@ שניות. מתי הוא בגובה 4 מטרים?',
+      'אחרי שנייה ואחרי 3 שניות','מקבלים @(t − 2)² = 1@ ולכן @t = 1@ או @t = 3@. שני הזמנים נמצאים בתחום הנתון.',
+      ['רק אחרי 2 שניות','בזמן זה גובה הכדור 5 מטרים.'],['רק אחרי 3 שניות','הכדור עובר באותו גובה גם בדרך למעלה.'])
+  ];
+
+  NS.parseCourseNumber = function (text) {
+    const parts = text.trim().replace(/−/g, '-').replace(/,/g, '.').split('/');
+    if (parts.length > 2 || !parts.every(part => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(part.trim()))) return NaN;
+    const denominator = parts.length === 1 ? 1 : Number(parts[1]);
+    return denominator ? Number(parts[0]) / denominator : NaN;
+  };
+
+  NS.FINAL_EXAM = FINAL_EXAM;
   function getWarmupForLesson(lessonId) {
     return WARMUP_BANK[lessonId] ? WARMUP_BANK[lessonId] : [];
   }

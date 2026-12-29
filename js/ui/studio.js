@@ -91,6 +91,8 @@
   function lesson(les,unit) {
     $('lessonEyebrow').textContent = unit.title.split(' · ')[0]+'   ·   '+unit.grade.split(' + ')[0];
     $('lessonIntro').textContent = les.subtitle;
+    const guideBase = location.pathname.endsWith('/dist/sound-functions-lab-standalone.html') ? '../' : '';
+    $('teacherGuide').href = guideBase + 'teacher-guide.html#l' + les.id;
     if($('ribbon').dataset.lesson !== String(les.id)){
       $('ribbon').dataset.lesson = String(les.id);
       paintRibbon();
@@ -252,7 +254,7 @@
       } else if (boardId === 'shift_left') {
         boardPresetActive = false;
         if (voiceRow) voiceRow.hidden = true;
-        app.goToLessonStep(5, 2);
+        app.goToLessonStep(6, 0);
       }
       window.dispatchEvent(new Event('resize'));
     }

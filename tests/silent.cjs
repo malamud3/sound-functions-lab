@@ -25,17 +25,17 @@ const v=await read();
 await click('#btnTransfer');await click('.silent-list button');await click('dialog .btn-primary');
 assert.deepEqual(await read(),v);
 await page.keyboard.press('Escape');
-await page.goto(url+'#lesson=8&step=2');
+await page.goto(url+'#lesson=8&step=3');
 await page.waitForTimeout(150);
 for(const round of [0,1]) {
  if(round===1){
   const t=Date.now()+25*3600*1000;
   await page.clock.setFixedTime(new Date(t));
   await page.reload(); await page.waitForTimeout(100);
-  assert.ok((await l('#btnTransfer').innerText()).includes('7'));
+  assert.ok((await l('#btnTransfer').innerText()).includes('10'));
  }
  await click('.grad-card .mastery-section button');
- for(let i=0;i<7;i++){
+ for(let i=0;i<10;i++){
   await click('.silent-list .choice-btn',i);
   await click('.silent-list button',0);
   await l('.silent-reason').fill('test-example');
@@ -47,7 +47,7 @@ for(const round of [0,1]) {
 }
 const ds=await read();
 assert.ok(!JSON.stringify(ds).includes('test-example'));
-assert.equal(Object.values(ds).filter(v=>typeof v.later==='boolean').length,7);
+assert.equal(Object.values(ds).filter(v=>typeof v.later==='boolean').length,10);
 await click('#btnThemeToggle');
 await page.setViewportSize({width:390,height:844});
 for (let lesson=1;lesson<=8;lesson++){
@@ -70,6 +70,6 @@ page.once('dialog', d=>d.accept());
 await click('#btnOpenMap');await click('#btnResetProgress');
 assert.equal(await read(),null);
 assert.equal(errors.length,0);
-console.log('PASS all 14 silent questions, local persistence, simulation of 25h, dashboard, free lab, reset, narrow layout scan');
+console.log('PASS all 20 silent questions, local persistence, simulation of 25h, dashboard, free lab, reset, narrow layout scan');
 }finally{await browser.close()}
 })();

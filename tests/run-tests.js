@@ -140,7 +140,7 @@ function testPedagogicalLiteratureFeatures() {
   const storage = require(path.join(ROOT, 'js/ui/storage.js'));
 
   const validConcepts = new Set(course.CONCEPT_META.map(c => c.id));
-  assert.strictEqual(validConcepts.size, 7, 'Expected 7 core concepts in CONCEPT_META');
+  assert.strictEqual(validConcepts.size, 8, 'Expected 8 core concepts in CONCEPT_META');
 
   // 1. shuffleQuestion preserves option -> optionFeedback alignment
   const sampleQ = {
@@ -163,7 +163,8 @@ function testPedagogicalLiteratureFeatures() {
   let assessedCount = 0;
   for (const lesson of course.COURSE_LESSONS) {
     assert.ok(Array.isArray(lesson.objectives) && lesson.objectives.length >= 2, `Lesson ${lesson.id} missing objectives`);
-    if (lesson.id <= 7) {
+    {
+      assert.ok(lesson.exit);
       assert.ok(Array.isArray(lesson.keyPoints) && lesson.keyPoints.length >= 3, `Lesson ${lesson.id} missing keyPoints`);
     }
     for (const step of lesson.steps) {
@@ -238,8 +239,8 @@ function testMilestoneFeatures() {
   const course = require(path.join(ROOT, 'js/data/course-curriculum.js'));
   const storage = require(path.join(ROOT, 'js/ui/storage.js'));
 
-  // 1. Storage key v3
-  assert.strictEqual(storage.Storage.STORAGE_KEY, 'soundFunctionsCourse_trial_v3');
+  // 1. Storage key isolated from the old trial
+  assert.strictEqual(storage.Storage.STORAGE_KEY, 'soundFunctionsCourse_grades89_v4');
 
   // 2. computeLinearFromPoints
   assert.deepStrictEqual(math.computeLinearFromPoints({ x: -2, y: -1 }, { x: 2, y: 3 }), { m: 1, b: 1 });
@@ -326,11 +327,11 @@ function testMilestoneFeatures() {
   assert.strictEqual(math.getQuadraticSymmetricPairs(NaN, 1, 2), null);
 
   // 5. Curriculum track metadata & new Board 1–4 steps
-  for (let id = 1; id <= 5; id++) {
-    assert.strictEqual(course.getLessonById(id).track, 'core', `Lesson ${id} should be core`);
+  for (let id = 1; id <= 4; id++) {
+    assert.strictEqual(course.getLessonById(id).track, 'grade8', `Lesson ${id} should be grade 8`);
   }
-  for (let id = 6; id <= 8; id++) {
-    assert.strictEqual(course.getLessonById(id).track, 'enrichment', `Lesson ${id} should be enrichment`);
+  for (let id = 5; id <= 8; id++) {
+    assert.strictEqual(course.getLessonById(id).track, 'grade9', `Lesson ${id} should be grade 9`);
   }
   assert.ok(course.getLessonById(2).objectives[1].includes('m ≠ 0'));
   assert.ok(course.getLessonById(2).keyPoints[1].includes('m ≠ 0'));
@@ -357,14 +358,43 @@ function testMilestoneFeatures() {
   assert.strictEqual(l5.steps[0].showSymmetryPairs, true);
   assert.strictEqual(l5.steps[1].showSymmetryPairs, true);
   assert.strictEqual(l5.steps[1].showMiniTable, true);
-  assert.strictEqual(l5.steps[2].type, 'duet_listen');
-  assert.strictEqual(l5.steps[2].fnA.params.a, 0.5);
-  assert.strictEqual(l5.steps[2].fnA.params.p, 0);
-  assert.strictEqual(l5.steps[2].fnB.params.a, 0.5);
-  assert.strictEqual(l5.steps[2].fnB.params.p, -3);
-  assert.strictEqual(l5.steps[2].predict.correctIndex, 0);
+  assert.strictEqual(course.getLessonById(6).steps[0].type, 'duet_listen');
+  assert.strictEqual(course.getLessonById(6).steps[0].fnA.params.a, 0.5);
+  assert.strictEqual(course.getLessonById(6).steps[0].fnA.params.p, 0);
+  assert.strictEqual(course.getLessonById(6).steps[0].fnB.params.a, 0.5);
+  assert.strictEqual(course.getLessonById(6).steps[0].fnB.params.p, -3);
+  assert.strictEqual(course.getLessonById(6).steps[0].predict.correctIndex, 0);
 
-  // 6. transfer.js: 10 topics / 20 items & Core vs Enrichment menu groups
+  assert.equal(course.getTotalSteps(),35);
+  assert.deepStrictEqual(course.FINAL_EXAM.map(q=>q.sourceLesson),[1,2,3,4,5,6,7,8]);
+  assert.equal(course.parseCourseNumber('−1/2'),-0.5);
+  assert.equal(course.parseCourseNumber('2,75'),2.75);
+  for(const bad of ['','1/0','1/2/3','-','3x','1 2']) assert.ok(Number.isNaN(course.parseCourseNumber(bad)));
+  const allItems=[...course.FINAL_EXAM, ...Object.values(course.WARMUP_BANK).flat(), ...course.COURSE_LESSONS.flatMap(l=>l.steps)];
+  for(const item of allItems){
+    for(const plot of [item,item.fnA,item.fnB,...(item.items||[])]){
+      if(plot && plot.presetId) assert.ok(['constant','linear_inc','linear_dec','quadratic'].includes(plot.presetId));
+    }
+    assert.ok(!JSON.stringify(item).includes('@'));
+    if(item.options){
+      assert.equal(new Set(item.options).size,item.options.length);
+      assert.equal(item.optionFeedback.filter(Boolean).length,item.options.length-1);
+      assert.equal(item.optionFeedback[item.correctIndex],null);
+      assert.ok(item.explanation);
+    }
+    if(item.missionType==='param_eq'){
+      const sl=course.getPresetById(item.presetId).sliders.find(v=>v.key===item.missionParam);
+      assert.ok(item.missionTarget>=sl.min && item.missionTarget<=sl.max);
+      const ticks=(item.missionTarget-sl.min)/sl.step;
+      assert.ok(Math.abs(ticks-Math.round(ticks))<1e-8);
+    }
+  }
+  const calculations=allItems.filter(item=>item.type==='calculate');
+  assert.deepEqual(calculations.map(st=>st.fields.map(f=>f.answer)),[
+    [1,2,6],[2,3,4],[0.5,1.5,2],[1,3,3],
+    [1-Math.sqrt(3),1+Math.sqrt(3)].map(v=>Number(v.toFixed(2))),[2,4,1,3]
+  ]);
+  // 6. transfer.js: 10 topics / 20 items & grade-specific menu groups
   function makeMockEl(tag) {
     let _cls = '';
     const el = {
@@ -431,7 +461,7 @@ function testMilestoneFeatures() {
     if (n.className === 'choice-btn') topicBtns.push(n.textContent);
     (n.children || []).forEach(walk);
   })(dialogBody);
-  assert.deepStrictEqual(groupHeads, ['ליבת חט״ב (כיתות ז׳–ט׳)', 'העשרה לתיכון']);
+  assert.deepStrictEqual(groupHeads, ['כיתה ח׳ · ישרים', 'כיתה ט׳ · פרבולות']);
   assert.strictEqual(topicBtns.length, 10, `Expected 10 transfer topics, got ${topicBtns.length}`);
   const itemMatches = transferSrc.match(/\[\s*['"][^'"]+['"],\s*['"][^'"]+['"],\s*['"][^'"]+['"],\s*['"][^'"]+['"],\s*['"][^'"]+['"],\s*['"][^'"]+['"]\s*\]/g);
   assert.strictEqual(itemMatches && itemMatches.length, 20, 'Expected 20 transfer items (2 per topic)');

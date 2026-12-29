@@ -2,10 +2,10 @@
   'use strict';
 
   const NS = (root.SoundMath = root.SoundMath || {});
-  const STORAGE_KEY = 'soundFunctionsCourse_trial_v3';
+  const STORAGE_KEY = 'soundFunctionsCourse_grades89_v4';
   const THEME_KEY = 'soundFunctionsTheme_studio';
 
-  const CONCEPT_IDS = ['sign', 'direction', 'slope', 'system', 'vertex', 'corner', 'domain'];
+  const CONCEPT_IDS = NS.CONCEPT_META.map(meta => meta.id);
 
   function createDefaultAnalytics() {
     const concepts = {};

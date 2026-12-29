@@ -229,8 +229,8 @@
       ? cs.intersections.map(function (pt) {
           return '<bdi dir="ltr">(' + NS.formatSignedLTR(pt.x, 2) + ', ' + NS.formatSignedLTR(pt.y, 2) + ')</bdi>';
         }).join(' , ')
-      : 'אין נקודות חיתוך (מרווח קבוע)';
-    box.innerHTML = '<div class="insight-heading">נקודות אוניסון (חיתוך)</div><div>' + hitsHtml + '</div>';
+      : 'לא נמצאה נקודת חיתוך בחלון הגרף';
+    box.innerHTML = '<div class="insight-heading">נקודות חיתוך בחלון הגרף</div><div>' + hitsHtml + '</div>';
     ctrl.appendChild(box);
     ctx.updateReadout(X_MIN);
   }
@@ -312,12 +312,116 @@
     };
   }
 
+  function renderCalculation(st, ctrl, ctx) {
+    const cs = ctx.step;
+    const first = st.fnA || st;
+    cs.presetId = first.presetId;
+    cs.fnA = NS.makePresetFn(first.presetId, first.params);
+    $('stageEqA').innerHTML = NS.formatPresetEquationHTML(first.presetId, first.params, 'f');
+    if (st.fnB) {
+      cs.fnB = NS.makePresetFn(st.fnB.presetId, st.fnB.params);
+      $('stageEqB').style.display = 'block';
+      $('stageEqA').innerHTML = '<span style="color:var(--curve-1)">' + NS.formatPresetEquationHTML(first.presetId, first.params, 'f') + '</span>';
+      $('stageEqB').innerHTML = '<span style="color:var(--curve-2)">' + NS.formatPresetEquationHTML(st.fnB.presetId, st.fnB.params, 'g') + '</span>';
+    }
+    ctx.updateReadout(X_MIN);
+    const form = document.createElement('form');
+    form.className = 'sub-card calc-card';
+    const prompt = document.createElement('strong');
+    prompt.textContent = st.prompt;
+    form.append(prompt);
+    if (st.tableXs) {
+      $('stageEqA').textContent = 'מהי משוואת הישר?';
+      const table = document.createElement('table');
+      table.className = 'val-table';
+      table.dir = 'ltr';
+      table.setAttribute('aria-label', 'טבלת ערכים להשלמה');
+      const xRow = table.insertRow();
+      const yRow = table.insertRow();
+      xRow.insertCell().textContent = 'x';
+      yRow.insertCell().textContent = 'f(x)';
+      st.tableXs.forEach(x => {
+        xRow.insertCell().textContent = NS.formatSignedLTR(x,0);
+        yRow.insertCell().textContent = st.hiddenXs.includes(x) ? '?' : NS.formatSignedLTR(cs.fnA(x),0);
+      });
+      form.append(table);
+    }
+    const rows = st.fields.map(field => {
+      const group = document.createElement('div');
+      const label = document.createElement('label');
+      label.textContent = field.label;
+      const input = document.createElement('input');
+      input.className = 'build-num-input';
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.maxLength = 20;
+      input.placeholder = '?';
+      const feedback = document.createElement('small');
+      feedback.setAttribute('role','status');
+      label.append(input);
+      group.append(label,feedback);
+      form.append(group);
+      input.oninput = () => {
+        input.removeAttribute('aria-invalid');
+        feedback.textContent = '';
+      };
+      return {input,feedback,field};
+    });
+    const submit = document.createElement('button');
+    submit.className = 'btn-primary';
+    submit.type = 'submit';
+    submit.textContent = 'בדיקת החישוב';
+    const solution = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'הצגת דרך הפתרון';
+    const worked = document.createElement('p');
+    worked.textContent = st.solution;
+    solution.append(summary,worked);
+    solution.hidden = true;
+    form.append(submit,solution);
+    let logged = false;
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const values = rows.map(({input}) => NS.parseCourseNumber(input.value));
+      let allCorrect = true;
+      rows.forEach(({input, feedback, field}, i) => {
+        const correct = Number.isFinite(values[i]) && Math.abs(values[i] - field.answer) < 1e-8;
+        allCorrect = allCorrect && correct;
+        input.setAttribute('aria-invalid', String(!correct));
+        feedback.textContent = correct ? '✓ נכון' : Number.isFinite(values[i]) ? field.hint : 'הזינו מספר עשרוני או שבר עם מכנה שונה מאפס.';
+      });
+      if (!values.every(Number.isFinite)) return;
+      if (!logged) {
+        logged = true;
+        ctx.recordAssessment({concept:st.concept, ok:allCorrect, confidenceLevel:null});
+      }
+      solution.hidden = false;
+      if (allCorrect) {
+        rows.forEach(row => { row.input.readOnly = true; });
+        submit.disabled = true;
+        submit.textContent = '✓ החישוב נכון';
+        solution.open = true;
+        if (st.tableXs) {
+          $('stageEqA').innerHTML = NS.formatPresetEquationHTML(first.presetId, first.params, 'f');
+          const cells = form.querySelector('table').rows[1].cells;
+          st.tableXs.forEach((x,i) => { cells[i+1].textContent = NS.formatSignedLTR(cs.fnA(x),0); });
+        }
+        ctx.markStepDone();
+      } else {
+        submit.textContent = 'בדיקה חוזרת';
+      }
+    };
+    ctrl.append(form);
+  }
+
   function renderBuildLinear(st, ctrl, ctx) {
     const cs = ctx.step;
     const challenges = Array.isArray(st.challenges) && st.challenges.length ? st.challenges : [
       { id: 'two_pts_1', mode: 'two_points', label: '2 נקודות · עולה', p1: { x: -2, y: -1 }, p2: { x: 2, y: 3 } }
     ];
     const attemptedChallenges = new Set();
+    const solved = new Set();
     $('btnCourseReset').style.display = 'inline-flex';
 
     const card = document.createElement('div');
@@ -401,9 +505,7 @@
         lblM.className = 'build-input-label ltr-math';
         lblM.textContent = 'm =';
         inputM = document.createElement('input');
-        inputM.type = 'number';
-        inputM.step = 'any';
-        inputM.setAttribute('inputmode', 'decimal');
+        inputM.type = 'text';
         inputM.className = 'build-num-input ltr-math';
         inputM.setAttribute('aria-label', 'שיפוע m');
         inputM.placeholder = '?';
@@ -420,7 +522,7 @@
         fbM.hidden = true;
 
         const runCheckM = function () {
-          const userM = parseFloat(inputM.value);
+          const userM = NS.parseCourseNumber(inputM.value);
           const res = NS.evaluateLinearBuilderAttempt(ch, userM, 0);
           fbM.hidden = false;
           fbM.className = 'build-feedback ' + (res.mOk ? 'ok' : 'err');
@@ -458,9 +560,7 @@
       lblB.className = 'build-input-label ltr-math';
       lblB.textContent = 'b =';
       const inputB = document.createElement('input');
-      inputB.type = 'number';
-      inputB.step = 'any';
-      inputB.setAttribute('inputmode', 'decimal');
+      inputB.type = 'text';
       inputB.className = 'build-num-input ltr-math';
       inputB.setAttribute('aria-label', 'מספר חופשי b');
       inputB.placeholder = '?';
@@ -482,8 +582,8 @@
       s3.hidden = true;
 
       const runBuild = function () {
-        const userM = ch.mode === 'point_slope' ? ch.m : parseFloat(inputM.value);
-        const userB = parseFloat(inputB.value);
+        const userM = ch.mode === 'point_slope' ? ch.m : NS.parseCourseNumber(inputM.value);
+        const userB = NS.parseCourseNumber(inputB.value);
         const res = NS.evaluateLinearBuilderAttempt(ch, userM, userB);
 
         if (fbM) {
@@ -549,7 +649,18 @@
           NS.audio.playEarcon('success', 0);
           ctx.updateReadout(0);
           ctx.syncPlayLabels();
-          ctx.markStepDone();
+          solved.add(ch.id);
+          modeRow.children[idx].classList.add('solved');
+          const next = challenges.findIndex(item => !solved.has(item.id));
+          if (next < 0) ctx.markStepDone();
+          else {
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'btn-secondary';
+            more.textContent = 'לתרגיל הבא · ' + solved.size + ' מתוך ' + challenges.length + ' הושלמו';
+            more.onclick = () => selectChallenge(next);
+            s3.append(more);
+          }
           UI.announce('הישר נבנה בהצלחה! אפשר להאזין לו.');
         } else {
           cs.fnA = null;
@@ -706,7 +817,12 @@
       }
     }));
 
-    sampleFirst(ctx, card, false);
+    if (st.type === 'sketch_quiz') {
+      sampleFirst(ctx, card, false);
+    } else {
+      cs.revealed = true;
+      $('stageEqA').textContent = st.duetQuiz ? 'שני הגרפים' : 'גרף הפונקציה';
+    }
     ctrl.appendChild(card);
   }
 
@@ -748,7 +864,7 @@
 
     const meterHead = document.createElement('div');
     meterHead.style.cssText = 'display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-top:12px';
-    meterHead.innerHTML = '<span>מד התאמה הרמונית:</span>';
+    meterHead.innerHTML = '<span>קרבה לישר היעד</span>';
     meterHead.appendChild(pctLabel);
     const meter = document.createElement('div');
     meter.className = 'accuracy-meter';
@@ -775,25 +891,26 @@
     checkBtn.addEventListener('click', function () {
       NS.audio.ensureContext();
       const rms = NS.computeRMS(cs.fnA, cs.yourFn, -4.5, 4.5, 160);
-      const pct = NS.rmsToAccuracyPct(rms);
+      const exact = Object.keys(st.targetParams).every(k => st.targetParams[k] === cs.yourParams[k]);
+      const pct = exact ? 100 : Math.min(99, NS.rmsToAccuracyPct(rms));
       if (!firstCheckLogged) {
         firstCheckLogged = true;
         if (ctx.recordAssessment) {
-          ctx.recordAssessment({ concept: st.concept || 'slope', ok: pct >= 90, confidenceLevel: null });
+          ctx.recordAssessment({ concept: st.concept || 'slope', ok: exact, confidenceLevel: null });
         }
       }
       pctLabel.textContent = pct + '%';
-      pctLabel.style.color = pct >= 90 ? 'var(--success)' : 'var(--text-primary)';
+      pctLabel.style.color = exact ? 'var(--success)' : 'var(--text-primary)';
       barFill.style.width = pct + '%';
       fb.style.display = 'block';
-      if (pct >= 90) {
+      if (exact) {
         cs.revealed = true;
         $('stageEqA').innerHTML = 'מטרה <bdi dir="ltr">' + NS.formatPresetEquationHTML(st.presetId, st.targetParams, 'f') + '</bdi>';
-        fb.innerHTML = '<strong>מעולה (' + pct + '%)!</strong> הישר שבניתם קרוב לישר המטרה.';
+        fb.innerHTML = '<strong>מעולה (' + pct + '%)!</strong> השיפוע הוא 3 חלקי 4 והערך באפס הוא מינוס אחת. הישרים מתלכדים.';
         NS.audio.playEarcon('success', 0);
         ctx.markStepDone();
       } else {
-        fb.innerHTML = '<strong>התאמה נוכחית: ' + pct + '%.</strong> לחצו ״השווה בדואט״ כדי לשמוע היכן הקולות מתפצלים.';
+        fb.innerHTML = '<strong>התאמה נוכחית: ' + pct + '%.</strong> בדקו שהישר עובר בשתי הנקודות. אפשר להשוות בדואט.';
       }
     });
 
@@ -814,19 +931,19 @@
     cs.answered = false;
     cs.revealed = false;
     cs.currentX = X_MIN;
-    $('stageEqA').innerHTML = 'שאלה ' + (cs.examIdx + 1) + ' מתוך ' + cs.examItems.length + ' · <bdi dir="ltr">f(x) = ?</bdi>';
+    $('stageEqA').textContent = cs.examIdx === 7 ? 'גובה לפי זמן · ציר אופקי בשניות' : 'שאלה ' + (cs.examIdx + 1) + ' מתוך ' + cs.examItems.length;
 
     const card = document.createElement('div');
     card.className = 'sub-card';
     card.innerHTML =
       '<div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.82rem;color:var(--text-muted)">' +
-      '<span>מבחן סיום · שאלה ' + (cs.examIdx + 1) + '/' + cs.examItems.length + '</span>' +
+      '<span>מבדק מסכם · שאלה ' + (cs.examIdx + 1) + '/' + cs.examItems.length + '</span>' +
       '<span>ניקוד: <strong>' + cs.examScore + '/' + cs.examItems.length + '</strong></span></div>';
 
     const nextQBtn = document.createElement('button');
     nextQBtn.className = 'btn-primary';
     nextQBtn.style.cssText = 'display:none;margin-top:10px';
-    nextQBtn.textContent = cs.examIdx < cs.examItems.length - 1 ? 'לשאלה הבאה במבחן ←' : 'סיום המבחן והצגת תוצאות';
+    nextQBtn.textContent = cs.examIdx < cs.examItems.length - 1 ? 'לשאלה הבאה במבדק ←' : 'סיום המבדק והצגת תוצאות';
     nextQBtn.addEventListener('click', function () {
       if (cs.examIdx < cs.examItems.length - 1) {
         cs.examIdx++;
@@ -834,7 +951,7 @@
       } else {
         if (ctx.setExamResult) ctx.setExamResult(cs.examScore, cs.examItems.length);
         ctx.markStepDone();
-        ctx.goToLessonStep(8, 2);
+        ctx.nextStep();
       }
     });
 
@@ -855,7 +972,7 @@
           cs.examScore++;
           NS.audio.playEarcon('success', 0);
         }
-        $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
+        $('stageEqA').innerHTML = item.sourceLesson === 8 ? '<bdi dir="ltr">h(t) = 5 − (t − 2)²</bdi>' : NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
         if (ctx.recordAssessment) {
           ctx.recordAssessment({ concept: item.concept, ok: res.ok, confidenceLevel: res.confidenceLevel });
         }
@@ -866,7 +983,7 @@
     }));
 
     card.appendChild(nextQBtn);
-    sampleFirst(ctx, card, false);
+    cs.revealed = true;
     ctrl.appendChild(card);
     ctx.syncPlayLabels();
   }
@@ -905,7 +1022,7 @@
       cs.fnA = NS.makePresetFn(item.presetId, item.params);
     }
 
-    $('stageEqA').innerHTML = 'חימום זיכרון ' + (cs.warmupIdx + 1) + '/' + cs.warmupItems.length + ' · מאחורי הווילון';
+    $('stageEqA').innerHTML = 'חימום ' + (cs.warmupIdx + 1) + '/' + cs.warmupItems.length + '';
     $('stageEqB').style.display = 'none';
 
     const shuffled = NS.shuffleQuestion({
@@ -931,7 +1048,7 @@
     skipBtn.type = 'button';
     skipBtn.className = 'btn-secondary';
     skipBtn.style.cssText = 'min-height:28px;padding:2px 10px;font-size:0.74rem';
-    skipBtn.textContent = 'דלג לשיעור ←';
+    skipBtn.textContent = 'דילוג לשיעור ←';
     skipBtn.addEventListener('click', function () {
       if (ctx.finishWarmup) ctx.finishWarmup(true);
     });
@@ -987,7 +1104,8 @@
     }));
 
     card.appendChild(nextWBtn);
-    sampleFirst(ctx, card, false);
+    ctrl.append(UI.createLearningAid(NS.Scaffolds.warmup(cs.warmupLesson, cs.warmupIdx), ctx.countAid));
+    cs.revealed = true;
     ctrl.appendChild(card);
     ctx.syncPlayLabels();
   }
@@ -996,6 +1114,7 @@
     const cs = ctx.step;
     cs.warmupIdx = 0;
     cs.warmupItems = st.items || [];
+    cs.warmupLesson = st.lessonId;
     if (!cs.warmupItems.length) {
       if (ctx.finishWarmup) ctx.finishWarmup(true);
       return;
@@ -1007,16 +1126,7 @@
     const cs = ctx.step;
     cs.examIdx = 0;
     cs.examScore = 0;
-    cs.examItems = [
-      NS.getDetectiveQuestion(1, 10 + Math.floor(Math.random() * 5)),
-      NS.getDetectiveQuestion(2, 10 + Math.floor(Math.random() * 5)),
-      NS.getDetectiveQuestion(2, 20 + Math.floor(Math.random() * 5)),
-      NS.getDetectiveQuestion(3, 10 + Math.floor(Math.random() * 5))
-    ];
-    // Make sure the two middle questions exercise distinct concepts.
-    if (cs.examItems[1].concept === cs.examItems[2].concept) {
-      cs.examItems[2] = NS.getDetectiveQuestion(2, cs.examItems[1].concept === 'vertex' ? 3 : 0);
-    }
+    cs.examItems = NS.FINAL_EXAM.map(NS.shuffleQuestion);
     renderExamQuestion(ctrl, ctx);
   }
 
@@ -1027,7 +1137,7 @@
     wrap.className = 'grad-card';
     const scoreBanner = (typeof ctx.lastExamScore === 'number' && ctx.lastExamTotal > 0)
       ? '<div style="margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);font-weight:800;font-size:0.95rem">' +
-        'ציון מבחן הסיום: <span class="ltr-math">' + ctx.lastExamScore + ' / ' + ctx.lastExamTotal + '</span></div>'
+        'ציון המבדק המסכם: <span class="ltr-math">' + ctx.lastExamScore + ' / ' + ctx.lastExamTotal + '</span></div>'
       : '';
 
     wrap.innerHTML =
@@ -1044,9 +1154,9 @@
     }
     NS.Transfer.addSummary(wrap);
 
-    // Core Track vs Enrichment completion summary card
-    const coreLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'core'; });
-    const enrichLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'enrichment'; });
+    // Completion by grade
+    const coreLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'grade8'; });
+    const enrichLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'grade9'; });
     const coreDone = coreLessons.filter(function (l) { return !!ctx.completedLessons[l.id]; }).length;
     const enrichDone = enrichLessons.filter(function (l) { return !!ctx.completedLessons[l.id]; }).length;
     const corePct = coreLessons.length ? Math.round((coreDone / coreLessons.length) * 100) : 0;
@@ -1056,12 +1166,12 @@
     trackSummary.className = 'track-summary-grid';
     trackSummary.innerHTML =
       '<div class="track-summary-card core' + (coreDone === coreLessons.length ? ' complete' : '') + '">' +
-        '<div class="track-summary-head">מסלול חט״ב · שיעורים 1–5</div>' +
+        '<div class="track-summary-head">כיתה ח׳ · שיעורים 1–4</div>' +
         '<div class="track-summary-val"><bdi dir="ltr">' + coreDone + ' / ' + coreLessons.length + '</bdi> שיעורים הושלמו (<bdi dir="ltr">' + corePct + '%</bdi>)</div>' +
         '<div class="mastery-bar-track"><div class="mastery-bar-fill strong" style="width:' + corePct + '%"></div></div>' +
       '</div>' +
       '<div class="track-summary-card enrichment' + (enrichDone === enrichLessons.length ? ' complete' : '') + '">' +
-        '<div class="track-summary-head">העשרה לתיכון · שיעורים 6–8</div>' +
+        '<div class="track-summary-head">כיתה ט׳ · שיעורים 5–8</div>' +
         '<div class="track-summary-val"><bdi dir="ltr">' + enrichDone + ' / ' + enrichLessons.length + '</bdi> שיעורים הושלמו (<bdi dir="ltr">' + enrichPct + '%</bdi>)</div>' +
         '<div class="mastery-bar-track"><div class="mastery-bar-fill medium" style="width:' + enrichPct + '%"></div></div>' +
       '</div>';
@@ -1075,7 +1185,7 @@
       // 1. Mastery by mathematical concept
       const masterySec = document.createElement('div');
       masterySec.className = 'mastery-section';
-      masterySec.innerHTML = '<h4 class="mastery-section-title">תשובות נכונות בתרגול עם צליל</h4>';
+      masterySec.innerHTML = '<h4 class="mastery-section-title">תשובות נכונות לפי נושא</h4>';
       const list = document.createElement('div');
       list.className = 'mastery-list';
 
@@ -1134,7 +1244,7 @@
       pills.innerHTML =
         '<span class="stat-pill">חיזויים: <bdi dir="ltr">' + pred.correct + '/' + pred.total + '</bdi></span>' +
         '<span class="stat-pill">בחירת נימוק <bdi dir="ltr">' + se.correct + '/' + se.total + '</bdi></span>' +
-        '<span class="stat-pill">רמזים שנפתחו: <bdi dir="ltr">' + (ctx.analytics.hintsUsed || 0) + '</bdi></span>';
+        '<span class="stat-pill">פתיחות עזרה בקורס · <bdi dir="ltr">' + (ctx.analytics.hintsUsed || 0) + '</bdi></span>';
       calSec.appendChild(pills);
       dash.appendChild(calSec);
 
@@ -1186,12 +1296,12 @@
 
     const bReel = document.createElement('button');
     bReel.className = 'btn-primary';
-    bReel.textContent = 'צפה במסע הסרטון המלא (MathMotion)';
+    bReel.textContent = 'מסע הפונקציות · העשרה';
     bReel.addEventListener('click', function () { ctx.openFreeLab('reel'); });
 
     const bLab = document.createElement('button');
     bLab.className = 'btn-secondary';
-    bLab.textContent = 'פתח מעבדה חופשית';
+    bLab.textContent = 'למעבדה החופשית';
     bLab.addEventListener('click', function () { ctx.openFreeLab('lab'); });
 
     actions.appendChild(bReel);
@@ -1209,6 +1319,7 @@
     duet_listen: renderDuetListen,
     explore_gallery: renderExploreGallery,
     build_linear: renderBuildLinear,
+    calculate: renderCalculation,
     pairs: renderPairs,
     quiz: renderQuiz,
     sketch_quiz: renderQuiz,

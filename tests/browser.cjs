@@ -23,7 +23,7 @@ const assert=require('node:assert/strict');
  async function slider(n,v) {
    await find('#stepControls input[type=range]').nth(n).evaluate((input,num)=>{input.value=num;input.dispatchEvent(new Event('input',{bubbles:true}))},v);
  }
- await goto(8,2);
+ await goto(8,3);
  assert.deepEqual((await read()).completedSteps,{});
  assert.match(await find('.grad-card h3').innerText(),/ביניים/);
  const items=await page.evaluate(()=>SoundMath.COURSE_LESSONS.map(l=>l.steps.map(s=>[s.type,!!s.predict])));
@@ -32,7 +32,7 @@ const assert=require('node:assert/strict');
   if(l>2){
    await goto(l);
    for(let j=0;j<2;j++){
-    await play();
+    assert.ok(await find('#stepControls .choice-btn').first().isEnabled());
     await click('#stepControls .choice-btn');
     await click('#stepControls .btn-primary:visible');
    }
@@ -48,16 +48,36 @@ const assert=require('node:assert/strict');
     await click('.poe-card .choice-btn');
     await play();
     assert.ok(await find('.poe-card .insight-box').isVisible());
-    if(l===5)assert.equal(await find('.val-table thead th').count(),4);
+    if(l===5)assert.equal(await find('.val-table thead th').count(),5);
    }
    if(kind==='explore'){
-    if(l===2){for(let j=0;j<16;j++)await page.keyboard.press('ArrowRight');}
-    else if(l===6){
-     await click('.scaffold-fade-bar button');
-     await find('.val-table tbody tr').nth(2).press('Enter');
-     assert.match(await find('#cTelSlope').innerText(),/שפיץ/);
-    }
-    else await slider(0,({1:-2,3:2,5:-0.4,8:9})[l]);
+    if(l===2)await find('.val-table tbody tr').nth(4).press('Enter');
+    else await slider(0,({1:-2,3:2,5:-0.5,6:1,7:0})[l]);
+   }
+   if(kind==='calculate'){
+     const expected = {1:['1','2','6'],4:['2','3','4'],5:['1/2','1.5','2'],6:['1','3','3'],7:['−0.73','2.73'],8:['2','4','1','3']}[l];
+     if(l===1)assert.equal(await find('.calc-card td').allTextContents().then(values=>values.filter(v=>v==='?').length),2);
+     const inputs = find('.calc-card input');
+     assert.equal(await inputs.count(),expected.length);
+     await click('.calc-card button');
+     assert.ok(await find('.calc-card details').isHidden());
+     for(let i=0;i<expected.length;i++) await inputs.nth(i).fill(i ? expected[i] : '98');
+     await click('.calc-card button');
+     assert.equal(await find('.calc-card input[aria-invalid=true]').count(),1);
+     assert.ok(!(await read()).completedSteps[l+':'+idx]);
+     await inputs.first().fill(expected[0]);
+     await click('.calc-card button');
+     assert.ok(await find('.calc-card details p').isVisible());
+   }
+   if(kind==='build_linear'){
+     for(const [i,[m,b]] of [[1,1],[-2,2],[null,3]].entries()){
+       await click('.build-mode-btn',i);
+       if(m!==null)await find('[aria-label="שיפוע m"]').fill(String(m));
+       await find('[aria-label="מספר חופשי b"]').fill(String(b));
+       await click('.build-input-row .btn-primary');
+       assert.equal(await find('.build-mode-btn.solved').count(),i+1);
+       if(i<2)assert.ok(!(await read()).completedSteps[l+':'+idx]);
+     }
    }
    if(kind==='explore_gallery')for(let j=0;j<4;j++){await click('.gallery-btn',j);await play()}
    if(kind==='duet_listen'&&!poe)await play();
@@ -66,33 +86,46 @@ const assert=require('node:assert/strict');
     await click('#stepControls .btn-primary');
    }
    if(['quiz','pairs','sketch_quiz','final_exam'].includes(kind)){
-    for(let n=0;n<(kind==='final_exam'?4:1);n++){
-     assert.ok(await find('#stepControls .choice-btn').first().isDisabled());
-     await play();
+    for(let n=0;n<(kind==='final_exam'?8:1);n++){
+     const needsAudio=['pairs','sketch_quiz'].includes(kind);
+     assert.equal(await find('#stepControls .choice-btn').first().isDisabled(),needsAudio);
+     if(needsAudio)await play();
      if(kind==='pairs'){
        assert.ok(await find('#stepControls .choice-btn').first().isDisabled());
        await play('B');
      }
      await click('.conf-btn',2);
-     await click('#stepControls .choice-btn');
-     if(kind==='final_exam')await click('#stepControls .btn-primary:visible');
-     else await click('.self-explain-box .choice-btn');
+     if(kind==='final_exam'){
+       const answers=['−2','x > 4','y = 0.5x + 1','y = x − 1','הפונקציה עולה ונשארת שלילית','מקסימום ב־(3, 2)','1 < x < 3','אחרי שנייה ואחרי 3 שניות'];
+       const choices=find('#stepControls .choice-btn span:not(.choice-key)');
+       const answer=(await choices.allTextContents()).findIndex(x=>x.replace(/[\u2066\u2069]/g,'')===answers[n]);
+       assert.ok(answer>=0,answers[n]);
+       await choices.nth(answer).click();
+       assert.ok(await find('.choice-btn.correct').isVisible());
+       await click('#stepControls .btn-primary:visible');
+     }else{
+       await click('#stepControls .choice-btn');
+       assert.ok(await find('#stepControls .insight-box').isHidden());
+       await click('.self-explain-box .choice-btn');
+       assert.ok(await find('#stepControls .insight-box').isVisible());
+     }
     }
    }
-   if(idx===lesson.length-1&&l<8){
+   if(idx===lesson.length-1){
     assert.ok(await find('#lessonReview').isVisible());
     await click('.exit-ticket-card .btn-secondary');
     assert.ok(!(await read()).exitTickets[l]);
-    await click('.exit-chip');await click('.exit-ticket-card .btn-secondary');
-    assert.ok((await read()).exitTickets[l].chip);
+    await find('.exit-ticket-card input').fill('נימוק לדוגמה');await click('.exit-ticket-card .btn-secondary');
+    assert.ok((await read()).exitTickets[l].note);
    }
    assert.ok((await read()).completedSteps[l+':'+idx],'not counted '+l+':'+idx);
   }
  }
- assert.equal(Object.keys((await read()).completedSteps).length,25);
- assert.equal((await read()).lastExamTotal,4);
+ assert.equal(Object.keys((await read()).completedSteps).length,35);
+ assert.equal((await read()).lastExamTotal,8);
+ assert.equal((await read()).lastExamScore,8);
  assert.match(await find('#headerStepProgress').innerText(),/100%/);
  assert.equal(errors.length,0);
- console.log('PASS all 25 course steps, 12 warmup questions, 7 exit tickets and final result');
+ console.log('PASS all 35 course steps, 12 warmup questions, 8 exit tickets and final result');
  } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
