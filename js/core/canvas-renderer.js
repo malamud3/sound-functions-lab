@@ -145,8 +145,9 @@
     if (!parent) return;
     const rect = parent.getBoundingClientRect();
     const w = Math.max(260, Math.floor(rect.width));
-    const h = Math.max(260, Math.floor(rect.height));
+    const h = Math.max(132, Math.floor(rect.height));
     const dpr = Math.min(root.devicePixelRatio || 1, 2);
+    this._idleFrame = null;
     this.width = w;
     this.height = h;
     this.dpr = dpr;
@@ -182,7 +183,7 @@
   };
 
   GraphRenderer.prototype._getPalette = function () {
-    const isLight = typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.theme === 'light';
+    const isLight = false; // The plot always uses the dark palette.
     return {
       bg: getCssVar('--canvas-bg', '#050608'),
       grid: getCssVar('--canvas-grid', 'rgba(255,255,255,0.08)'),
@@ -197,7 +198,7 @@
       stepStroke: getCssVar('--step-stroke', 'rgba(56,189,248,0.85)'),
       tangent: getCssVar('--tangent-color', '#fb7185'),
       dotCore: getCssVar('--dot-core', '#ffffff'),
-      textMain: getCssVar('--text-primary', '#f8fafc'),
+      textMain: '#f4f5ff',
       loopShade: isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(2, 6, 23, 0.36)',
       pianoSelectedStroke: isLight ? '#0f172a' : '#ffffff',
       intersectionNearFill: isLight ? '#be123c' : '#ffffff',
@@ -313,7 +314,7 @@
     ctx.restore();
   };
 
-  GraphRenderer.prototype._drawAxes = function (pal, showGrid) {
+  GraphRenderer.prototype._drawAxes = function (pal, showGrid, constantGuide) {
     const ctx = this.ctx;
     const o = this.options;
     const left = this.worldToPxX(o.xMin);
@@ -349,7 +350,7 @@
     ctx.save();
     ctx.strokeStyle = pal.axis;
     ctx.fillStyle = pal.axis;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.1;
 
     // X axis
     ctx.beginPath();
@@ -376,7 +377,7 @@
     ctx.fill();
 
     // Axis ticks and LTR numbers
-    ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '500 12px "Heebo Variable", system-ui, sans-serif';
     ctx.fillStyle = pal.label;
     ctx.direction = 'ltr';
 
@@ -389,7 +390,7 @@
       ctx.moveTo(px, originY - 4);
       ctx.lineTo(px, originY + 4);
       ctx.stroke();
-      if (Math.abs(tx) % 2 === 0 || (Math.abs(tx) === 1 && this.width > 480)) {
+      if (Math.abs(tx) % 2 === 0) {
         ctx.fillText(tx < 0 ? '-' + Math.abs(tx) : String(tx), px, originY + 7);
       }
     }
@@ -404,7 +405,7 @@
       ctx.lineTo(originX + 4, py);
       ctx.stroke();
       if (Math.abs(ty) % 2 === 0) {
-        ctx.fillText(ty < 0 ? '-' + Math.abs(ty) : String(ty), originX - 8, py);
+        ctx.fillText(ty < 0 ? '-' + Math.abs(ty) : String(ty), originX - (ty === constantGuide ? 20 : 8), py - (ty === constantGuide ? Math.min(10, (this.height-80)/12) : 0));
       }
     }
 
@@ -470,7 +471,7 @@
     ctx.restore();
   };
 
-  GraphRenderer.prototype._drawCurve = function (fn, xStart, xEnd, color, lineWidth, glow, dashed, clipRect) {
+  GraphRenderer.prototype._drawCurve = function (fn, xStart, xEnd, color, lineWidth, glow, dashed, clipRect, primary) {
     const ctx = this.ctx;
     const o = this.options;
     if (xEnd <= xStart) return;
@@ -483,7 +484,13 @@
       ctx.rect(clipRect.x, clipRect.y, clipRect.w, clipRect.h);
       ctx.clip();
     }
-    ctx.strokeStyle = color;
+    if (primary) {
+      const g = ctx.createLinearGradient(0, 0, this.width, 0);
+      g.addColorStop(0, '#68ceff');
+      g.addColorStop(.52, '#a39aff');
+      g.addColorStop(1, '#c895ff');
+      ctx.strokeStyle = g;
+    } else ctx.strokeStyle = color;
     ctx.lineWidth = lineWidth;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -796,7 +803,7 @@
     const w = this.width;
     const h = this.height;
     const freq = NS.isFiniteReal(state.liveFreq) ? state.liveFreq : NS.C4_HZ;
-    const phase = (state.time || 0) * 0.008;
+    const phase = state.isPlaying && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? (state.time || 0) * .008 : 0;
     const active = !!state.isPlaying;
 
     ctx.save();
@@ -817,7 +824,7 @@
     // Soft concentric glow
     const rad = Math.min(w, h) * 0.34;
     const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, rad);
-    grad.addColorStop(0, active ? 'rgba(250, 204, 21, 0.16)' : 'rgba(56, 189, 248, 0.08)');
+    grad.addColorStop(0, active ? 'rgba(124, 97, 245, 0.2)' : 'rgba(56, 189, 248, 0.08)');
     grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
@@ -847,34 +854,37 @@
     }
 
     ctx.save();
-    // Progress bar across bottom
-    const prog = NS.clamp((state.currentX - this.options.xMin) / (this.options.xMax - this.options.xMin), 0, 1);
-    ctx.fillStyle = pal.grid;
-    ctx.fillRect(40, h - 42, w - 80, 6);
-    ctx.fillStyle = pal.curve1;
-    ctx.fillRect(40, h - 42, (w - 80) * prog, 6);
-
-    ctx.font = '600 14px "Segoe UI", "Arial", sans-serif';
+    ctx.font = '600 16px "Heebo Variable", sans-serif';
     ctx.fillStyle = pal.textMain;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.direction = 'rtl';
-    ctx.fillText(
-      active ? '🎧 הקשיבו לצליל... הווילון הקולי מסתיר את הגרף' : (state.blindSubtitle || 'לחצו "השמע צליל" כדי לחקור את הפונקציה באוזניים בלבד'),
-      w * 0.5,
-      20
-    );
-
-    if (this.options.allowBlindSketch) {
-      ctx.font = '500 12px "Segoe UI", "Arial", sans-serif';
+    ctx.fillText(active ? 'הקשיבו לשינויים בגובה הצליל' : (state.blindSubtitle || 'האזינו ונסו לדמיין את צורת הגרף'), w / 2, 22, w - 40);
+    if (state.userSketch) {
+      ctx.font = '500 14px "Heebo Variable", sans-serif';
       ctx.fillStyle = pal.label;
       ctx.textBaseline = 'bottom';
-      ctx.fillText('✏️ אופציונלי: ציירו כאן עם העכבר/אצבע את מסלול הצליל ששמעתם לפני החשיפה', w * 0.5, h - 12);
+      ctx.fillText('אפשר לצייר כאן את מסלול הצליל', w / 2, h - 12, w - 40);
     }
     ctx.restore();
   };
 
   GraphRenderer.prototype.render = function (state) {
+    // Pause expensive redraws while the learner reads. Track the length of the
+    // sketch separately because points are appended to the same array.
+    if (state.isPlaying || this.ripples.length || this.isPointerDown || this.isSketching) {
+      this._idleFrame = null;
+    } else {
+      const previous = this._idleFrame;
+      const points = state.userSketch ? state.userSketch.length : 0;
+      const fonts = document.fonts && document.fonts.status;
+      const theme = document.documentElement.dataset.theme;
+      if (previous && previous.points === points && previous.fonts === fonts && previous.theme === theme &&
+          Object.keys(state).every(key => key === 'time' || (key === 'reelOverlay'
+            ? previous.state.reelOverlay?.title === state.reelOverlay?.title
+            : previous.state[key] === state[key]))) return;
+      this._idleFrame = { state, points, fonts, theme };
+    }
     const ctx = this.ctx;
     const pal = this._getPalette();
     const o = this.options;
@@ -909,7 +919,7 @@
     }
 
     // 3. Grid and Cartesian axes
-    this._drawAxes(pal, state.showGrid !== false);
+    this._drawAxes(pal, state.showGrid !== false, state.constantGuide);
 
     // 4. Optional Boomwhackers vertical piano keys along left edge
     if (this.pianoAxisVisible) {
@@ -932,7 +942,7 @@
     }
 
     // 7. Vertical scanline guide
-    const displayX = (state.stepSnap && NS.isFiniteReal(state.displayX)) ? state.displayX : state.currentX;
+    const displayX = state.restingPoint ? 0 : (state.stepSnap && NS.isFiniteReal(state.displayX)) ? state.displayX : state.currentX;
     const scanPx = this.worldToPxX(displayX);
     if (state.showScanline !== false && scanPx >= padL && scanPx <= this.width - padR) {
       ctx.save();
@@ -957,7 +967,7 @@
       this._drawCurve(state.fnB, o.xMin, traceEnd, pal.curve2, 3.3, 10, state.fnBDashed ? [7, 5] : null, clipRect);
     }
     if (state.fnA) {
-      this._drawCurve(state.fnA, o.xMin, traceEnd, pal.curve1, 3.8, 13, null, clipRect);
+      this._drawCurve(state.fnA, o.xMin, traceEnd, pal.curve1, 3.5, 10, null, clipRect, !state.fnB);
     }
 
     // 10. Optional Kodaly sketch overlay after reveal
@@ -1041,9 +1051,9 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillStyle = pal.curve1;
-      ctx.font = '700 18px "Segoe UI", "Arial", sans-serif';
+      ctx.font = '600 15px "Heebo Variable", sans-serif';
       ctx.direction = 'rtl';
-      ctx.fillText(state.reelOverlay.title || '', this.width * 0.5, 14);
+      ctx.fillText(state.reelOverlay.title || '', this.width * 0.5, 10, this.width-28);
       ctx.restore();
     }
   };

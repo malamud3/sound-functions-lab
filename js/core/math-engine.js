@@ -471,14 +471,14 @@
       case 'ln': {
         const a = typeof p.a === 'number' ? p.a : 2;
         const k = typeof p.k === 'number' ? p.k : 0;
-        if (x <= 1e-6) return NaN;
+        if (x <= 0) return NaN;
         y = a * Math.log(x) + k;
         break;
       }
       case 'reciprocal': {
         const a = typeof p.a === 'number' ? p.a : 2;
         const k = typeof p.k === 'number' ? p.k : 0;
-        if (Math.abs(x) < 1e-4) return NaN;
+        if (x === 0) return NaN;
         y = a / x + k;
         break;
       }
@@ -486,14 +486,14 @@
         const a = typeof p.a === 'number' ? p.a : 1;
         const w = typeof p.w === 'number' ? p.w : 0.6;
         const cosVal = Math.cos(w * x);
-        if (Math.abs(cosVal) < 0.025) return NaN;
+        if (Math.abs(cosVal) < 1e-12) return NaN;
         y = a * Math.tan(w * x);
         break;
       }
       case 'wiggle': {
         const a = typeof p.a === 'number' ? p.a : 1;
         const w = typeof p.w === 'number' ? p.w : 6;
-        if (Math.abs(x) < 1e-7) return 0;
+        if (x === 0) return 0; // Continuous extension at the origin, explicitly labelled in the lesson.
         y = a * x * Math.sin(w / x);
         break;
       }

@@ -212,33 +212,24 @@ function testPedagogicalLiteratureFeatures() {
     }
   }
 
-  // 4. Confidence calibration classification
-  assert.strictEqual(storage.Storage.computeCalibration([]).status, 'insufficient');
-  assert.strictEqual(storage.Storage.computeCalibration([{ level: 2, correct: true }]).status, 'insufficient');
-  assert.strictEqual(
-    storage.Storage.computeCalibration([
-      { level: 3, correct: true },
-      { level: 3, correct: true },
-      { level: 1, correct: false }
-    ]).status,
-    'calibrated'
-  );
-  assert.strictEqual(
-    storage.Storage.computeCalibration([
-      { level: 3, correct: false },
-      { level: 3, correct: false }
-    ]).status,
-    'overconfident'
-  );
-  assert.strictEqual(
-    storage.Storage.computeCalibration([
-      { level: 1, correct: true },
-      { level: 1, correct: true }
-    ]).status,
-    'underconfident'
-  );
+  // 4. Check numeric counterexamples and avoid inferring mastery from counts.
+  const rec = math.makePresetFn('reciprocal', { a: 2 });
+  assert.ok(!Number.isFinite(rec(0)));
+  assert.strictEqual(rec(0.1), 20);
+  assert.strictEqual(math.viewportGainFactor(rec(0.1)), 0);
+  assert.ok(Number.isFinite(rec(1e-5)));
+  assert.ok(Number.isFinite(math.makePresetFn('ln', { a: 1 })(1e-7)));
+  const parabola = math.makePresetFn('quadratic', { a: 0.4, p: 0, k: -1 });
+  const differences = [-2, -1, 0, 1].map(x => Number((parabola(x+1)-parabola(x)).toFixed(2)));
+  assert.deepStrictEqual(differences, [-1.2, -0.4, 0.4, 1.2]);
+  assert.deepStrictEqual(differences.map(Math.abs), [1.2, 0.4, 0.4, 1.2]);
+  const mapping = course.getLessonById(3).steps[0].config.scaleMode;
+  const interval = y => 12*Math.log2(math.yToFrequency(y+1,mapping)/math.yToFrequency(y,mapping));
+  assert.ok([-2, 0, 1, 2, 3].every(y => Math.abs(interval(y)-2) < 0.00001));
+  assert.deepStrictEqual(storage.Storage.createDefaultAnalytics().confidence, []);
+  assert.strictEqual(storage.Storage.computeCalibration, undefined);
 
-  console.log(`PASS pedagogical literature tests (${predictCount} POE, ${assessedCount} assessed, 6 warm-up sets)`);
+  console.log(`PASS course structure and mathematical checks (${predictCount} POE, ${assessedCount} assessed, 6 warm-up sets)`);
 }
 
 function main() {

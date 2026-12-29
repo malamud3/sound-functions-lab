@@ -44,7 +44,7 @@
     bar.className = 'scaffold-fade-bar';
 
     const txt = document.createElement('span');
-    txt.textContent = '🧩 דהיית פיגומים: עזרי הראייה כבויים כדי לאמן זיהוי עצמאי.';
+    txt.textContent = 'נסו לזהות בעצמכם. אפשר לפתוח רמז בכל שלב.';
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -52,10 +52,10 @@
     btn.style.cssText = 'min-height:32px;padding:4px 12px;font-size:0.78rem';
     const syncBtn = function () {
       const faded = !!cs.scaffoldsFaded;
-      btn.textContent = faded ? '💡 הצג רמז חזותי' : '🙈 הסתר רמז חזותי';
+      btn.textContent = faded ? 'הצג רמז חזותי' : 'הסתר רמז חזותי';
       txt.textContent = faded
-        ? '🧩 דהיית פיגומים: עזרי הראייה כבויים כדי לאמן זיהוי עצמאי.'
-        : '💡 הרמז החזותי פעיל — נסו להסתיר אותו שוב לזיהוי עצמאי.';
+        ? 'נסו לזהות בעצמכם. אפשר לפתוח רמז בכל שלב.'
+        : 'הרמז החזותי פעיל — נסו להסתיר אותו שוב לזיהוי עצמאי.';
       if (hasFadeTable) tableHost.style.display = faded ? 'none' : '';
     };
     syncBtn();
@@ -78,10 +78,14 @@
     const card = UI.createPredictionCard(st.predict, {
       onPredict: function () {
         cs.predictionLocked = false;
+        $('canvasDragHint').classList.remove('hidden');
         ctx.syncPlayLabels();
       },
       onReveal: function (isCorrect) {
         cs.predictionRevealed = true;
+        $('lessonCard').classList.remove('predicting');
+        $('canvasDragHint').classList.remove('hidden');
+        if (st.missionText) $('missionBanner').style.display = 'flex';
         if (ctx.recordPrediction) ctx.recordPrediction(isCorrect);
         if (!st.missionText) ctx.markStepDone();
       }
@@ -111,7 +115,7 @@
       tableHost.innerHTML = '';
       tableHost.appendChild(UI.buildMiniTable(cs.fnA, [-2, -1, 0, 1, 2, 3], function (x, y) {
         handleTableRowClick(ctx, x, y);
-      }));
+      }, st.presetId === 'quadratic'));
     };
 
     attachScaffoldFadeBar(st, ctrl, ctx, tableHost);
@@ -150,7 +154,7 @@
     if (st.tip) {
       const tip = document.createElement('div');
       tip.className = 'insight-box insight-neuro';
-      tip.innerHTML = '<div class="insight-heading">💡 טיפ מהפרופסורים</div><div>' + st.tip + '</div>';
+      tip.innerHTML = '<div class="insight-heading">שימו לב</div><div>' + st.tip + '</div>';
       ctrl.appendChild(tip);
     }
   }
@@ -173,7 +177,7 @@
           return '<bdi dir="ltr">(' + NS.formatSignedLTR(pt.x, 2) + ', ' + NS.formatSignedLTR(pt.y, 2) + ')</bdi>';
         }).join(' , ')
       : 'אין נקודות חיתוך (מרווח קבוע)';
-    box.innerHTML = '<div class="insight-heading">🎯 נקודות אוניסון (חיתוך)</div><div>' + hitsHtml + '</div>';
+    box.innerHTML = '<div class="insight-heading">נקודות אוניסון (חיתוך)</div><div>' + hitsHtml + '</div>';
     ctrl.appendChild(box);
     ctx.updateReadout(X_MIN);
   }
@@ -182,6 +186,7 @@
     const cs = ctx.step;
     attachScaffoldFadeBar(st, ctrl, ctx, null);
 
+    cs.visited = new Set();
     const grid = document.createElement('div');
     grid.className = 'gallery-grid';
 
@@ -212,12 +217,39 @@
     selectItem(0);
   }
 
+  function sampleFirst(ctx, card, pair) {
+    // Playback completion is observable. Hearing and attention are not.
+    const pending = new Set(pair ? ['A', 'B'] : ['A']);
+    const note = document.createElement('p');
+    note.className = 'sample-first';
+    note.setAttribute('role', 'status');
+    const sync = function () {
+      note.textContent = pair ? 'לפני הבחירה נגנו עד הסוף את ' + Array.from(pending).join(' וגם את ') : 'נגנו פעם אחת עד הסוף כדי לבחור תשובה.';
+    };
+    sync();
+    card.prepend(note);
+    const choices = card.querySelectorAll('.conf-btn, .choice-btn');
+    choices.forEach(function (b) { b.disabled = true; });
+    ctx.step.onSample = function (voice) {
+      pending.delete(voice);
+      if (pending.size) { sync(); return; }
+      choices.forEach(function (b) { b.disabled = false; });
+      note.remove();
+      ctx.step.onSample = null;
+      UI.announce('כעת אפשר לבחור תשובה');
+    };
+  }
+
   function renderPairs(st, ctrl, ctx) {
     const cs = ctx.step;
+    // Counterbalance order. Explanations refer to the mathematical property, not to a fixed letter.
+    if (Math.random() < 0.5) {
+      st = Object.assign({}, st, { fnA: st.fnB, fnB: st.fnA, correct: st.correct === 'B' ? 'A' : 'B' });
+    }
     $('btnCoursePlayB').style.display = 'inline-flex';
     cs.fnA = NS.makePresetFn(st.fnA.presetId, st.fnA.params);
     cs.fnB = NS.makePresetFn(st.fnB.presetId, st.fnB.params);
-    $('stageEqA').innerHTML = 'A מול B — מוסתר';
+    $('stageEqA').innerHTML = 'השוואה בין <bdi dir="ltr">A</bdi> ל־<bdi dir="ltr">B</bdi>';
 
     const card = document.createElement('div');
     card.className = 'sub-card';
@@ -256,6 +288,7 @@
       }
     }));
 
+    sampleFirst(ctx, card, true);
     ctrl.appendChild(card);
   }
 
@@ -265,7 +298,7 @@
       cs.fnA = NS.makePresetFn(st.fnA.presetId, st.fnA.params);
       cs.fnB = NS.makePresetFn(st.fnB.presetId, st.fnB.params);
       cs.intersections = NS.findIntersections(cs.fnA, cs.fnB, X_MIN, X_MAX);
-      $('stageEqA').innerHTML = 'דואט מסתורי — האזינו';
+      $('stageEqA').innerHTML = 'האזינו לשני הקולות';
     } else {
       cs.fnA = NS.makePresetFn(st.presetId, st.params);
       $('stageEqA').innerHTML = 'f(x) = ?';
@@ -314,6 +347,7 @@
       }
     }));
 
+    sampleFirst(ctx, card, false);
     ctrl.appendChild(card);
   }
 
@@ -371,7 +405,14 @@
     const checkBtn = document.createElement('button');
     checkBtn.className = 'btn-primary';
     checkBtn.style.marginTop = '10px';
-    checkBtn.textContent = '✓ בדוק התאמה וחשוף';
+    checkBtn.textContent = 'נגנו תחילה את היעד עד הסוף';
+    checkBtn.disabled = true;
+    cs.onSample = function (voice) {
+      if (voice !== 'A') return;
+      checkBtn.disabled = false;
+      checkBtn.textContent = '✓ בדקו התאמה';
+      cs.onSample = null;
+    };
     checkBtn.addEventListener('click', function () {
       NS.audio.ensureContext();
       const rms = NS.computeRMS(cs.fnA, cs.yourFn, -4.5, 4.5, 160);
@@ -388,8 +429,8 @@
       fb.style.display = 'block';
       if (pct >= 90) {
         cs.revealed = true;
-        $('stageEqA').innerHTML = 'מטרה: ' + NS.formatPresetEquationHTML(st.presetId, st.targetParams, 'f');
-        fb.innerHTML = '<strong>🎉 מעולה (' + pct + '%)!</strong> כיוונתם את הישר באוזן בלבד!';
+        $('stageEqA').innerHTML = 'מטרה <bdi dir="ltr">' + NS.formatPresetEquationHTML(st.presetId, st.targetParams, 'f') + '</bdi>';
+        fb.innerHTML = '<strong>מעולה (' + pct + '%)!</strong> הישר שבניתם קרוב לישר המטרה.';
         NS.audio.playEarcon('success', 0);
         ctx.markStepDone();
       } else {
@@ -408,6 +449,9 @@
     const cs = ctx.step;
     const item = cs.examItems[cs.examIdx];
     cs.fnA = NS.makePresetFn(item.presetId, item.params);
+    cs.keyPoints = null;
+    cs.traced = false;
+    cs.displayX = X_MIN;
     cs.answered = false;
     cs.revealed = false;
     cs.currentX = X_MIN;
@@ -423,7 +467,7 @@
     const nextQBtn = document.createElement('button');
     nextQBtn.className = 'btn-primary';
     nextQBtn.style.cssText = 'display:none;margin-top:10px';
-    nextQBtn.textContent = cs.examIdx < cs.examItems.length - 1 ? 'לשאלה הבאה במבחן ←' : 'סיום המבחן והצגת תעודה 🏆';
+    nextQBtn.textContent = cs.examIdx < cs.examItems.length - 1 ? 'לשאלה הבאה במבחן ←' : 'סיום המבחן והצגת תוצאות';
     nextQBtn.addEventListener('click', function () {
       if (cs.examIdx < cs.examItems.length - 1) {
         cs.examIdx++;
@@ -463,6 +507,7 @@
     }));
 
     card.appendChild(nextQBtn);
+    sampleFirst(ctx, card, false);
     ctrl.appendChild(card);
     ctx.syncPlayLabels();
   }
@@ -520,8 +565,8 @@
     const leftInfo = document.createElement('div');
     leftInfo.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px';
     leftInfo.innerHTML =
-      '<strong>🔄 חימום אחזור מרווח · שאלה ' + (cs.warmupIdx + 1) + ' מתוך ' + cs.warmupItems.length + '</strong>' +
-      '<span class="badge">חזרה מ-שיעור ' + item.sourceLesson + '</span>';
+      '<strong>חזרה משולבת · שאלה ' + (cs.warmupIdx + 1) + ' מתוך ' + cs.warmupItems.length + '</strong>' +
+      '<span class="badge">חזרה משיעור ' + item.sourceLesson + '</span>';
 
     const skipBtn = document.createElement('button');
     skipBtn.type = 'button';
@@ -541,7 +586,7 @@
     nextWBtn.className = 'btn-primary';
     nextWBtn.style.cssText = 'display:none;margin-top:10px';
     const isLastWarmup = cs.warmupIdx >= cs.warmupItems.length - 1;
-    nextWBtn.textContent = isLastWarmup ? '🔥 סיום חימום וכניסה לשיעור ←' : 'לשאלת החימום הבאה ←';
+    nextWBtn.textContent = isLastWarmup ? 'סיום חימום וכניסה לשיעור ←' : 'לשאלת החימום הבאה ←';
     nextWBtn.addEventListener('click', function () {
       if (!isLastWarmup) {
         cs.warmupIdx++;
@@ -583,6 +628,7 @@
     }));
 
     card.appendChild(nextWBtn);
+    sampleFirst(ctx, card, false);
     ctrl.appendChild(card);
     ctx.syncPlayLabels();
   }
@@ -608,23 +654,36 @@
       NS.getDetectiveQuestion(2, 20 + Math.floor(Math.random() * 5)),
       NS.getDetectiveQuestion(3, 10 + Math.floor(Math.random() * 5))
     ];
+    // Make sure the two middle questions exercise distinct concepts.
+    if (cs.examItems[1].concept === cs.examItems[2].concept) {
+      cs.examItems[2] = NS.getDetectiveQuestion(2, cs.examItems[1].concept === 'vertex' ? 3 : 0);
+    }
     renderExamQuestion(ctrl, ctx);
   }
 
   function renderGraduation(st, ctrl, ctx) {
-    ctx.markStepDone();
+    const finished = ctx.allActivitiesDone();
+    if (finished) ctx.markStepDone();
     const wrap = document.createElement('div');
     wrap.className = 'grad-card';
     const scoreBanner = (typeof ctx.lastExamScore === 'number' && ctx.lastExamTotal > 0)
       ? '<div style="margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);font-weight:800;font-size:0.95rem">' +
-        '🏆 ציון מבחן הסיום: <span class="ltr-math">' + ctx.lastExamScore + ' / ' + ctx.lastExamTotal + '</span></div>'
+        'ציון מבחן הסיום: <span class="ltr-math">' + ctx.lastExamScore + ' / ' + ctx.lastExamTotal + '</span></div>'
       : '';
 
     wrap.innerHTML =
-      '<div class="grad-emoji">🎓</div>' +
-      '<h3 style="margin:0 0 6px;font-size:1.35rem">סיימתם את קורס ״צלילי הפונקציות״!</h3>' +
-      '<p style="margin:0 auto;max-width:520px;color:var(--text-secondary)">למדתם להקשיב לגובה, גוון, שיפוע, מרווחים, אוניסון, פרבולה, שפיץ, אסימפטוטות ואת הרטט האינסופי.</p>' +
+      '<h3 style="margin:0 0 6px;font-size:1.35rem">' +
+      (finished ? 'השלמתם את פעילויות הקורס' : 'סיכום ביניים') + '</h3>' +
+      '<p style="margin:0 auto;max-width:580px;color:var(--text-secondary)">ההתקדמות מתארת ביצוע שלבים. הנתונים כוללים ניסיונות חוזרים בדפדפן הזה. כל שאלה בודקת חלק מהנושא.</p>' +
       scoreBanner;
+    if (!finished) {
+      const resume = document.createElement('button');
+      resume.className = 'btn-primary';
+      resume.textContent = 'לשלב הראשון שעוד לא בוצע';
+      resume.addEventListener('click', ctx.resumeFirstMissing);
+      wrap.appendChild(resume);
+    }
+    NS.Transfer.addSummary(wrap);
 
     // Learner Mastery & Metacognitive Calibration Dashboard
     if (ctx.analytics && Array.isArray(NS.CONCEPT_META)) {
@@ -634,7 +693,7 @@
       // 1. Mastery by mathematical concept
       const masterySec = document.createElement('div');
       masterySec.className = 'mastery-section';
-      masterySec.innerHTML = '<h4 class="mastery-section-title">📊 שליטה לפי מושג מתמטי</h4>';
+      masterySec.innerHTML = '<h4 class="mastery-section-title">תשובות נכונות בתרגול עם צליל</h4>';
       const list = document.createElement('div');
       list.className = 'mastery-list';
 
@@ -654,7 +713,7 @@
           weakestMeta = meta;
         }
 
-        const fillCls = !hasData ? '' : pct >= 80 ? 'strong' : pct >= 55 ? 'medium' : 'weak';
+        const fillCls = c.total < 3 ? '' : pct >= 80 ? 'strong' : pct >= 55 ? 'medium' : 'weak';
         const row = document.createElement('div');
         row.className = 'mastery-row';
         row.innerHTML =
@@ -670,20 +729,20 @@
       // 2. Confidence calibration + POE & Self-Explanation stats
       const calSec = document.createElement('div');
       calSec.className = 'mastery-section calibration-box';
-      calSec.innerHTML = '<h4 class="mastery-section-title">🧭 כיול מטה-קוגניטיבי (ביטחון מול דיוק)</h4>';
+      calSec.innerHTML = '<h4 class="mastery-section-title">כמה תשובות היו נכונות בכל רמת ביטחון?</h4>';
 
-      const cal = NS.Storage.computeCalibration(ctx.analytics.confidence);
       const calMsg = document.createElement('div');
-      calMsg.style.cssText = 'font-size:0.86rem;line-height:1.55;color:var(--text-secondary)';
-      if (cal.status === 'insufficient') {
-        calMsg.textContent = 'ענו על לפחות 2 שאלות עם דירוג ביטחון כדי לקבל ניתוח כיול אישי (עד כה נרשמו ' + cal.count + ').';
-      } else if (cal.status === 'calibrated') {
-        calMsg.innerHTML = '<strong>🎯 כיול מדויק!</strong> ביטחון ממוצע <bdi dir="ltr">' + cal.meanConfidence + '%</bdi> מול דיוק בפועל <bdi dir="ltr">' + cal.meanAccuracy + '%</bdi> — אתם יודעים היטב מתי אתם שולטים ומתי כדאי לעצור לבדוק.';
-      } else if (cal.status === 'overconfident') {
-        calMsg.innerHTML = '<strong>⚠️ נטייה לביטחון-יתר:</strong> ביטחון ממוצע <bdi dir="ltr">' + cal.meanConfidence + '%</bdi> מול דיוק בפועל <bdi dir="ltr">' + cal.meanAccuracy + '%</bdi>. טיפ: נסו להקשיב פעם נוספת ולתת לחיזוי להוביל לפני סימון ״בטוח מאוד״.';
-      } else {
-        calMsg.innerHTML = '<strong>🌟 נטייה לביטחון-חסר:</strong> דיוק בפועל <bdi dir="ltr">' + cal.meanAccuracy + '%</bdi> גבוה מהביטחון הממוצע <bdi dir="ltr">' + cal.meanConfidence + '%</bdi> — אתם יודעים יותר ממה שנדמה לכם!';
-      }
+      calMsg.className = 'stat-pills-row';
+      ['ניחוש', 'די בטוח', 'בטוח מאוד'].forEach(function (label, i) {
+        const items = ctx.analytics.confidence.filter(function (v) { return v.level === i + 1; });
+        const pill = document.createElement('span');
+        pill.className = 'stat-pill';
+        pill.textContent = label + ' · ' + (items.length ? items.filter(function (v) { return v.correct; }).length + ' מתוך ' + items.length : 'אין תשובות');
+        calMsg.appendChild(pill);
+      });
+      const note = document.createElement('p');
+      note.textContent = 'עד 50 התשובות האחרונות עם דירוג ביטחון. אם טעיתם כשחשתם בטוחים, נסו להסביר את הפתרון בדוגמה חדשה.';
+      calMsg.appendChild(note);
       calSec.appendChild(calMsg);
 
       const pills = document.createElement('div');
@@ -691,9 +750,9 @@
       const pred = ctx.analytics.predictions || { correct: 0, total: 0 };
       const se = ctx.analytics.selfExplain || { correct: 0, total: 0 };
       pills.innerHTML =
-        '<span class="stat-pill">🔮 חיזויים: <bdi dir="ltr">' + pred.correct + '/' + pred.total + '</bdi></span>' +
-        '<span class="stat-pill">🧠 הסבר-עצמי: <bdi dir="ltr">' + se.correct + '/' + se.total + '</bdi></span>' +
-        '<span class="stat-pill">💡 רמזים שנפתחו: <bdi dir="ltr">' + (ctx.analytics.hintsUsed || 0) + '</bdi></span>';
+        '<span class="stat-pill">חיזויים: <bdi dir="ltr">' + pred.correct + '/' + pred.total + '</bdi></span>' +
+        '<span class="stat-pill">בחירת נימוק <bdi dir="ltr">' + se.correct + '/' + se.total + '</bdi></span>' +
+        '<span class="stat-pill">רמזים שנפתחו: <bdi dir="ltr">' + (ctx.analytics.hintsUsed || 0) + '</bdi></span>';
       calSec.appendChild(pills);
       dash.appendChild(calSec);
 
@@ -706,12 +765,12 @@
         const recText = document.createElement('div');
         recText.style.cssText = 'font-size:0.86rem;color:var(--text-secondary)';
         recText.innerHTML = weakestMeta
-          ? '<strong>🎯 המלצה לחיזוק ממוקד:</strong> כדאי לחזור על <strong>' + recTarget.title + '</strong>.'
-          : '<strong>🎯 המלצה להמשך:</strong> טרם תרגלתם את <strong>' + recTarget.title + '</strong>.';
+          ? '<strong>המלצה לחיזוק ממוקד:</strong> כדאי לחזור על <strong>' + recTarget.title + '</strong>.'
+          : '<strong>המלצה להמשך:</strong> טרם תרגלתם את <strong>' + recTarget.title + '</strong>.';
         const recBtn = document.createElement('button');
         recBtn.type = 'button';
         recBtn.className = 'btn-secondary';
-        recBtn.innerHTML = '🔄 תרגול חוזר מומלץ: שיעור ' + recTarget.lessonId + ' — ' + recTarget.title;
+        recBtn.innerHTML = 'תרגול חוזר מומלץ: שיעור ' + recTarget.lessonId + ' — ' + recTarget.title;
         recBtn.addEventListener('click', function () {
           ctx.goToLessonStep(recTarget.lessonId, 0);
         });
@@ -721,7 +780,7 @@
       } else {
         const allGood = document.createElement('div');
         allGood.className = 'insight-box insight-math';
-        allGood.innerHTML = '<div class="insight-heading">🏆 שליטה מלאה בכל 7 המושגים!</div><div>השגתם מעל 80% דיוק בכל הנושאים שתורגלו. אפשר להמשיך למסע הסרטון או לחקור פונקציות חופשיות במעבדה.</div>';
+        allGood.innerHTML = '<div class="insight-heading">הצלחתם ברוב השאלות בכל נושא</div><div>בדקו אם תוכלו לפתור גם דוגמה חדשה ללא צליל ולהסביר את הדרך.</div>';
         dash.appendChild(allGood);
       }
 
@@ -734,7 +793,7 @@
       const done = !!ctx.completedLessons[les.id];
       const item = document.createElement('div');
       item.className = 'grad-lesson-item' + (done ? ' done' : '');
-      item.innerHTML = '<span>' + (done ? '✅' : '○') + '</span><span><strong>שיעור ' + les.id + ':</strong> ' + les.title + '</span>';
+      item.innerHTML = '<span>' + (done ? '' : '○') + '</span><span><strong>שיעור ' + les.id + ':</strong> ' + les.title + '</span>';
       grid.appendChild(item);
     });
     wrap.appendChild(grid);
@@ -745,12 +804,12 @@
 
     const bReel = document.createElement('button');
     bReel.className = 'btn-primary';
-    bReel.textContent = '🎬 צפה במסע הסרטון המלא (MathMotion)';
+    bReel.textContent = 'צפה במסע הסרטון המלא (MathMotion)';
     bReel.addEventListener('click', function () { ctx.openFreeLab('reel'); });
 
     const bLab = document.createElement('button');
     bLab.className = 'btn-secondary';
-    bLab.textContent = '🧪 פתח מעבדה חופשית';
+    bLab.textContent = 'פתח מעבדה חופשית';
     bLab.addEventListener('click', function () { ctx.openFreeLab('lab'); });
 
     actions.appendChild(bReel);

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>צלילי הפונקציות | סקירה פדגוגית ומבדק כיתתי</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--ink:#142c42;--text:#273e51;--blue:#1b5277;--green:#046d66;--line:#c9d9dc;--mint:#e5f5f0;--gold:#faeac2}
+body{margin:0;color:var(--text);font:16px/1.5 Arial,sans-serif;background:#dbe4eb;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:296.8mm;position:relative;margin:18px auto;background:white;padding:11mm 14mm 14mm;break-after:page}
+.page:last-of-type{break-after:auto}
+@media print{.page{margin:0}body{background:white}}
+header,footer{display:flex;justify-content:space-between;align-items:center;color:var(--green);font-size:13px;font-weight:bold;letter-spacing:.15px}
+header{padding-bottom:12px;border-bottom:2px solid var(--ink)}
+header span:first-child{display:flex;align-items:center;gap:7px}
+footer{position:absolute;left:14mm;right:14mm;bottom:9mm;border-top:1px solid var(--line);padding-top:9px;color:#526678}
+header svg{width:39px;height:22px}
+h1,h2,h3,strong,b{color:var(--ink)}
+h1{font-size:39px;line-height:1.13;letter-spacing:-1.1px;margin:19px 0 9px}
+h2{font-size:23px;line-height:1.2;margin:22px 0 8px}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:5px 0 10px}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:3px}
+.lead{font-size:18px;line-height:1.48;margin:8px 0 16px}
+.kicker{color:var(--green);font-weight:bold;font-size:14px;margin:18px 0 -7px}
+.hero{background:var(--ink);padding:21px 25px;border-radius:16px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:18px;margin:22px 0;color:#effafb}
+.hero strong,.hero b,.hero h2{color:white}
+.hero h2{font-size:25px;margin:6px 0 8px}
+.hero p{font-size:16px;margin:0}
+.hero .tag{font-size:14px;color:#8fe4d1;font-weight:bold}
+.hero svg{width:100%;display:block}
+.callout{background:var(--mint);border-inline-start:5px solid var(--green);padding:13px 17px;margin:16px 0 0;border-radius:6px;line-height:1.5}
+.caution{background:#fff5db;border-color:#c98b1e}
+.steps{display:grid;grid-template-columns:36px 1fr;gap:14px 11px;align-items:start;margin:16px 0}
+.num{font-weight:bold;font-size:18px;background:var(--mint);border-radius:50%;color:var(--green);display:grid;place-items:center;width:34px;height:34px}
+.steps p{margin:0}
+.status{display:flex;gap:7px;margin:12px 0 16px;flex-wrap:wrap}
+.status span{display:inline-block;background:var(--mint);padding:4px 10px;border-radius:4px;font-size:14px;color:var(--green);font-weight:bold}
+table{border-collapse:collapse;width:100%;text-align:right;line-height:1.44;font-size:15px}
+th,td{vertical-align:top;padding:10px 10px 11px;border-bottom:1px solid var(--line)}
+th{color:white;background:var(--ink);font-size:14px}
+td:first-child{font-weight:bold;color:var(--ink)}
+tr:nth-child(odd) td{background:#f4f8f9}
+.audit td:first-child{width:18%}
+.audit td:nth-child(2){width:39%}
+.research td:first-child{width:19%}
+.research td:nth-child(2){width:45%}
+.research td{padding-top:9px;padding-bottom:10px}
+.ref{font-weight:bold;color:var(--green);font-size:.9em;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.small{font-size:14px;color:#42596d}
+bdi{font-family:Arial,sans-serif;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pilot{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+.pilot>div{border-top:3px solid var(--green);padding-top:9px}
+.pilot p{margin-bottom:4px}
+.key td{padding:7px 9px}
+.slip{padding:17px 0 14px;position:relative;border-bottom:1.6px dashed #7c8e9a}
+.slip:last-child{border:0}
+.slip h2{font-size:21px;margin:0 0 6px;display:flex;align-items:center;justify-content:space-between}
+.slip h2 span{font-size:14px;font-weight:400}
+.slip p{margin:7px 0}
+.slip .math{font:600 20px Georgia,serif;direction:ltr;color:var(--ink);text-align:center;background:#f4f8f9;padding:9px}
+.lines{height:49px;border-bottom:1px solid #a3b5bf;background:linear-gradient(transparent 23px,#a3b5bf 23px,#a3b5bf 24px,transparent 24px)}
+.slip .confidence{font-size:14px;margin:10px 0 0}
+.refs{list-style:none;padding:0;margin:15px 0}
+.refs li{display:grid;grid-template-columns:33px 1fr;gap:8px;border-bottom:1px solid var(--line);padding:10px 0;line-height:1.35}
+.refs a{font-size:15px;text-decoration:none;font-weight:bold}
+.refs li div{font-size:14px}
+.refs .source{display:block;direction:ltr;unicode-bidi:isolate;text-align:right}
+.refs .index{font-size:14px;text-align:center;color:var(--green);font-weight:bold;border-radius:4px;padding-top:4px;background:var(--mint);height:27px}
+footer span:last-child{direction:ltr}
+.audit td{padding:8px 9px 9px;line-height:1.38}
+.audit th{padding:9px}
+.refs li{padding:10px 0}
+.slip .lines{height:73px;background:repeating-linear-gradient(transparent 0, transparent 23px, #a3b5bf 23px,#a3b5bf 24px)}
+.slip{padding:20px 0 17px}
+.page:first-child .steps{gap:19px 12px;font-size:17px}
+.page:first-child .callout{margin-top:23px}
+</style>
+</head>
+<body>
+<section class="page" data-page="תמצית והמלצה">
+<div class="kicker">סקירה מבוססת מחקר למורי מתמטיקה בחטיבת הביניים</div>
+<h1>מה נשאר כשהצליל נפסק?</h1>
+<p class="lead">״צלילי הפונקציות״ מאפשרת לשמוע שינוי ולהשוות אותו לגרף. הבדיקה החשובה היא אם תלמידים יכולים להסביר את אותו רעיון גם בנוסחה חדשה, בלי רמז קולי וכעבור זמן.</p>
+<div class="status"><span>8 שיעורים</span><span>25 שלבים</span><span>מעבדה חופשית</span><span>9 מקורות מחקריים</span></div>
+<div class="hero">
+<div><div class="tag">דוגמה משיעור 2</div><h2>יורדת, ועדיין חיובית</h2>
+<p>בישר <bdi>f(x) = 2 − x</bdi> הערך יורד מ־2 ל־1 כשעוברים מ־<bdi>x = 0</bdi> ל־<bdi>x = 1</bdi>. שני הערכים חיוביים. גם אחרי החיתוך עם הציר, השיפוע נשאר מינוס אחת.</p></div>
+<svg viewBox="0 0 280 190" direction="ltr" xmlns="http://www.w3.org/2000/svg" aria-label="ישר יורד החוצה את ציר x בשתיים">
+<path d="M50 15V175M18 126H265" stroke="#c4d4dd" stroke-width="1.6"/><path d="M95 25V169 M140 25V169 M185 25V169 M230 25V169 M20 46H263 M20 86H263 M20 166H263" fill="none" stroke="#385066"/>
+<path d="M27.5 26L140 126" stroke="#77e1c1" stroke-width="4.5"/><path d="M140 126L194 174" stroke="#ffcb70" stroke-width="4.5"/>
+<g fill="white"><circle cx="50" cy="46" r="4"/><circle cx="95" cy="86" r="4"/><circle cx="140" cy="126" r="4"/></g>
+<g fill="#f1f6f9" font-family="Arial" font-size="14"><text x="56" y="16">y</text><text x="259" y="117">x</text><text x="34" y="49">2</text><text x="34" y="90">1</text><text x="36" y="143">0</text><text x="92" y="143">1</text><text x="136" y="143">2</text><text x="226" y="143">4</text><text x="120" y="53" font-size="18" fill="#77e1c1">f(x) = 2 − x</text><text x="107" y="90">(1, 1)</text><text x="150" y="118">(2, 0)</text></g>
+</svg>
+</div>
+<h2>שלוש החלטות לגרסת הניסיון</h2>
+<div class="steps">
+<div class="num">1</div><p><strong>לתת לתלמידים הזדמנות לנבא.</strong> באתר, ההוראה בשיעור 2 אומרת מתי יתחלף הגוון. כעת מבקשים לבחור תחזית על סמך הגרף. אחרי ההאזנה מסבירים מדוע השינוי חל דווקא ליד נקודת האפס. <span class="ref">[3]</span></p>
+<div class="num">2</div><p><strong>להחליף ייצוג ולבקש נימוק.</strong> אחרי ההאזנה נסו את <bdi>f(x) = 3 − x</bdi> בקטע <bdi>0 ≤ x ≤ 2</bdi>. בקשו דוגמה מספרית שמראה מה סימן הערכים ומה כיוון השינוי. לאחר יממה מוצגת דוגמה הפוכה, ישר עולה ושלילי. <span class="ref">[1, 4, 5]</span></p>
+<div class="num">3</div><p><strong>להפריד בין ביצוע, דיוק והבנה.</strong> השלמת שלב, זיהוי נכון באוזן ופתרון ללא שמע נמדדים בנפרד. כדי להעריך את איכות הנימוק במשימה הפתוחה, המורה קורא את ההסבר או מקשיב לו. <span class="ref">[1, 6]</span></p>
+</div>
+<div class="callout"><strong>מסקנה לשימוש בכיתה.</strong> כדאי לנסות את הכלי לחקר מונחה ולדיון על טעויות. הסקירה בוחנת את התאמת העיצוב למחקר. כדי לקבוע שהכלי משפר הישגים או זכירה יש למדוד למידה בפועל. בעמודים 4 ו־5 מוצעים ניסוי כיתתי ודף לתלמידים.</div>
+<p class="small" style="margin-top:14px">נבדקו <a href="https://malamud3.github.io/sound-functions-lab/">האתר הציבורי</a>, <a href="https://github.com/malamud3/sound-functions-lab/tree/072db6cde7e75220cb441c87a3ddb1a9c63b9fb6">קוד המקור</a> ו<a href="https://github.com/malamud3/sound-functions-lab/blob/072db6cde7e75220cb441c87a3ddb1a9c63b9fb6/PEDAGOGICAL_GUIDE.md">המדריך המקורי</a>. השינויים נבדקו בעותק מקומי. לא נאספו נתוני תלמידים.</p>
+</section>
+<section class="page" data-page="ממצאי הבדיקה">
+<h1>איפה עלולה להיווצר טעות?</h1>
+<p class="lead">הממצאים מתייחסים לגרסה הציבורית שנבדקה. העמודה השמאלית מתארת את השינוי בעותק הניסוי. קישורי השיעורים מובילים לדוגמאות המקוריות.</p>
+<table class="audit">
+<thead><tr><th>מיקום</th><th>מה מצאתי במקור</th><th>מה השתנה בגרסת הניסיון</th></tr></thead>
+<tbody>
+<tr><td><a href="https://malamud3.github.io/sound-functions-lab/#lesson=1&amp;step=0">1 · קבועה</a></td><td>הטקסט מגלה מראש שהתו יציב. אותו גוון מייצג אפס וערכים חיוביים.</td><td>מציגים גרף ושאלה. אחר כך משווים לצליל הייחוס ומדגישים את המקרה של אפס.</td></tr>
+<tr><td><a href="https://malamud3.github.io/sound-functions-lab/#lesson=2&amp;step=0">2 · כיוון וסימן</a></td><td>ההוראה מוסרת את ערך החיתוך. בשלוש ההשוואות בקורס התשובה הנכונה היא תמיד B.</td><td>טיפים וסימון נקודות ממתינים להשערה. סדר שתי הדוגמאות משתנה ויש לנגן את שתיהן לפני הבחירה.</td></tr>
+<tr><td><a href="https://malamud3.github.io/sound-functions-lab/#lesson=3&amp;step=0">3 · שיפוע</a></td><td>בדו מז׳ור אין מרווח קבוע בחצאי טון. בין רה למי שני חצאי טון ובין מי לפה אחד. עיגול גם מסתיר שברים.</td><td>בשיעור ובחזרות הוגדר מיפוי רציף. בהפרש של יחידה ב־<bdi>y</bdi> השינוי הוא שני חצאי טון בטווח הנשמע. הסולמות נשארו במעבדה החופשית.</td></tr>
+<tr><td><a href="https://malamud3.github.io/sound-functions-lab/#lesson=4&amp;step=1">4 · חיתוך</a></td><td>הנקודה <bdi>(2, 2)</bdi> מופיעה מראש. בסיכום עולה ששיפועים שווים מספיקים כדי לקבוע שאין פתרון.</td><td>הנקודה מפורטת אחרי ההשוואה. כשגם השיפוע וגם החיתוך עם הציר האנכי שווים, הישרים מתלכדים.</td></tr>
+<tr><td><a href="https://malamud3.github.io/sound-functions-lab/#lesson=5&amp;step=0">5 · פרבולה</a></td><td>השאלה מערבבת בין <bdi>Δy</bdi> לבין <bdi>|Δy|</bdi>. בקודקוד שיפוע אפס הוצג כ״קבועה״.</td><td>הטבלה מציגה את שתי העמודות. החיווי מתייחס לשיפוע המקומי. שיפוע אפס בנקודה אחת אינו מלמד שהפונקציה קבועה בקטע.</td></tr>
+<tr><td><a href="https://malamud3.github.io/sound-functions-lab/#lesson=6&amp;step=2">6 · פינה</a></td><td>הנימוק מדבר על שיפועים של מינוס אחת ואחת, אף שהדוגמה היא <bdi>0.9|x| − 1</bdi>.</td><td>השיפועים מתוקנים ל־<bdi>−0.9</bdi> ול־<bdi>+0.9</bdi>. בטבלת החקר אפשר לבחור נקודה גם באמצעות המקלדת.</td></tr>
+<tr><td><a href="https://malamud3.github.io/sound-functions-lab/#lesson=7&amp;step=0">7 · תחום</a></td><td>הסיכום מזהה שקט עם חוסר הגדרה. בפועל המנוע משתיק גם כשמתקיים <bdi>|y| ≥ 6.35</bdi>.</td><td>החיווי מבחין בין ״לא מוגדר״ לבין ״מוגדר, מחוץ לטווח השמע״. לדוגמה, <bdi>2/0.1 = 20</bdi> ואילו <bdi>2/0</bdi> אינו מוגדר.</td></tr>
+<tr><td><a href="https://malamud3.github.io/sound-functions-lab/#lesson=8&amp;step=2">8 · סיום</a></td><td>כניסה ישירה לסיכום בדפדפן נקי העניקה 4% והודעת סיום. בנוסחת התנודות חסרה הבהרה לגבי אפס.</td><td>מוצג סיכום ביניים עד ביצוע כל הפעילויות. מוסבר מדוע בוחרים ערך אפס כהמשך רציף של <bdi>x·sin(ω/x)</bdi>.</td></tr>
+</tbody></table>
+<div class="callout"><strong>דוגמה לדיון בשיעור 5.</strong> עבור <bdi>f(x) = 0.4x² − 1</bdi> ובצעדי יחידה מ־<bdi>−2</bdi> עד <bdi>2</bdi>, ההפרשים לפי הסדר הם <bdi>−1.2, −0.4, +0.4, +1.2</bdi>. ההפרשים עם הסימן גדלים, ואילו שתי הקפיצות שבמרכז שוות בגודלן וקטנות מהחיצוניות.</div>
+</section>
+<section class="page" data-page="מפת הראיות">
+<h1>מה המחקר מאפשר להסיק?</h1>
+<p class="lead">הראיות הישירות ביותר עוסקות בייצוג גרפים בצליל. מחקרי הוראת מתמטיקה, משוב ולמידה ממולטימדיה מסייעים לתכנן את הפעילות. אף אחד מהמקורות אינו ניסוי ב״צלילי הפונקציות״.</p>
+<table class="research"><thead><tr><th>עיקרון ומקור</th><th>הממצא וגבולותיו</th><th>משמעות למערכת</th></tr></thead>
+<tbody>
+<tr><td>גרפים בצליל<br><span class="ref">[1, 2]</span></td><td>במחקר יישומי חלק מהמשתתפים הפיקו מידע מגרפים קוליים. מאמר עיוני על הוראת פונקציות מבחין בין הבחנה בתכונה לבין הבנת הקשר בין המשתנים.</td><td>לשמור את ההאזנה והגרירה. לבקש מהתלמיד להראות בשתי נקודות מה שמע, ולבדוק שוב בנוסחה אחרת.</td></tr>
+<tr><td>חיזוי והפתעה<br><span class="ref">[3]</span></td><td>בניסוי עם סטודנטים נמצא יתרון לחיזוי במשימת ידע אחת. החוקרים בחנו גם שינוי בגודל האישון. הכללה לפונקציות בחטיבה דורשת בדיקה.</td><td>להשהות רמזים מפורשים, להשוות לתחזית ולשאול מה גרם לשינוי בדעה. ניחוש שגוי הוא הזדמנות להסבר.</td></tr>
+<tr><td>הסבר עצמי<br><span class="ref">[4]</span></td><td>מטא־אנליזה במתמטיקה מצאה תועלת קטנה עד בינונית במדידה מיידית. איכות ההסבר חשובה, והראיות להעברה מושהית מוגבלות יותר.</td><td>בחירת נימוק מוצלח היא משימת זיהוי. בתרגול החדש אפשר להפיק הסבר עצמאי לפני שמופיע הפתרון.</td></tr>
+<tr><td>פיזור בזמן<br><span class="ref">[5]</span></td><td>ב־27 מחקרים במתמטיקה נמצא יתרון ממוצע לפיזור תרגול <bdi>(g = 0.28)</bdi>. בהשוואה בין בחינה ללימוד חוזר, רווח הסמך כלל אפס.</td><td>חזרה בשיעור הבא יכולה לקרות באותו מפגש. דוגמה אחרת נפתחת אחרי 24 שעות. המרווח הוא בחירת תכנון לניסוי.</td></tr>
+<tr><td>משוב<br><span class="ref">[6]</span></td><td>מטא־אנליזה של 435 מחקרים מצאה שונות רבה. כמות המידע והסוג שלו קשורים לתועלת מהמשוב.</td><td>לשמר הסבר ממוקד לתשובה שגויה. לאחריו לבקש בדיקה מספרית חדשה ולחפש אם הטעות חוזרת.</td></tr>
+<tr><td>ערבוב תרגול<br><span class="ref">[7]</span></td><td>בניסוי אקראי בכיתה ז׳ נמצא יתרון לתרגול מעורב לאורך זמן. הניסוי עסק בדפי עבודה במתמטיקה ולא במבחני שמיעה.</td><td>להשאיר את החימום המעורב בשיעורים 3 עד 8. לבחון אם התלמיד בוחר בעצמו באיזו תכונה להתמקד.</td></tr>
+<tr><td>קרבת ייצוגים<br><span class="ref">[8]</span></td><td>מטא־אנליזה תומכת בקירוב טקסט ותרשים קשורים. אין מכאן מדידה של מאמץ מנטלי במסך הזה.</td><td>במסך רחב הגרף והשאלה צמודים. בטלפון הם מוצגים ברצף. מומלץ לצפות בתלמיד שמנסה לעבור ביניהם.</td></tr>
+</tbody></table>
+<div class="callout caution"><strong>גבול הטענה הנוירופדגוגית <span class="ref">[3, 9]</span></strong><br>במדריך המקורי מיוחסים לפעילות שחרור דופמין, חיזוק הקישור בין ערוצי עיבוד באזור המוח STS והפחתה בעומס על זיכרון העבודה. לא הוצגו מדידות כאלה במערכת. גם השהיה של פחות מ־16 אלפיות השנייה דורשת מדידה בציוד היעד. הניסוח המדויק הוא שהמערכת מקשרת בין מיקום בגרף לגובה צליל ומאפשרת לחזות, להשוות ולהסביר.</div>
+</section>
+<section class="page" data-page="מתווה לבדיקה בכיתה">
+<h1>האם הצליל מוסיף להבנה?</h1>
+<p class="lead">ניסוי מוצע לשיעור על סימן וכיוון בכיתה ח׳. השאלה המרכזית היא כמה תלמידים מצליחים להסביר מדוע ישר עולה יכול להיות שלילי, ולהפך, גם כעבור שבוע.</p>
+<div class="pilot">
+<div><h3>קבוצה עם צליל</h3><p>הציגו שני ישרים במעבדה החופשית עם קו סורק וצליל. בקשו תחזית, נגנו, השוו ובקשו הסבר בעזרת שני ערכים.</p></div>
+<div><h3>קבוצת השוואה</h3><p>הציגו את אותם גרפים ואותה תנועה כשהכרטיסייה מושתקת. שמרו על אותם זמנים, שאלות, משוב והנחיות מורה.</p></div>
+</div>
+<h2>מהלך מוצע</h2>
+<div class="steps">
+<div class="num">1</div><p><strong>לפני הפעילות · 4 דקות.</strong> חלקו את טופס א מעמוד 5 ללא שמע. אספו אותו. אם ניתן, הקצו תלמידים באקראי לקבוצות והשתמשו באוזניות או בחללים נפרדים כדי שקבוצה אחת לא תשמע את האחרת.</p>
+<div class="num">2</div><p><strong>הוראה · 12 דקות.</strong> במעבדה בחרו ישר יורד <bdi>y = −x + 2</bdi> ואחר כך ישר עולה <bdi>y = x − 1</bdi>. שאלו את שתי הקבוצות מה הכיוון, מתי הערך מתאפס ומה משתנה אחרי החצייה. בדקו את התחזית בשתי הצבות.</p>
+<div class="num">3</div><p><strong>מייד אחרי הפעילות · 4 דקות.</strong> חלקו את טופס ב ללא המערכת. בקשו נימוק עצמאי. תעדו גם אילו טעויות נותרו. אל תשתמשו בציון מבחן השמיעה כמדד להעברה.</p>
+<div class="num">4</div><p><strong>כעבור שבוע · 4 דקות.</strong> חלקו את טופס ג ללא רמזים. השוו את השינוי בין הקבוצות ודווחו כמה תלמידים נבדקו בכל מועד. שמרו את החזרה הדיגיטלית לאחר המבדק או תנו אותה לשתי הקבוצות במידה שווה.</p>
+</div>
+<h2>מחוון למורה · עד 4 נקודות בכל טופס</h2>
+<p>תנו נקודה לכל אחד מארבעת המרכיבים — כיוון נכון, סימן נכון בכל הקטע, חישוב שני ערכי הקצה, ונימוק שמקשר בין השינוי לכיוון ובין מיקום הישר ביחס לאפס לסימן. הביטחון מדווח בנפרד.</p>
+<table class="key"><thead><tr><th>טופס</th><th>ערכים בקצוות לפי סדר עולה של x</th><th>מסקנה</th></tr></thead><tbody>
+<tr><td>א · לפני</td><td><bdi>f(1) = 5, f(3) = 3</bdi></td><td>יורדת וחיובית בכל הקטע</td></tr>
+<tr><td>ב · מייד אחרי</td><td><bdi>g(1) = −7, g(3) = −3</bdi></td><td>עולה ושלילית בכל הקטע</td></tr>
+<tr><td>ג · אחרי שבוע</td><td><bdi>h(2) = 7, h(4) = 3</bdi></td><td>יורדת וחיובית בכל הקטע</td></tr>
+</tbody></table>
+<div class="callout"><strong>פירוש התוצאות.</strong> חשבו בכל קבוצה את ממוצע השינוי מטופס א לטופס ג אצל אותם תלמידים, והשוו בין הקבוצות. ציינו גם כמה נימקו נכון. הטפסים קצרים ואינם מכוילים. בחזרה על הניסוי רצוי לאזן את סדר הטפסים בין הכיתות. אם יש רק קבוצה אחת, אפשר לתאר שינוי אך לא לבודד את תרומת הצליל.</div>
+</section>
+<section class="page" data-page="דף לתלמידים · לגזירה">
+<div id="slips"></div>
+</section>
+<section class="page" data-page="מקורות והיקף הבדיקה">
+<h1>מקורות והיקף הבדיקה</h1>
+<p class="lead">זו סקירה ממוקדת של מקורות רלוונטיים להחלטות במערכת. הכותרות מקושרות למאמר, לתקציר או לבדיקת המחקר. המספרים בעמודים הקודמים מפנים לרשימה זו.</p>
+<ol class="refs">
+<li><span class="index">1</span><div><a class="source" href="https://doi.org/10.29333/iejme/19969">Burgos et al. (2026) · Challenges of sonification in the teaching and learning of functions</a>מסגרת עיונית להוראת פונקציות בחינוך העל־יסודי. מבחינה בין גישה לייצוג לבין הבנת יחסים מתמטיים.</div></li>
+<li><span class="index">2</span><div><a class="source" href="https://doi.org/10.1080/02680513.2018.1553707">Vines et al. (2019) · Sonification of numerical data for education</a>מחקר דו־שלבי בהוראה מרחוק על הפקת מידע מייצוגים קוליים של גרפים.</div></li>
+<li><span class="index">3</span><div><a class="source" href="https://doi.org/10.1016/j.learninstruc.2018.01.013">Brod, Hasselhorn &amp; Bunge (2018) · When generating a prediction boosts learning: The element of surprise</a>ניסוי התנהגותי עם מעקב עיניים. עוסק בתחזית ובהפתעה, ללא מדידת דופמין.</div></li>
+<li><span class="index">4</span><div><a class="source" href="https://eric.ed.gov/?id=EJ1149060">Rittle-Johnson, Loehr &amp; Durkin (2017) · Promoting self-explanation to improve mathematics learning: A meta-analysis and instructional design principles</a>סקירת מחקר על הפקת הסברים ועל הדרכים לתמוך בהסבר איכותי במתמטיקה.</div></li>
+<li><span class="index">5</span><div><a class="source" href="https://doi.org/10.1007/s10648-025-10035-1">Murray, Horner &amp; Göbel (2025) · A meta-analytic review of the effectiveness of spacing and retrieval practice for mathematics learning</a>ניתוח נפרד לפיזור מפגשי תרגול ולבחינה לעומת לימוד חוזר. גודל האפקט אינו אחוז שיפור.</div></li>
+<li><span class="index">6</span><div><a class="source" href="https://pubmed.ncbi.nlm.nih.gov/32038429/">Wisniewski, Zierer &amp; Hattie (2020) · The power of feedback revisited: A meta-analysis of educational feedback research</a>מטא־אנליזה רחבה על סוגי משוב ותוכן המידע המועבר ללומדים.</div></li>
+<li><span class="index">7</span><div><a class="source" href="https://ies.ed.gov/ncee/wwc/Study/88770">Rohrer et al. (2020) · A randomized controlled trial of interleaved mathematics practice</a>דוח הערכה של What Works Clearinghouse על ניסוי מבוקר בתרגול מתמטי משולב בכיתה ז׳.</div></li>
+<li><span class="index">8</span><div><a class="source" href="https://eric.ed.gov/?id=EJ1186641">Schroeder &amp; Cenkci (2018) · Spatial contiguity and spatial split-attention effects in multimedia learning environments: A meta-analysis</a>מחקר מסכם על קרבה בין טקסט ותרשים. מסייע בתכנון מיקום השאלה לצד הגרף.</div></li>
+<li><span class="index">9</span><div><a class="source" href="https://doi.org/10.1038/nrn3817">Howard-Jones (2014) · Neuroscience and education: Myths and messages</a>סקירה על הסיכון שבהסקת מסקנות חינוכיות מרחיקות לכת ממדעי המוח.</div></li>
+</ol>
+<p class="small"><strong>בדיקות טכניות.</strong> נבדקו הקוד, החישובים והמסכים ב־Chrome. התרחיש האוטומטי עבר על 25 שלבים, 12 שאלות חימום, שבעה כרטיסי יציאה ומבחן הסיום. החזרה ללא שמע נבדקה בהדמיית חלוף זמן. לא נבדקו איכות השמע ברמקולי כיתה, נגישות מלאה בטכנולוגיות מסייעות או תוצאות של לומדים.</p><div class="callout small"><strong>שמירה וגישה.</strong> אין צורך בחשבון. לשם חזרה מושהית השתמשו באותו קובץ ובאותו דפדפן שמאפשר שמירה מקומית. במחשב משותף התוצאות עלולות להתערבב. בבדיקה כיתתית העדיפו קודים ללא שמות ודפים נפרדים לכל תלמיד.</div>
+</section>
+<script>
+const svg='<svg viewBox="0 0 44 22"><path d="M1 14H8L13 6L18 19L24 2L30 16L36 9H43" fill="none" stroke="#046d66" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+document.querySelectorAll('.page').forEach((p,i)=>{
+ p.insertAdjacentHTML('afterbegin','<header><span>'+svg+' צלילי הפונקציות</span><span>'+p.dataset.page+'</span></header>');
+ p.insertAdjacentHTML('beforeend','<footer><span>הוראת מתמטיקה בחטיבת הביניים  ·  דצמבר 2026</span><span>'+ (i+1) +' / 6</span></footer>');
+});
+const slips=[['א','f(x) = 6 − x','1 ≤ x ≤ 3'],['ב','g(x) = 2x − 9','1 ≤ x ≤ 3'],['ג','h(x) = 11 − 2x','2 ≤ x ≤ 4']];
+for (const [code,fn,range] of slips){
+document.getElementById('slips').insertAdjacentHTML('beforeend','<div class="slip"><h2>טופס '+code+' · כיוון וסימן<span>קוד תלמיד/ה ____________</span></h2><div class="math">'+fn+' &nbsp;&nbsp; · &nbsp;&nbsp; '+range+'</div><p>1. ככל שמתקדמים ימינה בקטע, האם הישר עולה, יורד או קבוע? __________________</p><p>2. האם הערכים חיוביים, שליליים או מחליפים סימן בקטע? ____________________</p><p>3. חשבו את הערך בשני הקצוות. כיצד המספרים תומכים בשתי התשובות שלכם?</p><div class="lines"></div><p class="confidence">עד כמה אני בטוח/ה בתשובה? &nbsp; ○ ניחשתי &nbsp;&nbsp; ○ די בטוח/ה &nbsp;&nbsp; ○ בטוח/ה מאוד</p></div>');
+}
+</script>
+</body>
+</html>

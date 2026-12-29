@@ -377,7 +377,7 @@
         return shuffleQuestion({
           id: 'gen_1_inc_' + Date.now(),
           concept: 'slope',
-          prompt: 'שאלה אקראית: מהו קצב ההשתנות של הפונקציה ששמעתם?',
+          prompt: 'מהו קצב ההשתנות של הפונקציה ששמעתם?',
           presetId: 'linear_inc',
           params: { m: m, b: b },
           options: [
@@ -396,7 +396,7 @@
         return shuffleQuestion({
           id: 'gen_1_dec_' + Date.now(),
           concept: 'direction',
-          prompt: 'שאלה אקראית: איזה תיאור מתאים לצליל המסתורי?',
+          prompt: 'איזה תיאור מתאים לצליל המסתורי?',
           presetId: 'linear_dec',
           params: { m: m, b: b },
           options: [
@@ -413,8 +413,8 @@
         const c = pickRandom([-3, -1.5, 1.5, 3]);
         return shuffleQuestion({
           id: 'gen_1_const_' + Date.now(),
-          concept: 'sign',
-          prompt: 'שאלה אקראית: האם הגובה השתנה לאורך ציר x?',
+          concept: 'slope',
+          prompt: 'האם הגובה השתנה לאורך ציר x?',
           presetId: 'constant',
           params: { c: c },
           options: [
@@ -430,11 +430,11 @@
       return shuffleQuestion({
         id: 'gen_1_step_' + Date.now(),
         concept: 'slope',
-        prompt: 'שאלה אקראית: איזו פונקציה יוצרת קפיצות מדרגה קבועות?',
+        prompt: 'איזו משפחת פונקציות מתאימה לצליל ששמעתם?',
         presetId: 'step',
         params: { a: pickRandom([0.75, 1]), k: pickRandom([-1, 0, 1]) },
         options: [
-          'פונקציית מדרגה ⌊x⌋',
+          'פונקציית מדרגה מהצורה a⌊x⌋ + k',
           'פונקציה קווית רציפה',
           'פרבולה חלקה',
           'פונקציה מעריכית'
@@ -453,7 +453,7 @@
         return shuffleQuestion({
           id: 'gen_2_q_' + Date.now(),
           concept: 'vertex',
-          prompt: 'שאלה אקראית: איפה נמצא קודקוד הפרבולה והאם הוא מינימום או מקסימום?',
+          prompt: 'איזה תיאור מתאים לשינוי בכיוון הצליל?',
           presetId: 'quadratic',
           params: { a: sign * 0.3, p: p, k: sign > 0 ? -2 : 2 },
           options: [
@@ -469,7 +469,7 @@
       return shuffleQuestion({
         id: 'gen_2_a_' + Date.now(),
         concept: 'corner',
-        prompt: 'שאלה אקראית: האם זו פנייה חלקה (פרבולה) או שפיץ חד (ערך מוחלט)?',
+        prompt: 'האם זו פנייה חלקה (פרבולה) או שפיץ חד (ערך מוחלט)?',
         presetId: 'abs',
         params: { a: sign * 0.85, p: p, k: sign > 0 ? -2 : 2 },
         options: [
@@ -490,7 +490,7 @@
       return shuffleQuestion({
         id: 'gen_3_sin_' + Date.now(),
         concept: 'domain',
-        prompt: 'שאלה אקראית: איזו פונקציה מחזורית רכה מתנגנת?',
+        prompt: 'איזו משפחת פונקציות מתאימה לצליל ששמעתם?',
         presetId: 'sine',
         params: { A: pickRandom([2, 3]), w: w, k: 0 },
         options: [
@@ -507,7 +507,7 @@
       return shuffleQuestion({
         id: 'gen_3_exp_' + Date.now(),
         concept: 'domain',
-        prompt: 'שאלה אקראית: התחלה שקטה ושטוחה ואז המראה מואצת — מי זו?',
+        prompt: 'איזו משפחת פונקציות מתאימה לצליל ששמעתם?',
         presetId: 'exp',
         params: { a: 1, b: pickRandom([1.35, 1.5]), k: -1 },
         options: [
@@ -524,7 +524,7 @@
       return shuffleQuestion({
         id: 'gen_3_ln_' + Date.now(),
         concept: 'domain',
-        prompt: 'שאלה אקראית: דממה בחצי השמאלי ואז עלייה שמאטה בהדרגה:',
+        prompt: 'איזו משפחת פונקציות מתאימה לצליל ששמעתם?',
         presetId: 'ln',
         params: { a: pickRandom([1.8, 2.2]), k: 0 },
         options: [
@@ -540,7 +540,7 @@
     return shuffleQuestion({
       id: 'gen_3_wig_' + Date.now(),
       concept: 'domain',
-      prompt: 'שאלה אקראית: תנודות שנדחסות ומתכווצות לאפס סביב x = 0:',
+      prompt: 'איזו משפחת פונקציות מתאימה לצליל ששמעתם?',
       presetId: 'wiggle',
       params: { a: 1, w: pickRandom([5, 7, 9]) },
       options: [

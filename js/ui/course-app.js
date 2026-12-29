@@ -3,6 +3,7 @@
 
   const NS = root.SoundMath;
   const audio = NS.audio;
+  const Studio = NS.Studio;
   const $ = NS.UI.$;
   const X_MIN = -6;
   const X_MAX = 6;
@@ -58,7 +59,7 @@
       scaffoldsFaded: false,
       fadedLayerBackup: null,
       hintCountedThisStep: false,
-      onAudioObserved: null,
+      onSample: null, onAudioObserved: null,
       onAudioCompleted: null
     }
   };
@@ -76,6 +77,7 @@
 
   function stopAllAudio() {
     state.step.isPlaying = false;
+    state.step.paused = false;
     if (NS.FreeLab) NS.FreeLab.stop();
     audio.stopAll();
     const stage = $('courseStage');
@@ -86,8 +88,10 @@
   function applyTheme(theme) {
     state.theme = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', state.theme);
+    document.querySelector('meta[name="theme-color"]').content=state.theme==='dark'?'#0b0c13':'#f6f7fb';
     const btn = $('btnThemeToggle');
-    if (btn) btn.textContent = state.theme === 'dark' ? '☀️ בהיר' : '🌙 כהה';
+    Studio.label(btn, state.theme === 'dark' ? 'sun' : 'moon', state.theme === 'dark' ? 'מעבר למצב בהיר' : 'מעבר למצב כהה');
+    Studio.paintRibbon();
   }
 
   function hideDragHint() {
@@ -133,7 +137,7 @@
   function saveExitTicket(lessonId, data) {
     if (!state.exitTickets || typeof state.exitTickets !== 'object') state.exitTickets = {};
     state.exitTickets[lessonId] = data;
-    NS.Storage.saveProgress(state);
+    return NS.Storage.saveProgress(state);
   }
 
   function renderLessonObjectives(lesson, expandDefault) {
@@ -177,37 +181,32 @@
   }
 
   function syncPlayLabels() {
-    const bp = $('btnCoursePlay');
-    const st = state.warmupActive ? { type: 'quiz' } : getCurrentStep();
-    if (bp) {
-      if (state.step.predictionLocked) {
-        bp.disabled = true;
-        bp.textContent = '🔒 נחשו קודם כדי להאזין';
-      } else {
-        bp.disabled = false;
-        if (state.step.isPlaying && (state.step.playWhich === 'A' || (st.type === 'duet_listen' && state.step.playWhich === 'duet'))) bp.textContent = '⏸ השהה';
-        else if (st.type === 'duet_listen') bp.textContent = '▶ האזן לדואט';
-        else if (st.type === 'pairs') bp.textContent = '▶ האזן ל-A';
-        else if (st.type === 'tune') bp.textContent = '▶ האזן ליעד';
-        else if (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'final_exam') bp.textContent = '▶ האזן לצליל המסתורי';
-        else bp.textContent = '▶ האזן לפונקציה';
-      }
-    }
-    const pb = $('btnCoursePlayB');
-    if (pb) {
-      if (st.type === 'tune') pb.textContent = state.step.isPlaying && state.step.playWhich === 'yours' ? '⏸ עצור' : '▶ האזן לכיוון שלך';
-      else pb.textContent = state.step.isPlaying && state.step.playWhich === 'B' ? '⏸ עצור B' : '▶ האזן ל-B';
-    }
-    const pd = $('btnCoursePlayDuet');
-    if (pd) {
-      pd.textContent = state.step.isPlaying && state.step.playWhich === 'duet' ? '⏸ עצור דואט' : '▶ השווה בדואט';
-    }
+    const cs=state.step;
+    const st=state.warmupActive ? {type:'quiz'} : getCurrentStep();
+    const duet=st.type==='duet_listen';
+    const pair=st.type==='pairs';
+    const tune=st.type==='tune';
+    const playing = id => cs.isPlaying && cs.playWhich===id;
+    const main=$('btnCoursePlay');
+    main.disabled=cs.predictionLocked;
+    $('btnCourseReset').disabled=cs.predictionLocked;
+    $('courseStage').classList.toggle('locked',!!cs.predictionLocked);
+    $('focusHint').hidden=!cs.predictionLocked;
+    const action=cs.predictionLocked?'בחרו תחזית כדי להאזין':tune?'האזנה ליעד':duet?'האזנה לדואט':pair?'האזנה לקטע A':'ניגון';
+    const on=playing(duet?'duet':'A');
+    Studio.label(main,on?'pause':'play',on?'השהיה':action,pair?'A':tune?'יעד':'');
+    const other=playing(tune?'yours':'B');
+    Studio.label($('btnCoursePlayB'),other?'pause':'play',other?'השהיה':tune?'האזנה לכיוון שלכם':'האזנה לקטע B',tune?'שלי':'B');
+    Studio.label($('btnCoursePlayDuet'),playing('duet')?'pause':'play',playing('duet')?'השהיה':'השוואה בדואט','דואט');
+    const check=document.querySelector('.listen-check');
+    if(check)check.innerHTML=Studio.icon(on?'pause':'headset')+(on?'השהיה':cs.paused?'המשך האזנה':'האזינו ובדקו');
+    $('btnGraphGrid').hidden=(state.warmupActive||['quiz','sketch_quiz','pairs','final_exam'].includes(st.type))&&!cs.revealed;
   }
 
   function updateHeaderProgress() {
     const pct = Math.min(100, Math.round((Object.keys(state.completedSteps).length / Math.max(1, NS.getTotalSteps())) * 100));
     $('headerLessonProgress').textContent = 'שיעור ' + state.lessonId + ' מתוך ' + NS.COURSE_LESSONS.length;
-    $('headerStepProgress').textContent = pct + '% הושלם';
+    $('headerStepProgress').textContent = pct + '% מהקורס הושלמו';
     $('headerProgressBar').style.width = pct + '%';
   }
 
@@ -224,7 +223,8 @@
       wNode.innerHTML =
         '<span class="step-num">' + (wDone ? '✓' : '↺') + '</span>' +
         '<span>חימום</span>';
-      wNode.title = 'חימום אחזור מרווח משיעורים קודמים';
+      if(state.warmupActive)wNode.setAttribute('aria-current','step');
+      wNode.title = 'חזרה משולבת משיעורים קודמים';
       wNode.addEventListener('click', function () { startLessonWarmup(lesson.id); });
       box.appendChild(wNode);
 
@@ -243,6 +243,8 @@
         '<span class="step-num">' + (done ? '✓' : (idx + 1)) + '</span>' +
         '<span>' + cleanLabel + '</span>';
       node.title = st.title;
+      node.setAttribute('aria-label','שלב '+(idx+1)+' · '+cleanLabel+(done?' · הושלם':''));
+      if(!state.warmupActive&&idx===state.stepIdx)node.setAttribute('aria-current','step');
       node.addEventListener('click', function () { goToLessonStep(state.lessonId, idx); });
       box.appendChild(node);
 
@@ -255,14 +257,29 @@
     });
   }
 
+  function firstMissing() {
+    for (const lesson of NS.COURSE_LESSONS) {
+      const idx = lesson.steps.findIndex(function (st, i) {
+        return st.type !== 'graduation' && !state.completedSteps[lesson.id + ':' + i];
+      });
+      if (idx !== -1) return { lessonId: lesson.id, stepIdx: idx };
+    }
+    return null;
+  }
+
   function markStepDone() {
+    const review = $('lessonReview');
+    if (review.childElementCount) review.hidden = false;
     state.completedSteps[state.lessonId + ':' + state.stepIdx] = true;
     const lesson = getCurrentLesson();
     if (lesson.steps.every(function (_, idx) { return !!state.completedSteps[state.lessonId + ':' + idx]; })) {
       state.completedLessons[state.lessonId] = true;
     }
     const nextBtn = $('btnNextStep');
-    if (nextBtn) nextBtn.classList.add('ready');
+    if (nextBtn) {
+      nextBtn.classList.add('ready');
+      nextBtn.textContent = state.stepIdx === lesson.steps.length - 1 ? 'לשיעור ' + (state.lessonId + 1) + ' ←' : 'המשך לשלב הבא ←';
+    }
     NS.Storage.saveProgress(state);
     updateHeaderProgress();
     renderStepPills();
@@ -289,12 +306,13 @@
   function refreshPianoHits() {
     const cs = state.step;
     if (typeof cs.activePianoY === 'number' && cs.fnA) {
-      cs.pianoHits = NS.findHorizontalHits(cs.fnA, cs.activePianoY, X_MIN, X_MAX);
+      const constant = cs.presetId === 'constant';
+      cs.pianoHits = constant ? [] : NS.findHorizontalHits(cs.fnA, cs.activePianoY, X_MIN, X_MAX);
       const info = NS.yToNoteInfo(cs.activePianoY, cs.scaleMode);
       const el = $('coursePianoStatus');
       el.style.display = 'inline-flex';
-      const txt = cs.pianoHits.length ? cs.pianoHits.map(function (p) { return NS.formatSignedLTR(p.x, 2); }).join(', ') : 'אין פתרון';
-      el.innerHTML = '🎹 ' + info.hebrew + ' (<bdi dir="ltr">y=' + NS.formatSignedLTR(cs.activePianoY, 0) + '</bdi>) · <bdi dir="ltr">x: ' + txt + '</bdi>';
+      const txt = constant && cs.fnA(0) === cs.activePianoY ? 'כל ערך של x' : cs.pianoHits.length ? cs.pianoHits.map(function (p) { return NS.formatSignedLTR(p.x, 2); }).join(', ') : 'אין פתרון';
+      el.innerHTML = '' + info.hebrew + ' (<bdi dir="ltr">y=' + NS.formatSignedLTR(cs.activePianoY, 0) + '</bdi>) · <bdi dir="ltr">x: ' + txt + '</bdi>';
     } else {
       cs.pianoHits = [];
       $('coursePianoStatus').style.display = 'none';
@@ -325,19 +343,26 @@
       return;
     }
     $('cTelY').textContent = NS.formatSignedLTR(y, 2);
-    $('cTelNote').textContent = NS.isInAudibleViewport(y, 6.25) ? NS.yToNoteInfo(y, state.step.scaleMode).hebrew : 'מחוץ לגרף';
+    $('cTelNote').textContent = NS.viewportGainFactor(y) > 0 ? NS.yToNoteInfo(y, state.step.scaleMode).hebrew : 'מוגדר, מחוץ לטווח השמע';
     const dInfo = NS.analyzeDerivative(fn, x);
-    if (dInfo.kind === 'corner') $('cTelSlope').textContent = '⚡ שפיץ חד (אין שיפוע יחיד)';
+    if (fn === state.step.fnA && getCurrentStep().presetId === 'wiggle' && x === 0) $('cTelSlope').textContent = 'אין נגזרת באפס';
+    else if (dInfo.kind === 'corner') $('cTelSlope').textContent = 'שפיץ חד (אין שיפוע יחיד)';
     else if (dInfo.kind === 'jump' || dInfo.kind === 'undefined') $('cTelSlope').textContent = '—';
     else {
-      const dir = dInfo.slope > 0.06 ? '↗ עולה' : dInfo.slope < -0.06 ? '↘ יורדת' : '→ קבועה';
+      const dir = dInfo.slope >= 0.005 ? '↗ חיובי' : dInfo.slope <= -0.005 ? '↘ שלילי' : 'אפס בקירוב';
       $('cTelSlope').innerHTML = dir + ' <span class="ltr-math">(' + NS.formatSignedLTR(dInfo.slope, 2) + ')</span>';
     }
   }
 
-  function shouldAutoCompleteOnNext(st, cs) {
-    if (state.warmupActive) return false;
-    if (st.predict && !cs.predictionRevealed) return false;
+  function completedPlayback(st, cs) {
+    if (state.warmupActive || !cs.traced) return false;
+    if (st.type === 'explore_gallery') {
+      cs.visited.add(cs.galleryIdx);
+      const btn = $('stepControls').querySelectorAll('.gallery-btn')[cs.galleryIdx];
+      if (btn) btn.classList.add('heard');
+      if (cs.visited.size < st.items.length) return false;
+    }
+    if (st.predict) return false;
     if (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'tune' || st.type === 'final_exam') {
       return false;
     }
@@ -348,8 +373,12 @@
   function syncViewPanels() {
     $('courseView').classList.toggle('active', state.view === 'course');
     $('freeLabView').classList.toggle('active', state.view === 'free');
+    if (state.view === 'course') document.querySelector('.player-row').appendChild(document.querySelector('.volume'));
     $('headerProgressWrap').style.visibility = state.view === 'course' ? 'visible' : 'hidden';
-    $('btnToggleFreeLab').textContent = state.view === 'course' ? '🧪 מעבדה חופשית' : '← חזרה לקורס';
+    $('btnToggleFreeLab').setAttribute('aria-current',state.view === 'free' ? 'page':'false');
+    $('btnCourseTab').setAttribute('aria-current',state.view === 'course' ? 'page':'false');
+    if(document.body.classList.contains('graph-only')) $('btnGraphFocus').click();
+    window.scrollTo(0,0);
     setTimeout(function () {
       if (courseRenderer) courseRenderer.resize();
       if (NS.FreeLab) NS.FreeLab.resize();
@@ -385,6 +414,11 @@
       checkMission: checkMission,
       refreshPianoHits: refreshPianoHits,
       markStepDone: markStepDone,
+      allActivitiesDone: function () { return !firstMissing() && state.lastExamTotal > 0; },
+      resumeFirstMissing: function () {
+        const next = firstMissing() || { lessonId: 8, stepIdx: 1 };
+        goToLessonStep(next.lessonId, next.stepIdx);
+      },
       stopAllAudio: stopAllAudio,
       syncPlayLabels: syncPlayLabels,
       goToLessonStep: goToLessonStep,
@@ -422,17 +456,21 @@
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       answered: false, revealed: false, missionDone: false, userSketch: [],
-      activePianoY: null, pianoHits: [], fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
+      activePianoY: null, pianoHits: [], keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       predictionLocked: false, predictionRevealed: false, scaffoldsFaded: false, fadedLayerBackup: null,
-      hintCountedThisStep: false, onAudioObserved: null, onAudioCompleted: null, warmupDuet: false
+      hintCountedThisStep: false, onSample: null, onAudioObserved: null, onAudioCompleted: null, warmupDuet: false
     });
 
-    $('lessonEyebrow').textContent = unit.title + ' · ' + unit.grade + ' · שיעור ' + lesson.id + ' מתוך ' + NS.COURSE_LESSONS.length;
+    Studio.lesson(lesson,unit);
     $('lessonBadge').textContent = lesson.badge;
     $('lessonTitle').textContent = lesson.title;
-    renderLessonObjectives(lesson, true);
+    renderLessonObjectives(lesson, false);
 
-    $('stepHeading').textContent = '🔄 חימום אחזור משולב — לפני שמתחילים את שיעור ' + lesson.id;
+    $('lessonCard').classList.remove('predicting', 'has-prediction', 'is-summary');
+    $('lessonCard').dataset.step='warmup';
+    $('lessonReview').replaceChildren();
+    $('lessonReview').hidden = true;
+    $('stepHeading').textContent = 'חזרה משולבת — לפני שמתחילים את שיעור ' + lesson.id;
     $('stepInstruction').textContent = 'שתי שאלות קצרות משיעורים קודמים לחיזוק הזיכרון לטווח ארוך לפני הנושא החדש.';
     $('coursePianoStatus').style.display = 'none';
     $('courseSketchBar').style.display = 'none';
@@ -458,6 +496,8 @@
     renderStepPills();
     updateHeaderProgress();
     syncPlayLabels();
+    if (window.scrollY > 80) window.scrollTo(0, 0);
+    if(document.body.classList.contains('graph-only'))$('btnGraphFocus').click();
     setTimeout(function () { if (courseRenderer) courseRenderer.resize(); }, 20);
   }
 
@@ -525,7 +565,7 @@
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       answered: false, revealed: false, missionDone: false, userSketch: [],
-      activePianoY: null, pianoHits: [], fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
+      activePianoY: null, pianoHits: [], keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       scaleMode: cfg.scaleMode || 'continuous',
       playMode: cfg.playMode || 'continuous',
       layers: fadedLayers,
@@ -534,7 +574,7 @@
       hintCountedThisStep: false,
       predictionLocked: false,
       predictionRevealed: false,
-      onAudioObserved: null,
+      onSample: null, onAudioObserved: null,
       onAudioCompleted: null,
       warmupDuet: false
     });
@@ -545,10 +585,18 @@
     audio.earconsEnabled = cfg.earcons !== false;
     audio.metronomeEnabled = !!cfg.metronome;
 
-    $('lessonEyebrow').textContent = unit.title + ' · ' + unit.grade + ' · שיעור ' + lesson.id + ' מתוך ' + NS.COURSE_LESSONS.length;
+    Studio.lesson(lesson,unit);
     $('lessonBadge').textContent = lesson.badge;
     $('lessonTitle').textContent = lesson.title;
-    renderLessonObjectives(lesson, state.stepIdx === 0);
+    renderLessonObjectives(lesson, false);
+    card.dataset.step=st.type;
+    card.classList.toggle('predicting', !!st.predict);
+    card.classList.toggle('has-prediction', !!st.predict);
+    card.classList.toggle('is-summary', st.type === 'graduation');
+    if (st.predict) hideDragHint();
+    const review = $('lessonReview');
+    review.replaceChildren();
+    review.hidden = true;
 
     $('stepHeading').textContent = st.title;
     $('stepInstruction').textContent = st.instruction;
@@ -562,8 +610,8 @@
     $('courseReadout').style.display = (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'final_exam') ? 'none' : 'flex';
 
     if (st.missionText) {
-      $('missionBanner').style.display = 'flex';
-      $('missionText').textContent = '🎯 משימה קצרה: ' + st.missionText;
+      $('missionBanner').style.display = st.predict ? 'none' : 'flex';
+      $('missionText').textContent = 'משימה קצרה: ' + st.missionText;
       $('missionBanner').classList.remove('done');
       $('missionStatus').textContent = 'בביצוע';
       $('missionStatus').className = 'badge';
@@ -580,20 +628,32 @@
 
     // Lesson Summary + Exit Ticket on final step of Lessons 1–7
     if (Array.isArray(lesson.keyPoints) && lesson.keyPoints.length > 0 && state.stepIdx === lesson.steps.length - 1 && NS.UI.createExitTicket) {
-      ctrl.appendChild(NS.UI.createExitTicket(lesson, state.exitTickets && state.exitTickets[lesson.id], function (data) {
-        saveExitTicket(lesson.id, data);
+      NS.Transfer.addInvitation(review, lesson.id);
+      review.appendChild(NS.UI.createExitTicket(lesson, state.exitTickets && state.exitTickets[lesson.id], function (data) {
+        return saveExitTicket(lesson.id, data);
       }));
     }
 
     $('btnPrevStep').disabled = (state.lessonId === 1 && state.stepIdx === 0);
     const isLast = (state.lessonId === NS.COURSE_LESSONS.length && state.stepIdx === lesson.steps.length - 1);
-    $('btnNextStep').style.display = isLast ? 'none' : 'inline-flex';
-    $('btnNextStep').textContent = state.stepIdx === lesson.steps.length - 1 ? 'לשיעור ' + (state.lessonId + 1) + ' ←' : 'המשך לשלב הבא ←';
+    $('btnNextStep').style.display = isLast || st.type === 'final_exam' ? 'none' : 'inline-flex';
+    $('btnNextStep').textContent = !state.completedSteps[state.lessonId + ':' + state.stepIdx]
+      ? 'דילוג לשלב הבא ←'
+      : state.stepIdx === lesson.steps.length - 1 ? 'לשיעור ' + (state.lessonId + 1) + ' ←' : 'המשך לשלב הבא ←';
 
     renderStepPills();
     updateHeaderProgress();
     syncPlayLabels();
+    if (window.scrollY > 80) window.scrollTo(0, 0);
+    if(document.body.classList.contains('graph-only'))$('btnGraphFocus').click();
     setTimeout(function () { if (courseRenderer) courseRenderer.resize(); }, 20);
+  }
+
+  function closeMap(){
+    if(!$('mapModal').classList.contains('open'))return;
+    $('mapModal').classList.remove('open');
+    document.querySelectorAll('body > main, .app-header').forEach(el=>el.inert=false);
+    $('btnOpenMap').focus();
   }
 
   function openMapModal() {
@@ -614,7 +674,7 @@
           '<div style="font-size:0.74rem;color:var(--text-muted)">' + les.subtitle + '</div></div></div>' +
           '<span class="badge ltr-math" style="flex-shrink:0">' + les.badge + '</span>';
         btn.addEventListener('click', function () {
-          $('mapModal').classList.remove('open');
+          closeMap();
           state.view = 'course';
           syncViewPanels();
           enterLesson(les.id);
@@ -623,19 +683,30 @@
       });
       grid.appendChild(box);
     });
+    stopAllAudio();
     $('mapModal').classList.add('open');
+    document.querySelectorAll('body > main, .app-header').forEach(el=>el.inert=true);
+    $('btnCloseMap').focus();
   }
 
   function startCoursePlay(which) {
+    if (!state.warmupActive && getCurrentStep().type === 'graduation') return;
     if (state.step.predictionLocked) {
-      NS.UI.announce('בחרו קודם חיזוי בכרטיס למטה');
+      NS.UI.announce('בחרו קודם תחזית');
       return;
     }
     audio.ensureContext();
-    if (state.step.isPlaying && state.step.playWhich === which) { stopAllAudio(); return; }
+    if (state.step.isPlaying && state.step.playWhich === which) {
+      stopAllAudio();
+      state.step.paused=true;
+      syncPlayLabels();
+      return;
+    }
+    const resume=state.step.paused && state.step.playWhich===which;
+    if(state.step.onAudioObserved)state.step.onAudioObserved();
     stopAllAudio();
-    if (typeof state.step.onAudioObserved === 'function') state.step.onAudioObserved();
-    Object.assign(state.step, { playWhich: which, currentX: X_MIN, displayX: X_MIN, lastStepInt: -999, lastBeatInt: -999, isPlaying: true });
+    if(!resume) Object.assign(state.step,{currentX:X_MIN,displayX:X_MIN});
+    Object.assign(state.step, { playWhich: which, lastStepInt: -999, lastBeatInt: -999, isPlaying: true });
     const stage = $('courseStage');
     if (stage) stage.classList.add('is-playing');
     syncPlayLabels();
@@ -650,6 +721,7 @@
       const prevX = cs.currentX;
       cs.currentX += ((X_MAX - X_MIN) / 4.8) * dt;
       cs.traced = true;
+
 
       if (cs.currentX >= X_MAX) {
         if (cs.playMode === 'steps' && cs.lastStepInt < X_MAX) {
@@ -666,6 +738,8 @@
         if (stage) stage.classList.remove('is-playing');
         syncPlayLabels();
         if (typeof cs.onAudioCompleted === 'function') cs.onAudioCompleted();
+        if (cs.onSample) cs.onSample(cs.playWhich);
+        if (!state.warmupActive && !st.predict && completedPlayback(st, cs)) markStepDone();
       } else {
         const beatInt = Math.floor(cs.currentX);
         if (beatInt !== cs.lastBeatInt) { cs.lastBeatInt = beatInt; audio.playBeatPulse(beatInt); }
@@ -689,7 +763,7 @@
           const fn = cs.playWhich === 'yours' ? cs.yourFn : cs.fnB;
           const y = fn ? fn(cs.currentX) : NaN;
           audio.updateVoice(0, { active: false });
-          audio.updateVoice(1, { active: NS.isFiniteReal(y), y: y, x: cs.currentX, timbre: 'strings', level: 0.46 });
+          audio.updateVoice(1, { active: NS.isFiniteReal(y), y: y, x: cs.currentX, timbre: st.type === 'pairs' ? 'warm' : 'strings', level: st.type === 'pairs' ? 0.60 : 0.46 });
           if (NS.isFiniteReal(y)) liveFreq = NS.yToFrequency(y, cs.scaleMode);
         } else if (cs.playMode === 'steps' && cs.fnA) {
           audio.updateVoice(0, { active: false });
@@ -711,7 +785,7 @@
           audio.setAnchorActive(true);
           audio.updateVoice(0, { active: !disc && NS.isFiniteReal(yCurr), y: yCurr, x: cs.currentX, timbre: 'warm' });
           if (NS.isFiniteReal(yCurr)) liveFreq = NS.yToFrequency(yCurr, cs.scaleMode);
-          if (!disc && NS.isFiniteReal(yPrev) && NS.isFiniteReal(yCurr)) {
+          if ((state.warmupActive || st.type !== 'pairs') && !disc && NS.isFiniteReal(yPrev) && NS.isFiniteReal(yCurr)) {
             if ((yPrev < 0 && yCurr >= 0) || (yPrev > 0 && yCurr <= 0)) {
               audio.playEarcon('xIntercept', cs.currentX);
               courseRenderer.addRipple(cs.currentX, 0, '#22c55e');
@@ -737,13 +811,23 @@
 
     if ((state.warmupActive || st.type !== 'graduation') && courseRenderer) {
       const isBlind = (state.warmupActive || st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'final_exam') && !cs.revealed;
+      Studio.setTime((cs.currentX-X_MIN)/(X_MAX-X_MIN));
+      if ($('btnGraphGrid').hidden !== isBlind) $('btnGraphGrid').hidden=isBlind;
+      const sketch = isBlind && !state.warmupActive && st.type === 'sketch_quiz';
+      courseRenderer.options.allowBlindSketch=sketch;
+      $('courseStage').classList.toggle('sketching',sketch);
+      $('courseStage').classList.toggle('blind',isBlind);
+      $('courseStage').classList.toggle('piano-on',!!cs.layers.showPianoAxis && !isBlind && !cs.predictionLocked);
       courseRenderer.render({
+        showGrid: Studio.grid,
+        restingPoint: state.lessonId===1 && state.stepIdx===0 && !cs.traced && !cs.predictionRevealed && !state.warmupActive,
+        constantGuide: cs.presetId==='constant' && cs.params && !state.warmupActive?cs.params.c:null,
         blindMode: isBlind,
         blindSubtitle: (!state.warmupActive && st.type === 'pairs') ? 'האזינו ל-A ול-B והשוו ביניהם' : undefined,
         fnA: (!state.warmupActive && st.type === 'tune') ? (cs.revealed ? cs.fnA : null) : ((cs.revealed || !isBlind) ? cs.fnA : null),
         fnB: (!state.warmupActive && st.type === 'tune') ? cs.yourFn : ((cs.revealed || !isBlind) ? cs.fnB : null),
         keyPoints: isBlind ? null : cs.keyPoints,
-        intersections: isBlind ? null : cs.intersections,
+        intersections: isBlind || (st.predict && !cs.predictionRevealed) ? null : cs.intersections,
         currentX: cs.currentX,
         displayX: cs.displayX,
         stepSnap: cs.playMode === 'steps',
@@ -752,13 +836,13 @@
         liveFreq: liveFreq,
         time: now,
         userSketch: (!state.warmupActive && st.type === 'sketch_quiz') ? cs.userSketch : null,
-        revealFull: cs.revealed,
+        revealFull: cs.revealed || cs.predictionLocked || (!isBlind && !cs.traced),
         showFullPreview: cs.revealed || !isBlind,
-        showSteps: !isBlind && cs.layers.showSteps,
-        showSignZones: !isBlind && cs.layers.showSignZones,
+        showSteps: !isBlind && !cs.predictionLocked && cs.layers.showSteps,
+        showSignZones: !isBlind && !cs.predictionLocked && cs.layers.showSignZones,
         showTangent: !isBlind && cs.layers.showTangent,
-        showKeyPoints: !isBlind && cs.layers.showKeyPoints,
-        showPianoAxis: !isBlind && cs.layers.showPianoAxis,
+        showKeyPoints: !isBlind && !cs.predictionLocked && cs.layers.showKeyPoints,
+        showPianoAxis: !isBlind && !cs.predictionLocked && cs.layers.showPianoAxis,
         scaleMode: cs.scaleMode,
         activePianoY: cs.activePianoY,
         pianoHits: cs.pianoHits
@@ -775,6 +859,7 @@
   }
 
   function init() {
+    Studio.init();
     courseRenderer = new NS.GraphRenderer($('courseCanvas'), {
       allowBlindSketch: true,
       onSketchStart: function (x, y) { state.step.userSketch = [{ x: x, y: y }]; },
@@ -879,20 +964,34 @@
       onScrubEnd: function () { audio.stopAll(); }
     });
 
+    new ResizeObserver(()=>courseRenderer.resize()).observe($('courseCanvas').parentElement);
     $('btnOpenMap').addEventListener('click', openMapModal);
-    $('btnCloseMap').addEventListener('click', function () { $('mapModal').classList.remove('open'); });
-    $('mapModal').addEventListener('click', function (e) { if (e.target === $('mapModal')) $('mapModal').classList.remove('open'); });
+    $('btnCloseMap').addEventListener('click', closeMap);
+    $('mapModal').addEventListener('click', function (e) { if (e.target === $('mapModal')) closeMap(); });
     $('btnResetProgress').addEventListener('click', function () {
+      if (!window.confirm('למחוק את ההתקדמות, התרגול ללא שמע וכרטיסי היציאה בדפדפן הזה?')) return;
+      NS.Transfer.reset();
       Object.assign(state, NS.Storage.resetProgress());
-      $('mapModal').classList.remove('open');
+      closeMap();
+      state.view='course'; syncViewPanels();
       goToLessonStep(1, 0);
     });
     $('btnToggleFreeLab').addEventListener('click', function () {
       if (state.view === 'course') openFreeLab('lab');
-      else { stopAllAudio(); state.view = 'course'; syncViewPanels(); goToLessonStep(state.lessonId, state.stepIdx); }
+      else NS.FreeLab.setSubMode('lab');
+    });
+    $('btnCourseTab').addEventListener('click', function () {
+      if(state.view==='free')$('btnBackToCourse').click();
+      else window.scrollTo(0,0);
     });
     $('btnBackToCourse').addEventListener('click', function () {
-      stopAllAudio(); state.view = 'course'; syncViewPanels(); goToLessonStep(state.lessonId, state.stepIdx);
+      stopAllAudio(); state.view = 'course'; syncViewPanels();
+      const cfg=(state.warmupActive?state.step.warmupItems[state.step.warmupIdx]:getCurrentStep()).config||{};
+      audio.setScaleMode(state.step.scaleMode);
+      audio.setAnchorEnabled(!!cfg.anchor);
+      audio.earconsEnabled=cfg.earcons!==false;
+      audio.metronomeEnabled=!!cfg.metronome;
+      audio.signTimbreEnabled=cfg.signTimbre!==false;
     });
     $('btnThemeToggle').addEventListener('click', function () {
       const next = state.theme === 'dark' ? 'light' : 'dark';
@@ -901,7 +1000,7 @@
     });
 
     $('btnCoursePlay').addEventListener('click', function () {
-      startCoursePlay(getCurrentStep().type === 'duet_listen' ? 'duet' : 'A');
+      startCoursePlay(!state.warmupActive && getCurrentStep().type === 'duet_listen' ? 'duet' : 'A');
     });
     $('btnCoursePlayB').addEventListener('click', function () {
       startCoursePlay(getCurrentStep().type === 'tune' ? 'yours' : 'B');
@@ -933,8 +1032,6 @@
         finishWarmup(true);
         return;
       }
-      const st = getCurrentStep();
-      if (shouldAutoCompleteOnNext(st, state.step)) markStepDone();
       const lesson = getCurrentLesson();
       if (state.stepIdx < lesson.steps.length - 1) goToLessonStep(state.lessonId, state.stepIdx + 1);
       else if (state.lessonId < NS.COURSE_LESSONS.length) enterLesson(state.lessonId + 1);
@@ -942,6 +1039,12 @@
 
     const objBtn = $('btnToggleObjectives');
     if (objBtn) {
+      const closeObjectives = () => {
+        if (objBtn.getAttribute('aria-expanded')==='true') objBtn.click();
+      };
+      document.addEventListener('pointerdown',e=>{if(!e.target.closest('.objectives-bar'))closeObjectives()});
+      document.addEventListener('focusin',e=>{if(!e.target.closest('.objectives-bar'))closeObjectives()});
+      objBtn.addEventListener('keydown',e=>{if(e.key==='Escape')closeObjectives()});
       objBtn.addEventListener('click', function () {
         const bar = $('lessonObjectivesBar');
         state.objectivesCollapsed = !state.objectivesCollapsed;
@@ -964,12 +1067,14 @@
     });
 
     window.addEventListener('keydown', function (e) {
+      if (document.querySelector('dialog[open]') || e.defaultPrevented) return;
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.key === 'Escape') {
-        $('mapModal').classList.remove('open');
+        closeMap();
         return;
       }
       if ($('mapModal').classList.contains('open')) return;
+      if (e.code === 'Space' && e.target.closest('button, a, summary')) return;
       if (e.code === 'Space') {
         e.preventDefault();
         if (state.view === 'course') $('btnCoursePlay').click();
@@ -1033,6 +1138,7 @@
     delete loaded.hasExplicitHashStep;
     Object.assign(state, loaded);
     NS.FreeLab.init();
+    NS.Transfer.init(stopAllAudio, function () { return state.lessonId; });
     if (!hasExplicitHashStep && state.stepIdx === 0) enterLesson(state.lessonId);
     else goToLessonStep(state.lessonId, state.stepIdx);
     requestAnimationFrame(tick);

@@ -42,7 +42,7 @@
       filter: filter,
       panner: panner,
       gain: gain,
-      timbre: defaultTimbre || 'warm',
+      timbre: null, // Let applyTimbre initialize both waveform and filter on first use.
       active: false,
       currentFreq: NS.C4_HZ
     };
@@ -205,7 +205,7 @@
     // Separate pitch contour from y-sign with Fletcher-Munson laptop speaker compensation:
     // y >= 0 -> bright open filter, no sub-octave
     // y < 0  -> warmer cutoff (1050 Hz for clarity on small speakers) + subtle sub-octave + mild loudness boost
-    const isNegative = opts.y < -0.02;
+    const isNegative = opts.y < 0;
     let bassBoost = 1;
     if (this.signTimbreEnabled) {
       const baseCut = voice.timbre === 'strings' ? 2100 : voice.timbre === 'marimba' ? 2600 : 2800;
@@ -239,7 +239,7 @@
     const scaleToUse = o.forceScaleMode || this.scaleMode;
     const freq = NS.yToFrequency(y, scaleToUse);
     const duration = typeof o.duration === 'number' ? o.duration : 0.36;
-    const isNegative = y < -0.02;
+    const isNegative = y < 0;
     const bassBoost = (this.signTimbreEnabled && isNegative) ? (1 + Math.min(0.35, Math.max(0, -y) * 0.075)) : 1;
 
     const osc = this.ctx.createOscillator();

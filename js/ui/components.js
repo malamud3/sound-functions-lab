@@ -40,13 +40,17 @@
 
     const input = document.createElement('input');
     input.type = 'range';
+    input.setAttribute('aria-label', sl.label);
     input.min = sl.min;
     input.max = sl.max;
     input.step = sl.step;
     input.value = val;
     input.style.accentColor = sl.color;
-    input.setAttribute('aria-label', sl.label);
+    input.style.setProperty('--slider-ink', sl.color);
+    const fillSlider=()=>input.style.setProperty('--amount',100*(Number(input.value)-sl.min)/(sl.max-sl.min)+'%');
+    fillSlider();
     input.addEventListener('input', function () {
+      fillSlider();
       const num = parseFloat(input.value);
       paramsObj[sl.key] = num;
       valSpan.textContent = NS.formatSignedLTR(num, 2);
@@ -58,7 +62,7 @@
     return row;
   }
 
-  function buildMiniTable(fn, xs, onRowClick) {
+  function buildMiniTable(fn, xs, onRowClick, showMagnitude) {
     const box = document.createElement('div');
     box.className = 'sub-card';
     box.innerHTML = '<div style="font-size:0.8rem;font-weight:800;margin-bottom:6px;color:var(--text-muted)">טבלת ערכים והפרשים <bdi dir="ltr">Δy</bdi></div>';
@@ -67,6 +71,11 @@
     tbl.className = 'val-table';
     tbl.innerHTML = '<thead><tr><th><bdi dir="ltr">x</bdi></th><th><bdi dir="ltr">f(x)</bdi></th><th><bdi dir="ltr">Δy</bdi></th></tr></thead>';
 
+    if (showMagnitude) {
+      const th = document.createElement('th');
+      th.innerHTML = '<bdi dir="ltr">|Δy|</bdi>';
+      tbl.tHead.rows[0].appendChild(th);
+    }
     const tbody = document.createElement('tbody');
     const values = xs || [-2, -1, 0, 1, 2, 3];
 
@@ -84,6 +93,19 @@
         '<td><bdi dir="ltr">' + (NS.isFiniteReal(y) ? NS.formatSignedLTR(y, 2) : '—') + '</bdi></td>' +
         '<td class="' + dyCls + '"><bdi dir="ltr">' + dyTxt + '</bdi></td>';
 
+      if (showMagnitude) {
+        const mag = tr.insertCell();
+        mag.dir = 'ltr';
+        mag.textContent = NS.isFiniteReal(dy) ? NS.formatSignedLTR(Math.abs(dy), 2) : '—';
+      }
+      tr.tabIndex = 0;
+      tr.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.code === 'Space') {
+          e.preventDefault();
+          e.stopPropagation();
+          tr.click();
+        }
+      });
       tr.addEventListener('click', function () {
         if (onRowClick) onRowClick(x, y);
       });
@@ -143,133 +165,88 @@
    * Locks listening until the student commits to a hypothesis, then compares prediction vs outcome.
    */
   function createPredictionCard(predictCfg, callbacks) {
-    const cb = callbacks || {};
     const wrap = document.createElement('div');
     wrap.className = 'sub-card poe-card';
-
-    const head = document.createElement('div');
-    head.className = 'poe-head';
-    const badge = document.createElement('span');
-    badge.className = 'poe-step-badge';
-    badge.textContent = '🔮 חיזוי לפני האזנה (שלב 1 מתוך 3)';
-    head.appendChild(badge);
-    wrap.appendChild(head);
-
-    const qText = document.createElement('p');
-    qText.style.cssText = 'margin:0 0 10px;font-weight:800;font-size:0.92rem';
-    qText.textContent = predictCfg.question;
-    wrap.appendChild(qText);
-
-    const buttons = [];
-    let chosenIdx = null;
-    let listened = false;
-    let revealed = false;
-
-    const status = document.createElement('div');
-    status.className = 'poe-status';
-    status.style.display = 'none';
-
-    const compareBtn = document.createElement('button');
-    compareBtn.type = 'button';
-    compareBtn.className = 'btn-secondary';
-    compareBtn.style.cssText = 'display:none;margin-top:8px';
-    compareBtn.textContent = 'האזנתי — השוו מול החיזוי שלי';
-
-    const fb = document.createElement('div');
-    fb.className = 'insight-box insight-math';
-    fb.style.cssText = 'display:none;margin-top:10px';
-
-    function reveal() {
-      if (revealed || chosenIdx === null) return;
-      revealed = true;
-      const isCorrect = chosenIdx === predictCfg.correctIndex;
-      badge.textContent = isCorrect ? '✅ שלב 3 מתוך 3 · החיזוי התממש!' : '⚡ שלב 3 מתוך 3 · הפתעה מלמדת!';
-      buttons.forEach(function (el, i) {
-        const keyBadge = el.querySelector('.choice-key');
-        el.classList.remove('poe-selected');
-        if (i === predictCfg.correctIndex) {
-          el.classList.add('correct');
-          if (keyBadge) keyBadge.textContent = '✓';
-        } else if (i === chosenIdx) {
-          el.classList.add('wrong');
-          if (keyBadge) keyBadge.textContent = '✕';
+    const icon = NS.Studio.icon;
+    const special = predictCfg.options[0] === 'צליל קבוע ויציב';
+    wrap.innerHTML = '<div class="poe-head"><span class="idea-icon">'+icon('idea')+'</span>לפני ההאזנה</div>' +
+      '<h3 class="question"></h3><div class="predictions"></div>' +
+      '<div class="poe-status" role="status" hidden></div>'+
+      '<button class="listen-check btn-primary" type="button">'+icon('headset')+'האזינו ובדקו</button>'+
+      '<div class="insight-box" role="status" hidden></div>';
+    wrap.querySelector('.question').textContent=predictCfg.question;
+    const fb=wrap.querySelector('.insight-box');
+    const status=wrap.querySelector('.poe-status');
+    const check=wrap.querySelector('.listen-check');
+    let chosen=-1, frozen=false, revealed=false;
+    const buttons=predictCfg.options.map(function(text,idx) {
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='choice-btn';
+      b.setAttribute('aria-pressed','false');
+      b.innerHTML='<span class="choice-key" aria-hidden="true"></span><span class="choice-text"></span>';
+      b.querySelector('.choice-text').textContent=text;
+      if (special) {
+        const line=['M3 14H50','M3 23 50 5','M3 5 50 23'][idx];
+        b.insertAdjacentHTML('beforeend','<svg aria-hidden="true" class="tiny-plot" width="54" height="28" viewBox="0 0 54 28"><path d="'+line+'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>');
+      }
+      b.onclick=function(){
+        if(frozen||revealed)return;
+        chosen=idx;
+        status.hidden=true;
+        buttons.forEach((other,j)=>{
+          other.classList.toggle('poe-selected',idx===j);
+          other.setAttribute('aria-pressed',String(idx===j));
+        });
+        callbacks.onPredict(idx);
+        if (matchMedia('(max-width:900px)').matches && check.getBoundingClientRect().bottom > innerHeight) {
+          check.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+        }
+        announce('התחזית נבחרה. אפשר להאזין.');
+      };
+      wrap.querySelector('.predictions').append(b);
+      return b;
+    });
+    check.onclick=function(){
+      if(chosen<0){
+        status.textContent='בחרו תחילה תשובה אחת כדי לבדוק את התחזית.';
+        status.hidden=false;
+        buttons[0].focus();
+        return;
+      }
+      $('btnCoursePlay').click();
+    };
+    function markListened() {
+      if (frozen || chosen<0) return;
+      frozen=true;
+      buttons.forEach(b=>b.disabled=true);
+    }
+    function reveal(){
+      if (revealed || chosen<0)return;
+      markListened();
+      revealed=true;
+      const ok=chosen===predictCfg.correctIndex;
+      buttons.forEach((b,i)=>{
+        b.classList.remove('poe-selected');
+        if(i===predictCfg.correctIndex||i===chosen) {
+          const right=i===predictCfg.correctIndex;
+          b.classList.add(right?'correct':'wrong');
+          b.firstElementChild.innerHTML=icon(right?'check':'close');
         }
       });
-      status.style.display = 'none';
-      compareBtn.style.display = 'none';
-      fb.style.display = 'block';
-      if (isCorrect) {
-        fb.innerHTML =
-          '<div class="insight-heading">✅ שלב 3 · החיזוי התממש!</div>' +
-          '<div>' + predictCfg.reveal + '</div>';
-      } else {
-        fb.innerHTML =
-          '<div class="insight-heading">⚡ שלב 3 · הפתעה מלמדת!</div>' +
-          '<div>שיערתם: ״' + predictCfg.options[chosenIdx] + '״ — ובפועל: ' + predictCfg.reveal + '</div>';
-      }
-      announce(isCorrect ? 'החיזוי שלך התממש' : 'התוצאה שונה מהחיזוי — ראו הסבר');
-      if (cb.onReveal) cb.onReveal(isCorrect);
-    }
-
-    function markListened() {
-      listened = true;
-      if (chosenIdx !== null && !revealed) {
-        compareBtn.disabled = false;
-        compareBtn.classList.add('active');
-        status.textContent = '🎧 שלב 2 מתוך 3: האזנתם! בסיום הנגינה (או בלחיצה למטה) נשווה מול החיזוי.';
+      wrap.querySelector('.poe-head').innerHTML='<span class="idea-icon">'+icon('sound')+'</span>אחרי ההאזנה';
+      const actionBox=check.getBoundingClientRect();
+      const actionVisible=actionBox.top>=0 && actionBox.bottom<=innerHeight;
+      check.hidden=true;
+      status.hidden=true;
+      fb.innerHTML='<div class="insight-heading">'+(ok?'התחזית שלכם התאימה':'מה היה שונה מהתחזית?')+'</div>'+predictCfg.reveal;
+      fb.hidden=false;
+      callbacks.onReveal(ok);
+      if(actionVisible && !document.body.classList.contains('graph-only') && matchMedia('(max-width:900px)').matches){
+        fb.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
       }
     }
-
-    compareBtn.addEventListener('click', function () {
-      if (chosenIdx === null || revealed) return;
-      reveal();
-    });
-
-    predictCfg.options.forEach(function (text, idx) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'choice-btn choice-btn-compact';
-
-      const key = document.createElement('span');
-      key.className = 'choice-key';
-      key.setAttribute('aria-hidden', 'true');
-      key.textContent = HEBREW_LETTERS[idx] || String(idx + 1);
-
-      const label = document.createElement('span');
-      label.textContent = text;
-
-      btn.appendChild(key);
-      btn.appendChild(label);
-
-      btn.addEventListener('click', function () {
-        if (chosenIdx !== null) return;
-        chosenIdx = idx;
-        buttons.forEach(function (el, i) {
-          el.disabled = true;
-          if (i === idx) el.classList.add('poe-selected');
-        });
-        badge.textContent = '🎧 שלב 2 מתוך 3 · עכשיו האזינו!';
-        status.style.display = 'block';
-        status.textContent = '🎧 שלב 2 מתוך 3: לחצו על ״האזן״ למעלה והקשיבו!';
-        compareBtn.style.display = 'inline-flex';
-        compareBtn.disabled = !listened;
-        announce('החיזוי נשמר. לחצו על כפתור ההאזנה כדי לבדוק');
-        if (cb.onPredict) cb.onPredict(idx);
-      });
-
-      buttons.push(btn);
-      wrap.appendChild(btn);
-    });
-
-    wrap.appendChild(status);
-    wrap.appendChild(compareBtn);
-    wrap.appendChild(fb);
-
-    return {
-      el: wrap,
-      markListened: markListened,
-      reveal: reveal
-    };
+    return {el:wrap,markListened:markListened,reveal:reveal};
   }
 
   /**
@@ -303,34 +280,36 @@
 
       confLabel = document.createElement('span');
       confLabel.className = 'conf-label';
-      confLabel.textContent = '🧭 כמה אתם בטוחים?';
+      confLabel.textContent = 'כמה אתם בטוחים?';
       confBar.appendChild(confLabel);
 
       const confBtnsWrap = document.createElement('div');
       confBtnsWrap.className = 'conf-btns';
 
       const levels = [
-        { level: 1, text: '🎲 ניחוש' },
-        { level: 2, text: '🙂 די בטוח' },
-        { level: 3, text: '🎯 בטוח מאוד' }
+        { level: 1, text: 'ניחוש' },
+        { level: 2, text: 'די בטוח' },
+        { level: 3, text: 'בטוח מאוד' }
       ];
 
       levels.forEach(function (lv) {
         const cb = document.createElement('button');
         cb.type = 'button';
         cb.className = 'conf-btn';
+        cb.setAttribute('aria-pressed','false');
         cb.textContent = lv.text;
         cb.addEventListener('click', function () {
           if (revealed) return;
           confidenceLevel = lv.level;
           confButtons.forEach(function (el, i) {
             el.classList.toggle('active', levels[i].level === lv.level);
+            el.setAttribute('aria-pressed', String(levels[i].level === lv.level));
           });
           confBar.classList.remove('needs-pick');
           if (pendingChoice !== null) {
             commitReveal(pendingChoice);
           } else {
-            confLabel.textContent = '🧭 ביטחון נבחר — עכשיו בחרו תשובה:';
+            confLabel.textContent = 'ביטחון נבחר — עכשיו בחרו תשובה:';
           }
         });
         confButtons.push(cb);
@@ -364,7 +343,7 @@
 
       const heading = document.createElement('div');
       heading.className = 'self-explain-heading';
-      heading.textContent = '🧠 הסבר-עצמי: איזה עיקרון מתמטי מסביר את זה?';
+      heading.textContent = 'איזה נימוק מתמטי מתאים לתוצאה?';
       seHost.appendChild(heading);
 
       const seBtns = [];
@@ -403,8 +382,8 @@
           seConfirm.style.display = 'block';
           seConfirm.style.color = seOk ? 'var(--success)' : 'var(--text-secondary)';
           seConfirm.textContent = seOk
-            ? '✅ נימוק מדויק! קשרתם את השמיעה לעיקרון המתמטי.'
-            : '💡 העיקרון המדויק מסומן בירוק — כדאי לזכור אותו לשאלה הבאה.';
+            ? 'נימוק מדויק! קשרתם את השמיעה לעיקרון המתמטי.'
+            : 'העיקרון המדויק מסומן בירוק — כדאי לזכור אותו לשאלה הבאה.';
           if (cfg.onSelfExplain) cfg.onSelfExplain(seOk);
           if (cfg.onComplete) cfg.onComplete();
         });
@@ -423,7 +402,7 @@
 
       confButtons.forEach(function (el) { el.disabled = true; });
       if (confBar) confBar.classList.remove('needs-pick');
-      if (confLabel && requireConf) confLabel.textContent = '🧭 רמת ביטחון שנרשמה:';
+      if (confLabel && requireConf) confLabel.textContent = 'רמת ביטחון שנרשמה:';
 
       choiceButtons.forEach(function (el, i) {
         el.disabled = true;
@@ -445,16 +424,16 @@
 
       if (ok) {
         fb.innerHTML =
-          '<div class="insight-heading">✅ מדויק!</div>' +
+          '<div class="insight-heading">מדויק!</div>' +
           '<div>' + cfg.explanation + '</div>';
       } else if (specificWrong) {
         fb.innerHTML =
-          '<div class="insight-heading">🔍 למה התשובה שבחרת אינה מתאימה:</div>' +
+          '<div class="insight-heading">למה התשובה שבחרת אינה מתאימה:</div>' +
           '<div>' + specificWrong + '</div>' +
-          '<div class="feedback-part"><strong>💡 העיקרון המדויק:</strong> ' + cfg.explanation + '</div>';
+          '<div class="feedback-part"><strong>העיקרון המדויק:</strong> ' + cfg.explanation + '</div>';
       } else {
         fb.innerHTML =
-          '<div class="insight-heading">💡 ההסבר:</div>' +
+          '<div class="insight-heading">ההסבר:</div>' +
           '<div>' + cfg.explanation + '</div>';
       }
 
@@ -516,7 +495,7 @@
 
     const kpTitle = document.createElement('div');
     kpTitle.style.cssText = 'font-size:0.88rem;font-weight:800;color:var(--text-primary)';
-    kpTitle.textContent = '📌 סיכום השיעור ב-3 נקודות מפתח:';
+    kpTitle.textContent = 'סיכום השיעור ב-3 נקודות מפתח:';
     card.appendChild(kpTitle);
 
     const ul = document.createElement('ul');
@@ -530,7 +509,7 @@
 
     const prompt = document.createElement('div');
     prompt.style.cssText = 'font-size:0.86rem;font-weight:800;color:var(--text-primary);margin-top:4px';
-    prompt.textContent = '🎟️ כרטיס יציאה: מה התובנה המרכזית שאתם לוקחים מהשיעור?';
+    prompt.textContent = 'מה גיליתם? בחרו נושא או כתבו דוגמה. הכרטיס נשמר בדפדפן הזה, ללא בדיקה אוטומטית. הימנעו מפרטים אישיים.';
     card.appendChild(prompt);
 
     const presets = [
@@ -567,7 +546,8 @@
     input.type = 'text';
     input.className = 'expr-input';
     input.maxLength = 140;
-    input.placeholder = 'או כתבו במילים שלכם (אופציונלי)...';
+    input.placeholder = 'למשל, בדקתי שתי נקודות וגיליתי ש…';
+    input.setAttribute('aria-label', 'הסבר במילים שלכם, ללא פרטים אישיים');
     input.value = (savedTicket && savedTicket.note) ? savedTicket.note : '';
 
     const saveBtn = document.createElement('button');
@@ -580,15 +560,22 @@
     statusBadge.textContent = '✓ נשמר';
     statusBadge.style.display = savedTicket ? 'inline-flex' : 'none';
 
+    input.addEventListener('input', function () { statusBadge.style.display = 'none'; });
+    chipsRow.addEventListener('click', function () { statusBadge.style.display = 'none'; });
     saveBtn.addEventListener('click', function () {
       const note = input.value.trim();
       if (!selectedChip && !note) {
-        selectedChip = presets[0];
-        chipBtns[0].classList.add('active');
+        input.focus();
+        input.placeholder = 'בחרו נושא או כתבו תובנה לפני שמירה';
+        announce(input.placeholder);
+        return;
       }
-      if (onSave) {
-        onSave({ chip: selectedChip, note: note, savedAt: Date.now() });
+      if (onSave && !onSave({ chip: selectedChip, note: note, savedAt: Date.now() })) {
+        statusBadge.textContent = 'לא ניתן לשמור בדפדפן הזה';
+        statusBadge.style.display = 'inline-flex';
+        return;
       }
+      statusBadge.textContent = '✓ נשמר';
       statusBadge.style.display = 'inline-flex';
       announce('כרטיס היציאה נשמר');
     });

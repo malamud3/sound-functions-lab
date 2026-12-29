@@ -2,11 +2,10 @@
   'use strict';
 
   const NS = (root.SoundMath = root.SoundMath || {});
-  const STORAGE_KEY = 'soundFunctionsCourse_v1';
-  const THEME_KEY = 'soundFunctionsTheme_v1';
+  const STORAGE_KEY = 'soundFunctionsCourse_trial_v2';
+  const THEME_KEY = 'soundFunctionsTheme_studio';
 
   const CONCEPT_IDS = ['sign', 'direction', 'slope', 'system', 'vertex', 'corner', 'domain'];
-  const CONFIDENCE_EXPECTED = { 1: 33, 2: 67, 3: 95 };
 
   function createDefaultAnalytics() {
     const concepts = {};
@@ -49,39 +48,6 @@
       base.hintsUsed = Math.max(0, raw.hintsUsed);
     }
     return base;
-  }
-
-  function computeCalibration(confidenceArr) {
-    if (!Array.isArray(confidenceArr) || confidenceArr.length < 2) {
-      return {
-        status: 'insufficient',
-        count: Array.isArray(confidenceArr) ? confidenceArr.length : 0,
-        meanConfidence: null,
-        meanAccuracy: null,
-        diff: 0
-      };
-    }
-    let sumExpected = 0;
-    let correctCount = 0;
-    for (let i = 0; i < confidenceArr.length; i++) {
-      const entry = confidenceArr[i];
-      sumExpected += CONFIDENCE_EXPECTED[entry.level] || 67;
-      if (entry.correct) correctCount++;
-    }
-    const n = confidenceArr.length;
-    const meanConfidence = Math.round(sumExpected / n);
-    const meanAccuracy = Math.round((correctCount / n) * 100);
-    const diff = meanConfidence - meanAccuracy;
-    let status = 'calibrated';
-    if (diff > 15) status = 'overconfident';
-    else if (diff < -15) status = 'underconfident';
-    return {
-      status: status,
-      count: n,
-      meanConfidence: meanConfidence,
-      meanAccuracy: meanAccuracy,
-      diff: diff
-    };
   }
 
   function loadProgress(totalLessons) {
@@ -160,8 +126,9 @@
         lastExamTotal: typeof progress.lastExamTotal === 'number' ? progress.lastExamTotal : null,
         analytics: mergeAnalytics(progress.analytics)
       }));
+      return true;
     } catch (_) {
-      // Ignore storage quota errors
+      return false;
     }
   }
 
@@ -188,7 +155,7 @@
       const t = localStorage.getItem(THEME_KEY);
       if (t === 'light' || t === 'dark') return t;
     } catch (_) {}
-    return 'dark';
+    return 'light';
   }
 
   function saveTheme(theme) {
@@ -201,7 +168,6 @@
     STORAGE_KEY: STORAGE_KEY,
     THEME_KEY: THEME_KEY,
     createDefaultAnalytics: createDefaultAnalytics,
-    computeCalibration: computeCalibration,
     loadProgress: loadProgress,
     saveProgress: saveProgress,
     resetProgress: resetProgress,

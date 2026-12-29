@@ -41,9 +41,9 @@
 
   function syncPlayLabels() {
     const fp = $('btnFreePlay');
-    if (fp) fp.textContent = labState.isPlaying ? '⏸ השהה' : '▶ נגן';
+    if (fp) NS.Studio.label(fp,labState.isPlaying?'pause':'play',labState.isPlaying?'השהיה':'ניגון',labState.isPlaying?'השהיה':'ניגון');
     const rp = $('btnFreeReelPlay');
-    if (rp) rp.textContent = reelState.isPlaying ? '⏸ השהה מסע' : '▶ התחל מסע רציף';
+    if (rp) NS.Studio.label(rp,reelState.isPlaying?'pause':'play',reelState.isPlaying?'השהיה':'ניגון רציף',reelState.isPlaying?'השהיה':'ניגון רציף');
   }
 
   function stop() {
@@ -79,7 +79,8 @@
     const yNow = labState.fn(x);
     el.innerHTML =
       '<bdi dir="ltr">x = ' + NS.formatSignedLTR(x, 2) +
-      ' · y = ' + (NS.isFiniteReal(yNow) ? NS.formatSignedLTR(yNow, 2) : '—') + '</bdi>';
+      ' · y = ' + (NS.isFiniteReal(yNow) ? NS.formatSignedLTR(yNow, 2) : '—') + '</bdi>' +
+      (!NS.isFiniteReal(yNow) ? ' · לא מוגדר' : NS.viewportGainFactor(yNow) === 0 ? ' · מוגדר, מחוץ לטווח השמע' : '');
   }
 
   function refreshLabPianoHits() {
@@ -146,6 +147,16 @@
     });
   }
 
+  // Schematic family shapes, kept separate from the graph of the chosen parameters.
+  const swatches = {
+    constant:'M2 12h28',linear_inc:'M2 21 30 3',linear_dec:'M2 3 30 21',
+    step:'M2 20h7v-6h7V8h7V2h7',quadratic:'M3 2Q16 40 29 2',abs:'M2 3 16 21 30 3',
+    cubic:'M3 22C9 1 23 23 29 2',sine:'M1 13Q8-5 16 12T31 11',
+    exp:'M2 21C22 21 25 15 29 2',ln:'M3 22C5 6 15 5 30 2',
+    reciprocal:'M2 14Q12 14 13 22M19 2Q19 10 30 10',
+    tan:'M3 22C6 7 26 17 29 2',wiggle:'M1 4Q6 20 10 9L13 14 15 11 16 12 17 11 19 14 22 9Q26 20 31 4',
+    custom:'M4 20l2-6L19 1l5 5L11 19l-7 1ZM16 4l5 5M16 21h13'
+  };
   function renderPresetList() {
     const box = $('freePresetList');
     box.innerHTML = '';
@@ -154,7 +165,11 @@
     NS.PRESETS.forEach(function (p) {
       const b = document.createElement('button');
       b.className = 'preset-btn' + (p.id === labState.presetId ? ' active' : '');
-      b.innerHTML = '<span class="preset-name">' + p.name + '</span><span class="preset-eq-mini ltr-math">' + p.shortLabel + '</span>';
+      const icon='<svg aria-hidden="true" viewBox="0 0 32 24" width="31" height="24"><path d="'+swatches[p.id]+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+      const shortName={step:'מדרגה',quadratic:'פרבולה',cubic:'פולינום ממעלה 3',reciprocal:'היפרבולה'}[p.id]||p.name;
+      b.innerHTML=icon+'<span class="preset-caption"><span class="preset-name">'+shortName+'</span><span class="preset-eq-mini">'+p.shortLabel+'</span></span>';
+      b.title=p.name;
+      b.setAttribute('aria-pressed', String(p.id === labState.presetId));
       b.addEventListener('click', function () {
         stop();
         NS.audio.stopAll();
@@ -165,8 +180,13 @@
         labState.traced = false;
         labState.activePianoY = null;
         labState.pianoHits = [];
-        list.querySelectorAll('.preset-btn').forEach(function (el) { el.classList.remove('active'); });
+        list.querySelectorAll('.preset-btn').forEach(function (el) { el.classList.remove('active'); el.setAttribute('aria-pressed','false'); });
         b.classList.add('active');
+        b.setAttribute('aria-pressed','true');
+        if (list.scrollWidth > list.clientWidth) {
+          const rect=b.getBoundingClientRect(), box=list.getBoundingClientRect();
+          list.scrollBy({left:rect.x+rect.width/2-box.x-box.width/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        }
         rebuildLab();
       });
       list.appendChild(b);
@@ -202,7 +222,9 @@
     pl.items.forEach(function (it, i) {
       const b = document.createElement('button');
       b.className = 'reel-dot' + (i === reelState.index ? ' active' : '');
-      b.textContent = (i + 1) + '. ' + NS.getPresetById(it.presetId).name;
+      b.title = (i + 1) + '. ' + NS.getPresetById(it.presetId).name;
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-current',i===reelState.index?'step':'false');
       b.addEventListener('click', function () {
         NS.audio.ensureContext();
         loadReel(i);
@@ -221,6 +243,7 @@
     $('freeSubReel').style.display = activeSub === 'reel' ? 'block' : 'none';
     $('btnFreeModeLab').classList.toggle('active', activeSub === 'lab');
     $('btnFreeModeReel').classList.toggle('active', activeSub === 'reel');
+    document.querySelector('.lab-sound').appendChild(document.querySelector('.volume'));
     if (activeSub === 'lab') {
       syncAudioToLab();
     } else {
@@ -317,6 +340,8 @@
 
       freeRenderer.render({
         fnA: labState.fn,
+        revealFull: !labState.traced,
+        constantGuide: labState.presetId==='constant'?labState.params.c:null,
         keyPoints: labState.keyPoints,
         currentX: labState.currentX,
         displayX: labState.displayX,
@@ -496,6 +521,16 @@
       syncPlayLabels();
     });
 
+    const switches=document.querySelectorAll('.chip-toggle,.seg-btn');
+    switches.forEach(btn=>{
+      const reflect=()=>btn.setAttribute('aria-pressed',String(btn.classList.contains('active')));
+      new MutationObserver(reflect).observe(btn,{attributes:true,attributeFilter:['class']});
+      reflect();
+    });
+    NS.Studio.label($('btnFreeReelPrev'),'right','הפונקציה הקודמת');
+    NS.Studio.label($('btnFreeReelNext'),'left','הפונקציה הבאה');
+    new ResizeObserver(()=>freeRenderer.resize()).observe($('freeCanvas').parentElement);
+    new ResizeObserver(()=>freeReelRenderer.resize()).observe($('freeReelCanvas').parentElement);
     renderPresetList();
     rebuildLab();
     loadReel(0);

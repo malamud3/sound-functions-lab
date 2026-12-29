@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-theme="dark">
+<html lang="he" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>צלילי הפונקציות — קורס אינטראקטיבי מקצה לקצה</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2042%2042%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2321bdff%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%235c42f0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ac75ff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2242%22%20height%3D%2242%22%20rx%3D%2213%22%20fill%3D%22url%28%23a%29%22/%3E%3Cpath%20stroke%3D%22white%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20d%3D%22M8.5%2020v3m5-8v12m5-18v24m5-19v14m5-17v18m5-11v6%22/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#f6f7fb" />
+  <title>צלילי הפונקציות · הסטודיו</title>
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/course.css" />
@@ -11,106 +13,105 @@
 <body>
   <div id="srAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Minimal, distraction-free Course Header -->
   <header class="app-header">
     <div class="course-header-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">♪</div>
-        <div>
-          <h1 class="brand-title">צלילי הפונקציות</h1>
-          <p class="brand-sub">קורס אינטראקטיבי מקצה לקצה · כיתות ז׳–ט׳</p>
-        </div>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 42 42" fill="none"><g stroke="currentColor" stroke-width="3.1" stroke-linecap="round">
+            <path d="M8.5 20v3m5-8v12m5-18v24m5-19v14m5-17v18m5-11v6"/></g></svg>
+        </span>
+        <h1 class="brand-title">צלילי הפונקציות</h1>
       </div>
-
-      <div class="progress-center" id="headerProgressWrap">
-        <div class="progress-meta">
-          <span id="headerLessonProgress">שיעור 1 מתוך 8</span>
-          <span id="headerStepProgress">0% הושלם</span>
-        </div>
-        <div class="course-progress-track">
-          <div class="course-progress-fill" id="headerProgressBar"></div>
-        </div>
-      </div>
-
+      <nav class="main-tabs" aria-label="ניווט ראשי">
+        <button id="btnCourseTab" aria-current="page"><i data-icon="book"></i>קורס מודרך</button>
+        <button id="btnToggleFreeLab"><i data-icon="sliders"></i>מעבדה חופשית</button>
+        <button id="btnTransfer"><i data-icon="pencil"></i><span id="transferLabel">תרגול ללא שמע</span></button>
+      </nav>
       <div class="header-actions">
-        <button class="icon-btn" id="btnOpenMap">🗺️ מפת הקורס</button>
-        <button class="icon-btn" id="btnToggleFreeLab">🧪 מעבדה חופשית</button>
-        <button class="icon-btn" id="btnThemeToggle" title="מעבר בין אולפן כהה למקרן בהיר">☀️ בהיר</button>
+        <button class="map-trigger" aria-label="מפת הקורס" id="btnOpenMap" aria-haspopup="dialog"><i data-icon="map"></i>מפת הקורס</button>
+        <button class="symbol" id="btnThemeToggle" title="מצב כהה" aria-label="מצב כהה"><i data-icon="moon"></i></button>
       </div>
     </div>
   </header>
-
-  <!-- ==================== VIEW 1: GUIDED COURSE ==================== -->
+  <div class="aura" aria-hidden="true"><canvas id="ribbon"></canvas></div>
   <main id="courseView" class="view-panel active">
     <div class="course-shell">
       <article class="lesson-card" id="lessonCard">
-        <div class="lesson-top-meta">
-          <span class="lesson-eyebrow" id="lessonEyebrow">יחידה א׳ · שיעור 1 מתוך 8</span>
-          <span class="badge ltr-math" id="lessonBadge">f(x) = c</span>
+        <div class="intro">
+          <div class="lesson-top-meta">
+            <span id="headerLessonProgress">שיעור 1 מתוך 8</span>
+            <span id="lessonEyebrow"></span>
+          </div>
+          <h2 class="lesson-main-title" id="lessonTitle" tabindex="-1"></h2>
+          <p id="lessonIntro"></p>
+          <span id="lessonBadge" class="sr-only ltr-math"></span>
         </div>
-        <div class="lesson-title-row">
-          <h2 class="lesson-main-title" id="lessonTitle">כותרת השיעור</h2>
+        <div class="lesson-route">
+          <nav class="step-pills" id="stepPills" aria-label="שלבי השיעור"></nav>
+          <div class="objectives-bar collapsed" id="lessonObjectivesBar">
+            <button type="button" class="objectives-toggle" aria-label="מטרות השיעור" id="btnToggleObjectives" aria-expanded="false" aria-controls="lessonObjectivesList">
+              <i data-icon="target"></i>מטרות השיעור<i data-icon="down"></i>
+            </button>
+            <ul class="objectives-list" id="lessonObjectivesList"></ul>
+          </div>
         </div>
-
-        <!-- Lesson Learning Objectives (Advance Organizer) -->
-        <div class="objectives-bar" id="lessonObjectivesBar" style="display:none">
-          <button type="button" class="objectives-toggle" id="btnToggleObjectives" aria-expanded="true">
-            <span class="objectives-title">🎯 מטרות השיעור — בסוף השיעור תוכלו:</span>
-            <span class="objectives-chevron" id="objectivesChevron">▾</span>
-          </button>
-          <ul class="objectives-list" id="lessonObjectivesList"></ul>
-        </div>
-
-        <!-- Connected numbered Stepper -->
-        <nav class="step-pills" id="stepPills" aria-label="שלבי השיעור"></nav>
-
-        <!-- Current Step Headline & Clear Instruction -->
         <div id="stepHeaderWrap" class="step-animate">
           <h3 class="step-heading" id="stepHeading"></h3>
           <p class="step-instruction" id="stepInstruction"></p>
         </div>
-
         <!-- Optional Micro-Mission Banner -->
         <div class="mission-banner" id="missionBanner" style="display:none">
           <span id="missionText"></span>
           <span class="badge" id="missionStatus">בביצוע</span>
         </div>
 
-        <!-- Clean MathMotion Interactive Stage -->
-        <section class="course-stage" id="courseStage">
+        <div class="activity-layout">
+        <section class="course-stage" id="courseStage" aria-label="גרף ונגן">
           <div class="course-stage-head">
-            <div style="display:flex;align-items:center;gap:12px">
-              <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div style="display:flex;flex-direction:column;gap:2px">
-                <div class="eq-display eq-display-sm ltr-math" id="stageEqA"></div>
-                <div class="eq-sub ltr-math" id="stageEqB" style="display:none"></div>
-              </div>
+            <div class="equations">
+              <div class="eq-display eq-display-sm" dir="ltr" id="stageEqA"></div>
+              <div class="eq-sub" dir="ltr" id="stageEqB" style="display:none"></div>
             </div>
-            <span class="piano-status-pill" id="coursePianoStatus" style="display:none"></span>
+            <div class="plot-tools">
+              <button class="symbol" id="btnGraphGrid" aria-label="הסתרת רשת" title="הסתרת רשת" aria-pressed="true"><i data-icon="grid"></i></button>
+              <button class="symbol" id="btnGraphFocus" aria-label="הגדלת הגרף" title="הגדלת הגרף" aria-pressed="false"><i data-icon="expand"></i></button>
+            </div>
           </div>
-
+          <span class="piano-status-pill" id="coursePianoStatus" style="display:none"></span>
           <div class="course-canvas-wrap">
-            <canvas id="courseCanvas" aria-label="גרף אינטראקטיבי לשיעור"></canvas>
-            <div class="canvas-drag-hint" id="canvasDragHint">↔ גררו על הגרף לנגינה ידנית</div>
+            <canvas id="courseCanvas" role="img" aria-label="גרף אינטראקטיבי לשיעור"></canvas>
+            <div class="canvas-drag-hint" id="canvasDragHint"><i data-icon="move"></i>גררו על הגרף כדי לנגן</div>
           </div>
 
           <div class="sketch-toolbar" id="courseSketchBar" style="display:none">
-            <span>✏️ ציירו על הווילון הקולי את מסלול הצליל ששמעתם לפני החשיפה</span>
-            <button class="btn-secondary" id="btnCourseClearSketch" style="min-height:30px;padding:3px 10px;font-size:0.74rem">נקה שרבוט</button>
+            <span>שרטטו את מסלול הצליל ששמעתם</span>
+            <button class="btn-secondary" id="btnCourseClearSketch" style="min-height:30px;padding:3px 10px;font-size:0.74rem">ניקוי השרטוט</button>
           </div>
 
+          <div id="focusHint" hidden>חזרו לשיעור ובחרו תחזית כדי להאזין.</div>
           <div class="course-stage-bar">
-            <div class="transport-group">
-              <button class="btn-primary" id="btnCoursePlay">▶ האזן לפונקציה</button>
-              <button class="btn-secondary" id="btnCoursePlayB" style="display:none">▶ האזן ל-B</button>
-              <button class="btn-secondary" id="btnCoursePlayDuet" style="display:none">🎶 השווה בדואט</button>
-              <button class="btn-secondary" id="btnCourseReset" style="display:none">↺ התחלה</button>
+            <div class="player-row" dir="ltr">
+              <div class="transport-group" id="playGroup">
+                <button class="player-main" id="btnCoursePlay" title="ניגון"></button>
+                <button class="player-main" id="btnCoursePlayB" style="display:none"></button>
+                <button class="player-main" id="btnCoursePlayDuet" style="display:none"></button>
+              </div>
+              <button class="symbol" id="btnCourseReset" title="חזרה להתחלה" aria-label="חזרה להתחלה"><i data-icon="replay"></i></button>
+              <div class="sound-progress" aria-hidden="true"><svg id="timeWave" viewBox="0 0 560 36" preserveAspectRatio="none"></svg></div>
+              <span class="time-readout" dir="ltr"><span id="timeNow">0:00</span> / <span id="timeEnd">0:05</span></span>
+              <div class="volume">
+                <button class="symbol" id="btnVolume" aria-controls="volumePanel" aria-label="עוצמת הקול" title="עוצמת הקול" aria-expanded="false"><i data-icon="volume"></i></button>
+                <div class="volume-box" id="volumePanel" hidden>
+                  <button class="symbol" id="btnMute" aria-label="השתקה" title="השתקה"><i data-icon="volume"></i></button>
+                  <input type="range" dir="ltr" min="0" max="100" id="courseVolume" aria-label="עוצמת הקול" value="55" />
+                </div>
+              </div>
             </div>
             <div class="course-readout" id="courseReadout">
               <span class="readout-pill"><bdi dir="ltr">x = <strong id="cTelX">-6</strong></bdi></span>
               <span class="readout-pill"><bdi dir="ltr">y = <strong id="cTelY">0</strong></bdi></span>
               <span class="readout-pill">תו: <strong id="cTelNote">דו4</strong></span>
-              <span class="readout-pill" id="cTelSlopeWrap">קצב: <strong id="cTelSlope">—</strong></span>
+              <span class="readout-pill" id="cTelSlopeWrap">שיפוע מקומי <strong id="cTelSlope">—</strong></span>
             </div>
           </div>
         </section>
@@ -118,10 +119,16 @@
         <!-- Dynamic Step Controls (only what this step needs!) -->
         <div class="step-controls" id="stepControls"></div>
 
+        </div>
+        <section id="lessonReview" hidden></section>
         <!-- Prominent Linear Navigation Footer -->
         <footer class="lesson-footer">
-          <button class="btn-secondary" id="btnPrevStep">→ חזרה</button>
-          <button class="btn-primary nav-next-btn" id="btnNextStep">המשך לשלב הבא ←</button>
+          <button class="nav-prev" id="btnPrevStep"><i data-icon="right"></i>הקודם</button>
+          <div class="progress-center" id="headerProgressWrap">
+            <span id="headerStepProgress">0% הושלם</span>
+            <div class="course-progress-track"><div class="course-progress-fill" id="headerProgressBar"></div></div>
+          </div>
+          <button class="nav-next-btn" id="btnNextStep">המשך לשלב הבא</button>
         </footer>
       </article>
     </div>
@@ -130,22 +137,23 @@
   <!-- ==================== VIEW 2: FREE SANDBOX LAB ==================== -->
   <main id="freeLabView" class="view-panel">
     <div class="free-lab-shell">
-      <div class="free-lab-banner card">
-        <div>
-          <h2 style="margin:0;font-size:1.1rem">🧪 מעבדה חופשית ומסע הסרטון (למורה ולחקר פתוח)</h2>
-          <p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-muted)">כאן כל 14 הפונקציות, הקלדת נוסחאות חופשיות ומסע MathMotion פתוחים ללא מגבלה.</p>
+      <div class="intro lab-intro">
+        <div class="lesson-top-meta"><span>סטודיו לצליל ולמתמטיקה</span></div>
+        <h2 class="lesson-main-title">מעבדה חופשית</h2>
+        <p>בחרו פונקציה, שנו את ערכיה והקשיבו להבדל.</p>
+      </div>
+      <div class="lab-navigation">
+        <div class="seg-group">
+          <button class="seg-btn active" id="btnFreeModeLab"><i data-icon="sliders"></i>חקר חופשי</button>
+          <button class="seg-btn" id="btnFreeModeReel"><i data-icon="films"></i>מסע הפונקציות</button>
         </div>
-        <div class="transport-group">
-          <button class="btn-secondary active" id="btnFreeModeLab">🎧 חקר חופשי</button>
-          <button class="btn-secondary" id="btnFreeModeReel">🎬 מסע הסרטון (Reel)</button>
-          <button class="btn-primary" id="btnBackToCourse">← חזרה לקורס</button>
-        </div>
+        <div class="lab-sound"><button class="btn-secondary" aria-label="חזרה לקורס" id="btnBackToCourse">חזרה לקורס<i data-icon="left"></i></button></div>
       </div>
 
       <!-- Free Exploration Sub-panel -->
-      <div id="freeSubLab" class="lab-grid" style="grid-template-columns:250px minmax(0,1fr) 290px">
+      <div id="freeSubLab" class="lab-grid" >
         <aside class="card">
-          <h3 class="card-title">כל הפונקציות</h3>
+          <h3 class="card-title"><i data-icon="functions"></i>פונקציות</h3>
           <div id="freePresetList"></div>
         </aside>
 
@@ -174,7 +182,7 @@
           <div class="transport-bar">
             <div class="transport-group">
               <button class="btn-primary" id="btnFreePlay">▶ נגן</button>
-              <button class="btn-secondary" id="btnFreeSummary">🎵 תקציר 3 תווים</button>
+              <button class="btn-secondary" id="btnFreeSummary">תקציר 3 תווים</button>
               <div class="seg-group">
                 <button class="seg-btn active" data-freeplay="continuous">רציף</button>
                 <button class="seg-btn" data-freeplay="steps">מדרגות</button>
@@ -182,23 +190,26 @@
             </div>
             <span style="font-size:0.78rem;color:var(--text-muted)" id="freeReadout"></span>
           </div>
-          <div class="toggles-row">
-            <button class="chip-toggle active" data-freelayer="showKeyPoints">⭐ נקודות מפתח</button>
-            <button class="chip-toggle" data-freelayer="showSteps">📐 מדרגות</button>
-            <button class="chip-toggle" data-freelayer="showSignZones">🎨 סימן</button>
-            <button class="chip-toggle" data-freelayer="showTangent">📏 משיק/שפיץ</button>
-            <button class="chip-toggle" data-freelayer="showPianoAxis">🎹 קלידי y</button>
-            <button class="chip-toggle" data-freeaudio="metronome">🥁 מטרונום</button>
-            <button class="chip-toggle" data-freeaudio="anchor">⚓ ייחוס y=0</button>
-          </div>
+          <details class="lab-options" open>
+            <summary><i data-icon="sliders"></i>אפשרויות גרף וצליל<i data-icon="down"></i></summary>
+            <div class="toggles-row">
+            <button class="chip-toggle active" data-freelayer="showKeyPoints">נקודות מפתח</button>
+            <button class="chip-toggle" data-freelayer="showSteps">קווי מדרגה</button>
+            <button class="chip-toggle" data-freelayer="showSignZones">סימן</button>
+            <button class="chip-toggle" data-freelayer="showTangent">משיק/שפיץ</button>
+            <button class="chip-toggle" data-freelayer="showPianoAxis">קלידי y</button>
+            <button class="chip-toggle" data-freeaudio="metronome">מטרונום</button>
+            <button class="chip-toggle" data-freeaudio="anchor">ייחוס <bdi dir="ltr">y = 0</bdi></button>
+            </div>
+          </details>
         </section>
 
         <aside class="card">
-          <h3 class="card-title">פרמטרים / נוסחה</h3>
+          <h3 class="card-title"><i data-icon="sliders"></i>ערכי הפונקציה</h3>
           <div id="freeSliders" class="slider-list"></div>
           <div id="freeCustomBox" class="custom-expr-box" style="display:none">
             <div class="expr-input-row">
-              <input type="text" id="freeCustomInput" class="expr-input" value="x*sin(6/x)" />
+              <input type="text" id="freeCustomInput" aria-label="ביטוי מתמטי" class="expr-input" value="x*sin(6/x)" />
               <button class="btn-primary" id="btnFreeApplyCustom">הפעל</button>
             </div>
             <div class="expr-error" id="freeCustomError"></div>
@@ -241,16 +252,13 @@
   <!-- ==================== COURSE MAP MODAL ==================== -->
   <div class="modal-backdrop" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
     <div class="modal-panel">
-      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-subtle);padding-bottom:12px">
-        <div>
-          <h2 id="mapModalTitle" style="margin:0;font-size:1.2rem">🗺️ מפת הקורס — 4 יחידות, 8 שיעורים</h2>
-          <p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-muted)">אפשר לעקוב לפי הסדר או לקפוץ ישירות לכל שיעור המתאים לכיתה שלכם.</p>
-        </div>
-        <button class="icon-btn" id="btnCloseMap">✕ סגור</button>
+      <div class="map-header">
+        <div><h2 id="mapModalTitle">מפת הקורס</h2><p>ארבע יחידות לימוד · שמונה שיעורים</p></div>
+        <button class="symbol" id="btnCloseMap" aria-label="סגירה"><i data-icon="close"></i></button>
       </div>
       <div class="units-grid" id="mapUnitsGrid"></div>
       <div style="display:flex;justify-content:flex-end;margin-top:14px">
-        <button class="btn-secondary" id="btnResetProgress" style="font-size:0.78rem">↺ אפס התקדמות שמורה</button>
+        <button class="btn-secondary" id="btnResetProgress" style="font-size:0.78rem">איפוס התקדמות</button>
       </div>
     </div>
   </div>
@@ -266,6 +274,8 @@
   <script defer src="js/ui/components.js"></script>
   <script defer src="js/ui/step-renderers.js"></script>
   <script defer src="js/ui/free-lab.js"></script>
+  <script defer src="js/ui/transfer.js"></script>
+  <script defer src="js/ui/studio.js"></script>
   <script defer src="js/ui/course-app.js"></script>
 </body>
 </html>
