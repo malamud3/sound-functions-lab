@@ -869,9 +869,292 @@
     ctx.restore();
   };
 
+  function isolatePillMath(text) {
+    const raw = String(text);
+    if (!/[\u0590-\u05FF]/.test(raw) || raw.indexOf('\u2066') !== -1) return raw;
+    // Wrap each maximal contiguous math span (without splitting factored/compound equations)
+    const MATH_CHAR = '[A-Za-z0-9()\\[\\]|²³+\\-−*/^,=<>≠≤≥≈.Δ]';
+    const re = new RegExp(MATH_CHAR + '(?:[ \\t]*' + MATH_CHAR + ')*', 'g');
+    return raw.replace(re, function (match) {
+      return '\u2066' + match + '\u2069';
+    });
+  }
+
+  function rectOverlapsAny(box, placed, pad) {
+    const p = pad || 3;
+    for (let i = 0; i < placed.length; i++) {
+      const r = placed[i];
+      if (
+        box.x < r.x + r.w + p &&
+        box.x + box.w + p > r.x &&
+        box.y < r.y + r.h + p &&
+        box.y + box.h + p > r.y
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  GraphRenderer.prototype._drawPill = function (text, anchorX, anchorY, clipRect, opts, placedRects) {
+    if (!text) return null;
+    const o = opts || {};
+    const ctx = this.ctx;
+    const hasHebrew = /[\u0590-\u05FF]/.test(String(text));
+    const displayText = hasHebrew ? isolatePillMath(text) : String(text);
+
+    ctx.save();
+    ctx.font = o.font || '600 11px "Heebo Variable", system-ui, sans-serif';
+    ctx.direction = hasHebrew ? 'rtl' : 'ltr';
+    const padX = 7;
+    const pillH = 20;
+    const maxW = Math.max(60, clipRect.w - 16);
+    const metrics = ctx.measureText(displayText);
+    const textW = Math.min(metrics.width, maxW - padX * 2);
+    const pillW = textW + padX * 2;
+
+    const minX = clipRect.x + 6;
+    const maxX = Math.max(minX, clipRect.x + clipRect.w - pillW - 6);
+    const minY = clipRect.y + 6;
+    const maxY = Math.max(minY, clipRect.y + clipRect.h - pillH - 6);
+
+    const baseBoxX = o.align === 'right'
+      ? anchorX - pillW - (o.offsetX || 0)
+      : o.align === 'left'
+        ? anchorX + (o.offsetX || 0)
+        : anchorX - pillW * 0.5;
+    let baseBoxY = o.preferAbove ? (anchorY - pillH - (o.offsetY || 10)) : (anchorY + (o.offsetY || 0));
+    if (o.preferAbove && baseBoxY < minY) {
+      baseBoxY = anchorY + (o.offsetY || 10);
+    }
+
+    let boxX = NS.clamp(baseBoxX, minX, maxX);
+    let boxY = NS.clamp(baseBoxY, minY, maxY);
+
+    // Collision avoidance against previously placed pills inside the same frame
+    if (Array.isArray(placedRects)) {
+      if (placedRects.length) {
+        const stepY = pillH + 4;
+        const offsets = [
+          [0, 0],
+          [0, stepY],
+          [0, -stepY],
+          [0, stepY * 2],
+          [0, -stepY * 2],
+          [-Math.min(pillW * 0.65, 54), 0],
+          [Math.min(pillW * 0.65, 54), 0],
+          [-Math.min(pillW * 0.65, 54), stepY],
+          [Math.min(pillW * 0.65, 54), -stepY]
+        ];
+        for (let i = 0; i < offsets.length; i++) {
+          const cand = {
+            x: NS.clamp(baseBoxX + offsets[i][0], minX, maxX),
+            y: NS.clamp(baseBoxY + offsets[i][1], minY, maxY),
+            w: pillW,
+            h: pillH
+          };
+          if (!rectOverlapsAny(cand, placedRects, 3)) {
+            boxX = cand.x;
+            boxY = cand.y;
+            break;
+          }
+        }
+      }
+      placedRects.push({ x: boxX, y: boxY, w: pillW, h: pillH });
+    }
+
+    const r = 6;
+    ctx.fillStyle = o.bg || 'rgba(10, 14, 24, 0.88)';
+    ctx.strokeStyle = o.border || 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(boxX + r, boxY);
+    ctx.lineTo(boxX + pillW - r, boxY);
+    ctx.quadraticCurveTo(boxX + pillW, boxY, boxX + pillW, boxY + r);
+    ctx.lineTo(boxX + pillW, boxY + pillH - r);
+    ctx.quadraticCurveTo(boxX + pillW, boxY + pillH, boxX + pillW - r, boxY + pillH);
+    ctx.lineTo(boxX + r, boxY + pillH);
+    ctx.quadraticCurveTo(boxX, boxY + pillH, boxX, boxY + pillH - r);
+    ctx.lineTo(boxX, boxY + r);
+    ctx.quadraticCurveTo(boxX, boxY, boxX + r, boxY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = o.textColor || '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(displayText, boxX + pillW * 0.5, boxY + pillH * 0.5 + 0.5, maxW - padX * 2);
+    ctx.restore();
+    return { x: boxX, y: boxY, w: pillW, h: pillH };
+  };
+
+  GraphRenderer.prototype._drawExtraLineLabels = function (extraLines, clipRect, pal, placedRects) {
+    if (!Array.isArray(extraLines) || !extraLines.length) return;
+    const o = this.options;
+    for (let i = 0; i < extraLines.length; i++) {
+      const line = extraLines[i];
+      if (!line || typeof line.fn !== 'function' || !line.label) continue;
+      const color = line.color || pal.label;
+
+      // Sample right-to-left for a comfortable in-bounds anchor so labels stay visible
+      let anchorX = NaN;
+      let anchorY = NaN;
+      const candidates = [];
+      for (let s = 0; s <= 24; s++) {
+        candidates.push(o.xMax - (s / 24) * (o.xMax - o.xMin));
+      }
+      for (let c = 0; c < candidates.length; c++) {
+        const wx = candidates[c];
+        if (wx > o.xMax - 0.5 || wx < o.xMin + 0.5) continue;
+        const wy = line.fn(wx);
+        if (NS.isFiniteReal(wy) && wy >= o.yMin + 0.65 && wy <= o.yMax - 0.65) {
+          anchorX = this.worldToPxX(wx);
+          anchorY = this.worldToPxY(wy);
+          break;
+        }
+      }
+      if (!NS.isFiniteReal(anchorX)) {
+        anchorX = clipRect.x + clipRect.w - 60;
+        anchorY = clipRect.y + 24 + i * 24;
+      }
+
+      this._drawPill(line.label, anchorX, anchorY, clipRect, {
+        border: color,
+        textColor: color,
+        bg: 'rgba(6, 9, 16, 0.86)',
+        preferAbove: true,
+        offsetY: 8
+      }, placedRects);
+    }
+  };
+
+  GraphRenderer.prototype._drawVerticalLine = function (vLine, clipRect, pal, placedRects) {
+    if (!vLine || !NS.isFiniteReal(vLine.x)) return;
+    const ctx = this.ctx;
+    const px = this.worldToPxX(vLine.x);
+    const color = vLine.color || '#f43f5e';
+    const inBounds = px >= clipRect.x - 4 && px <= clipRect.x + clipRect.w + 4;
+    if (!inBounds) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(clipRect.x, clipRect.y, clipRect.w, clipRect.h);
+    ctx.clip();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3.2;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(px, clipRect.y);
+    ctx.lineTo(px, clipRect.y + clipRect.h);
+    ctx.stroke();
+
+    // Subtle glowing halo band emphasizing "infinitely many y values at this x"
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 0.14;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(px, clipRect.y);
+    ctx.lineTo(px, clipRect.y + clipRect.h);
+    ctx.stroke();
+    ctx.restore();
+
+    if (vLine.label) {
+      const onRightHalf = px > clipRect.x + clipRect.w * 0.58;
+      this._drawPill(vLine.label, px, clipRect.y + 12, clipRect, {
+        border: color,
+        textColor: '#fff1f2',
+        bg: 'rgba(40, 8, 16, 0.90)',
+        align: onRightHalf ? 'right' : 'left',
+        offsetX: 10,
+        offsetY: 0,
+        font: '700 11.5px "Heebo Variable", system-ui, sans-serif'
+      }, placedRects);
+    }
+  };
+
+  GraphRenderer.prototype._drawPinnedPoints = function (pinnedPoints, clipRect, pal, placedRects) {
+    if (!Array.isArray(pinnedPoints) || !pinnedPoints.length) return;
+    const ctx = this.ctx;
+    const o = this.options;
+
+    for (let i = 0; i < pinnedPoints.length; i++) {
+      const pt = pinnedPoints[i];
+      if (!pt || !NS.isFiniteReal(pt.x) || !NS.isFiniteReal(pt.y)) continue;
+      if (pt.x < o.xMin - 0.1 || pt.x > o.xMax + 0.1 || pt.y < o.yMin - 0.1 || pt.y > o.yMax + 0.1) continue;
+
+      const px = this.worldToPxX(pt.x);
+      const py = this.worldToPxY(pt.y);
+      const color = pt.color || pal.curve1;
+
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(px, py, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#05080f';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (pt.label) {
+        this._drawPill(pt.label, px, py, clipRect, {
+          border: color,
+          textColor: '#f8fafc',
+          bg: 'rgba(8, 12, 22, 0.90)',
+          preferAbove: true,
+          offsetY: 11,
+          font: '700 11px "Heebo Variable", ui-monospace, SFMono-Regular, Menlo, monospace'
+        }, placedRects);
+      }
+    }
+  };
+
+  function computeOverlayCacheMeta(state) {
+    const extra = Array.isArray(state.extraLines) ? state.extraLines : null;
+    const pinned = Array.isArray(state.pinnedPoints) ? state.pinnedPoints : null;
+    const vLine = state.verticalLine || null;
+    const extraFns = [];
+    const extraMeta = extra
+      ? extra.map(function (ln) {
+          extraFns.push(ln ? ln.fn : null);
+          return ln ? { color: ln.color || null, label: ln.label || null, dashed: !!ln.dashed } : null;
+        })
+      : null;
+    const pinnedMeta = pinned
+      ? pinned.map(function (pt) {
+          return pt ? { x: pt.x, y: pt.y, label: pt.label || null, color: pt.color || null } : null;
+        })
+      : null;
+    const vMeta = vLine ? { x: vLine.x, color: vLine.color || null, label: vLine.label || null } : null;
+    const key = JSON.stringify({
+      overlayKey: state.overlayKey == null ? '' : String(state.overlayKey),
+      verticalLine: vMeta,
+      pinnedPoints: pinnedMeta,
+      extraLines: extraMeta
+    });
+    return { key: key, extraFns: extraFns };
+  }
+
   GraphRenderer.prototype.render = function (state) {
     // Pause expensive redraws while the learner reads. Track the length of the
-    // sketch separately because points are appended to the same array.
+    // sketch separately and serialize overlay state so changes to overlayKey,
+    // pinnedPoints, verticalLine, or extraLines always invalidate the cache.
+    const overlayMeta = computeOverlayCacheMeta(state);
     if (state.isPlaying || this.ripples.length || this.isPointerDown || this.isSketching) {
       this._idleFrame = null;
     } else {
@@ -879,11 +1162,20 @@
       const points = state.userSketch ? state.userSketch.length : 0;
       const fonts = document.fonts && document.fonts.status;
       const theme = document.documentElement.dataset.theme;
+      const sameExtraFns = previous &&
+        previous.extraFns.length === overlayMeta.extraFns.length &&
+        previous.extraFns.every(function (fn, idx) { return fn === overlayMeta.extraFns[idx]; });
+      const prevKeys = previous ? Object.keys(previous.state) : [];
+      const currKeys = Object.keys(state);
       if (previous && previous.points === points && previous.fonts === fonts && previous.theme === theme &&
-          Object.keys(state).every(key => key === 'time' || (key === 'reelOverlay'
-            ? previous.state.reelOverlay?.title === state.reelOverlay?.title
-            : previous.state[key] === state[key]))) return;
-      this._idleFrame = { state, points, fonts, theme };
+          previous.overlayKeySig === overlayMeta.key && sameExtraFns &&
+          prevKeys.length === currKeys.length &&
+          currKeys.every(key => key === 'time' ||
+            key === 'overlayKey' || key === 'pinnedPoints' || key === 'verticalLine' || key === 'extraLines' ||
+            (key === 'reelOverlay'
+              ? previous.state.reelOverlay?.title === state.reelOverlay?.title
+              : previous.state[key] === state[key]))) return;
+      this._idleFrame = { state, points, fonts, theme, overlayKeySig: overlayMeta.key, extraFns: overlayMeta.extraFns };
     }
     const ctx = this.ctx;
     const pal = this._getPalette();
@@ -961,7 +1253,25 @@
       this._drawRateOfChangeSteps(state.fnA, state.isPlaying || state.traced ? displayX : o.xMax, pal);
     }
 
-    // 9. Active glowing traced curves
+    // 9. Extra reference lines (behind primary active curve)
+    if (Array.isArray(state.extraLines) && state.extraLines.length) {
+      for (let i = 0; i < state.extraLines.length; i++) {
+        const line = state.extraLines[i];
+        if (!line || typeof line.fn !== 'function') continue;
+        this._drawCurve(
+          line.fn,
+          o.xMin,
+          o.xMax,
+          line.color || pal.label,
+          2.1,
+          0,
+          line.dashed ? [6, 5] : null,
+          clipRect
+        );
+      }
+    }
+
+    // 9b. Active glowing traced curves
     const traceEnd = state.revealFull ? o.xMax : displayX;
     if (state.fnB) {
       this._drawCurve(state.fnB, o.xMin, traceEnd, pal.curve2, 3.3, 10, state.fnBDashed ? [7, 5] : null, clipRect);
@@ -970,14 +1280,27 @@
       this._drawCurve(state.fnA, o.xMin, traceEnd, pal.curve1, 3.5, 10, null, clipRect, !state.fnB);
     }
 
+    const placedPillRects = [];
+
+    // 9c. Optional vertical line (x = c · non-function demonstration)
+    if (state.verticalLine) {
+      this._drawVerticalLine(state.verticalLine, clipRect, pal, placedPillRects);
+    }
+
     // 10. Optional Kodaly sketch overlay after reveal
     if (state.userSketch && state.userSketch.length > 1) {
       this._drawUserSketch(state.userSketch, pal, true);
     }
 
-    // 11. Key points & intersections
+    // 11. Key points, extra line labels, pinned points & intersections
     if (state.showKeyPoints && state.keyPoints) {
       this._drawKeyPoints(state.keyPoints, pal);
+    }
+    if (Array.isArray(state.extraLines) && state.extraLines.length) {
+      this._drawExtraLineLabels(state.extraLines, clipRect, pal, placedPillRects);
+    }
+    if (Array.isArray(state.pinnedPoints) && state.pinnedPoints.length) {
+      this._drawPinnedPoints(state.pinnedPoints, clipRect, pal, placedPillRects);
     }
     if (state.intersections && state.intersections.length) {
       this._drawIntersections(state.intersections, displayX, pal);

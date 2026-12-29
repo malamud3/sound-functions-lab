@@ -1051,6 +1051,238 @@
     return 'f(x) = ' + parts.join('');
   }
 
+  /**
+   * Compute slope m and y-intercept b from two distinct Cartesian points.
+   * Returns null for invalid/non-finite inputs, overflow, or vertical lines (|x2 - x1| < 1e-9).
+   */
+  function computeLinearFromPoints(p1, p2) {
+    if (!p1 || !p2 || !Number.isFinite(p1.x) || !Number.isFinite(p2.x) || !Number.isFinite(p1.y) || !Number.isFinite(p2.y)) {
+      return null;
+    }
+    const dx = p2.x - p1.x;
+    if (Math.abs(dx) < 1e-9) return null;
+    const rawM = (p2.y - p1.y) / dx;
+    if (!Number.isFinite(rawM)) return null;
+    const rawB = p1.y - rawM * p1.x;
+    if (!Number.isFinite(rawB)) return null;
+    return {
+      m: Math.abs(rawM) < 1e-12 ? 0 : rawM,
+      b: Math.abs(rawB) < 1e-12 ? 0 : rawB
+    };
+  }
+
+  /**
+   * Evaluate a learner's linear equation attempt (y = m*x + b) with diagnostic Hebrew feedback.
+   * Supports given.mode === 'two_points' ({ mode, p1, p2 }) and 'point_slope' ({ mode, p1, m }).
+   */
+  function evaluateLinearBuilderAttempt(given, userM, userB) {
+    const TOL = 1e-6;
+    if (!given || !given.p1 || !Number.isFinite(given.p1.x) || !Number.isFinite(given.p1.y)) {
+      return {
+        ok: false,
+        mOk: false,
+        bOk: false,
+        expectedM: NaN,
+        expectedB: NaN,
+        feedbackM: 'נתוני המשימה אינם תקינים לחישוב השיפוע.',
+        feedbackB: 'נתוני המשימה אינם תקינים לחישוב נקודת החיתוך.',
+        passesOrigin: false
+      };
+    }
+
+    let expectedM = NaN;
+    let expectedB = NaN;
+
+    if (given.mode === 'two_points') {
+      if (!given.p2 || !Number.isFinite(given.p2.x) || !Number.isFinite(given.p2.y)) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'הנקודה השנייה חסרה או אינה תקינה.',
+          feedbackB: 'לא ניתן לחשב את <bdi dir="ltr">b</bdi> ללא שתי נקודות תקינות.',
+          passesOrigin: false
+        };
+      }
+      const dxPts = given.p2.x - given.p1.x;
+      const dyPts = given.p2.y - given.p1.y;
+      if (Math.abs(dxPts) < 1e-9 && Math.abs(dyPts) < 1e-9) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'שתי הנקודות זהות — נקודה אחת אינה קובעת ישר יחיד.',
+          feedbackB: 'בחרו שתי נקודות שונות כדי למצוא ייצוג אלגברי יחיד.',
+          passesOrigin: false
+        };
+      }
+      if (Math.abs(dxPts) < 1e-9) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'שתי הנקודות יוצרות קו אנכי (<bdi dir="ltr">x₁ = x₂</bdi>) — אין שיפוע מוגדר וזו אינה פונקציה.',
+          feedbackB: 'קו אנכי אינו ניתן לייצוג כ־<bdi dir="ltr">y = mx + b</bdi>.',
+          passesOrigin: false
+        };
+      }
+      const res = computeLinearFromPoints(given.p1, given.p2);
+      if (!res) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'לא ניתן לחשב שיפוע סופי עבור הנקודות שניתנו.',
+          feedbackB: 'לא ניתן לחשב נקודת חיתוך סופית עבור הנקודות שניתנו.',
+          passesOrigin: false
+        };
+      }
+      expectedM = res.m;
+      expectedB = res.b;
+    } else if (given.mode === 'point_slope') {
+      if (!Number.isFinite(given.m)) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'השיפוע הנתון אינו תקין.',
+          feedbackB: 'לא ניתן לחשב את <bdi dir="ltr">b</bdi> ללא שיפוע תקין.',
+          passesOrigin: false
+        };
+      }
+      expectedM = Math.abs(given.m) < 1e-12 ? 0 : given.m;
+      const rawB = given.p1.y - expectedM * given.p1.x;
+      if (!Number.isFinite(rawB)) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'השיפוע הנתון גורם לחריגה מספרית.',
+          feedbackB: 'לא ניתן לחשב ערך סופי עבור <bdi dir="ltr">b</bdi>.',
+          passesOrigin: false
+        };
+      }
+      expectedB = Math.abs(rawB) < 1e-12 ? 0 : rawB;
+    } else {
+      return {
+        ok: false,
+        mOk: false,
+        bOk: false,
+        expectedM: NaN,
+        expectedB: NaN,
+        feedbackM: 'סוג משימה לא נתמך.',
+        feedbackB: 'סוג משימה לא נתמך.',
+        passesOrigin: false
+      };
+    }
+
+    const passesOrigin = Math.abs(expectedB) < TOL;
+    const mFinite = Number.isFinite(userM);
+    const bFinite = Number.isFinite(userB);
+    const mOk = mFinite && Math.abs(userM - expectedM) < TOL;
+    const bOk = bFinite && Math.abs(userB - expectedB) < TOL;
+
+    let feedbackM = '';
+    if (!mFinite) {
+      feedbackM = 'הזינו מספר תקין עבור השיפוע <bdi dir="ltr">m</bdi>.';
+    } else if (mOk) {
+      feedbackM = given.mode === 'point_slope'
+        ? 'השיפוע הנתון מדויק: <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi>.'
+        : 'מדויק! השיפוע הוא <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi>.';
+    } else if (given.mode === 'two_points') {
+      const dx = given.p2.x - given.p1.x;
+      const dy = given.p2.y - given.p1.y;
+      if (Math.abs(dy) >= 1e-9 && Math.abs(userM - (dx / dy)) < TOL && Math.abs(expectedM - (dx / dy)) >= TOL) {
+        feedbackM = 'נראה שהפכתם את השבר (<bdi dir="ltr">Δx / Δy</bdi>). השיפוע הוא <bdi dir="ltr">m = (y₂ − y₁) / (x₂ − x₁) = ' + formatSignedLTR(dy, 2) + ' / ' + formatSignedLTR(dx, 2) + ' = ' + formatSignedLTR(expectedM, 2) + '</bdi>.';
+      } else if (Math.abs(expectedM) >= 1e-9 && Math.abs(userM + expectedM) < TOL) {
+        feedbackM = 'טעות סימן בשיפוע! בדקו אם הישר עולה או יורד ואת סדר החיסור בנוסחה <bdi dir="ltr">m = (y₂ − y₁) / (x₂ − x₁)</bdi>.';
+      } else {
+        feedbackM = 'השיפוע אינו מדויק. היעזרו בנוסחה <bdi dir="ltr">m = (y₂ − y₁) / (x₂ − x₁)</bdi> (<bdi dir="ltr">Δy</bdi> במונה, <bdi dir="ltr">Δx</bdi> במכנה).';
+      }
+    } else {
+      if (Math.abs(expectedM) >= 1e-9 && Math.abs(userM + expectedM) < TOL) {
+        feedbackM = 'טעות סימן בשיפוע הנתון: נדרש <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi>.';
+      } else {
+        feedbackM = 'השתמשו בשיפוע הנתון במשימה: <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi>.';
+      }
+    }
+
+    let feedbackB = '';
+    if (!bFinite) {
+      feedbackB = 'הזינו מספר תקין עבור <bdi dir="ltr">b</bdi>.';
+    } else if (bOk) {
+      feedbackB = 'מדויק! נקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, ' + formatSignedLTR(expectedB, 2) + ')</bdi>' +
+        (passesOrigin ? ' — הישר עובר בראשית הצירים.' : ' — ומאחר ש־<bdi dir="ltr">b ≠ 0</bdi> הישר אינו עובר בראשית.');
+    } else {
+      const forgotP1 = Math.abs(expectedM * given.p1.x) >= 1e-9 &&
+        Math.abs(userB - (given.p1.y + expectedM * given.p1.x)) < TOL;
+      const forgotP2 = given.mode === 'two_points' &&
+        Math.abs(expectedM * given.p2.x) >= 1e-9 &&
+        Math.abs(userB - (given.p2.y + expectedM * given.p2.x)) < TOL;
+      if (forgotP1 || forgotP2) {
+        const refPt = forgotP1 ? given.p1 : given.p2;
+        feedbackB = 'שכחתם להפוך סימן בהעברת <bdi dir="ltr">m · x₁</bdi> אגף! השתמשו בנוסחה <bdi dir="ltr">b = y₁ − m · x₁</bdi> עם הנקודה <bdi dir="ltr">(' + formatSignedLTR(refPt.x, 2) + ', ' + formatSignedLTR(refPt.y, 2) + ')</bdi>.';
+      } else if (Math.abs(expectedB) >= 1e-9 && Math.abs(userB + expectedB) < TOL) {
+        feedbackB = 'טעות סימן ב־<bdi dir="ltr">b</bdi>! בדקו את החישוב <bdi dir="ltr">b = y₁ − m · x₁</bdi> (זכרו שנקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, b)</bdi>).';
+      } else {
+        feedbackB = 'ערך <bdi dir="ltr">b</bdi> אינו מדויק. הציבו את <bdi dir="ltr">(' + formatSignedLTR(given.p1.x, 2) + ', ' + formatSignedLTR(given.p1.y, 2) + ')</bdi> ואת <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi> בנוסחה <bdi dir="ltr">b = y₁ − m · x₁</bdi>.';
+      }
+    }
+
+    return {
+      ok: mOk && bOk,
+      mOk: mOk,
+      bOk: bOk,
+      expectedM: expectedM,
+      expectedB: expectedB,
+      feedbackM: feedbackM,
+      feedbackB: feedbackB,
+      passesOrigin: passesOrigin
+    };
+  }
+
+  /**
+   * Symmetric point pairs around the vertex (p, k) of f(x) = a(x - p)^2 + k.
+   * Returns null for non-quadratic (a === 0) or non-finite parameters.
+   */
+  function getQuadraticSymmetricPairs(a, p, k, distances) {
+    if (!Number.isFinite(a) || Math.abs(a) < 1e-12 || !Number.isFinite(p) || !Number.isFinite(k)) {
+      return null;
+    }
+    const rawDists = Array.isArray(distances) ? distances : [1, 2, 3];
+    const dists = rawDists.filter(function (d) {
+      return typeof d === 'number' && Number.isFinite(d) && d > 0;
+    });
+    const vX = Math.abs(p) < 1e-12 ? 0 : p;
+    const vY = Math.abs(k) < 1e-12 ? 0 : k;
+    return {
+      vertex: { x: vX, y: vY },
+      pairs: dists.map(function (d) {
+        const y = a * d * d + k;
+        const xLeft = vX - d;
+        const xRight = vX + d;
+        return {
+          d: d,
+          xLeft: Math.abs(xLeft) < 1e-12 ? 0 : xLeft,
+          xRight: Math.abs(xRight) < 1e-12 ? 0 : xRight,
+          y: Math.abs(y) < 1e-12 ? 0 : y
+        };
+      })
+    };
+  }
+
   // Export
   NS.C4_HZ = C4_HZ;
   NS.MAJOR_OFFSETS = MAJOR_OFFSETS;
@@ -1078,6 +1310,9 @@
   NS.rmsToAccuracyPct = rmsToAccuracyPct;
   NS.formatPresetEquationHTML = formatPresetEquationHTML;
   NS.formatQuadraticStandardHTML = formatQuadraticStandardHTML;
+  NS.computeLinearFromPoints = computeLinearFromPoints;
+  NS.evaluateLinearBuilderAttempt = evaluateLinearBuilderAttempt;
+  NS.getQuadraticSymmetricPairs = getQuadraticSymmetricPairs;
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = NS;

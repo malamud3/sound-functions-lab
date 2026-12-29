@@ -302,7 +302,6 @@ body:has(.modal-backdrop.open){overflow:hidden}
  .step-pills .step-node:not(.active){font-size:0;gap:0}
  .step-connector{width:15px}
  .lesson-main-title{font-size:24px}
- .header-actions .map-trigger{font-size:0;gap:0;min-width:36px}
  .progress-center{display:none}
  .lab-navigation{flex-wrap:wrap}
 }
@@ -432,4 +431,61 @@ body:has(.modal-backdrop.open){overflow:hidden}
 @media(max-width:380px){
  .lesson-main-title{max-width:89%}
  #ribbon{left:-32%;height:75px}
+}
+/* Teacher Projection Mode */
+.teacher-trigger{display:inline-flex;align-items:center;gap:6px}
+body.teacher-mode .teacher-trigger{background:var(--brand-gradient);color:#fff;border-color:transparent;box-shadow:0 4px 14px -5px #5639e66b}
+.teacher-bar{margin-top:18px;padding:14px 18px;border-radius:18px;background:var(--bg-card);border:1.5px solid var(--accent-border);box-shadow:var(--panel-shadow);display:flex;flex-direction:column;gap:12px}
+.teacher-bar[hidden]{display:none!important}
+.teacher-bar-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.teacher-bar-label{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:750;color:var(--accent)}
+.teacher-bar-label .glyph{width:19px;height:19px}
+.teacher-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.teacher-reveal-btn,.teacher-exit-btn{min-height:36px;padding:6px 13px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.teacher-reveal-btn .glyph{width:17px;height:17px}
+body.teacher-hide-answers .teacher-reveal-btn{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
+.teacher-presets{display:flex;flex-wrap:wrap;gap:8px}
+.teacher-preset-btn{min-height:38px;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:620;background:var(--bg-input);color:var(--text-primary);border:1.5px solid var(--border-subtle);transition:all .15s}
+.teacher-preset-btn:hover{border-color:var(--accent-border);color:var(--accent);background:var(--accent-soft)}
+.teacher-preset-btn.active{background:var(--brand-gradient);color:#fff;border-color:transparent;box-shadow:0 4px 12px -4px #5639e66b}
+.teacher-voice-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+.teacher-voice-row[hidden]{display:none!important}
+.teacher-voice-label{font-size:13.5px;font-weight:700;color:var(--text-secondary)}
+.teacher-voice-btn{min-height:34px;padding:5px 14px;border-radius:999px;font-size:13.5px;font-weight:700;background:var(--bg-input);color:var(--text-primary);border:1.5px solid var(--border-strong)}
+.teacher-voice-btn.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.teacher-voice-btn.teacher-voice-vert{border-color:#22c55e;color:#15803d}
+[data-theme="dark"] .teacher-voice-btn.teacher-voice-vert{color:#86efac}
+.teacher-voice-btn.teacher-voice-vert.active{background:rgba(34,197,94,.20);color:#15803d}
+[data-theme="dark"] .teacher-voice-btn.teacher-voice-vert.active{color:#bbf7d0}
+/* Projector sizing when Teacher Mode is active */
+@media(min-width:901px){
+ body.teacher-mode .course-stage{min-height:530px}
+ body.teacher-mode .course-canvas-wrap{flex-basis:360px}
+}
+body.teacher-mode .aura{opacity:.38}
+body.teacher-mode .eq-display{font-size:32px}
+body.teacher-mode .eq-sub{font-size:21px}
+body.teacher-mode .readout-pill{font-size:16px}
+body.teacher-mode .readout-pill strong{font-size:17px}
+/* Frosted shield for hiding revealed answers during class discussion */
+body.teacher-hide-answers :is(.insight-box,.self-explain-box,.build-result-box,.build-feedback){position:relative;overflow:hidden;border:1.5px dashed var(--accent-border);color:transparent!important;user-select:none;pointer-events:none}
+body.teacher-hide-answers .build-feedback{min-height:44px}
+body.teacher-hide-answers :is(.insight-box,.self-explain-box,.build-result-box,.build-feedback)>*{filter:blur(9px);opacity:0;user-select:none;pointer-events:none}
+body.teacher-hide-answers :is(.insight-box,.self-explain-box,.build-result-box,.build-feedback)::after{content:"מוסתר לדיון כיתתי";position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:750;color:var(--accent);background:var(--bg-card);background:color-mix(in srgb,var(--bg-card) 92%,transparent);backdrop-filter:blur(6px);pointer-events:none}
+body.teacher-hide-answers .choice-btn.correct,
+body.teacher-hide-answers .choice-btn.wrong{background:var(--bg-card)!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important}
+body.teacher-hide-answers .choice-btn.correct .choice-key,
+body.teacher-hide-answers .choice-btn.wrong .choice-key{color:transparent!important;border-color:var(--border-strong)!important;background:var(--bg-input)!important}
+body.teacher-hide-answers .choice-btn.correct .choice-key .glyph,
+body.teacher-hide-answers .choice-btn.wrong .choice-key .glyph{opacity:0}
+body.teacher-hide-answers .silent-dialog .choice-btn.correct::after,
+body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
+@media(max-width:530px){
+ .header-actions .teacher-trigger,
+ .header-actions .map-trigger{font-size:0;gap:0;min-width:36px;padding:7px 9px}
+ .header-actions .teacher-trigger .glyph,
+ .header-actions .map-trigger .glyph{width:18px;height:18px}
+ .map-lesson-btn{flex-wrap:wrap}
+ body.teacher-mode .eq-display{font-size:24px}
+ body.teacher-mode .eq-sub{font-size:16px}
 }

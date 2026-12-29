@@ -62,13 +62,23 @@
     return row;
   }
 
-  function buildMiniTable(fn, xs, onRowClick, showMagnitude) {
+  function buildMiniTable(fn, xs, onRowClick, optsOrBool) {
+    const opts = (optsOrBool && typeof optsOrBool === 'object')
+      ? optsOrBool
+      : { showMagnitude: !!optsOrBool };
+    const showMagnitude = !!opts.showMagnitude;
+    const showSymmetryPairs = !!opts.showSymmetryPairs;
+    const rawCenter = Number.isFinite(opts.vertexX) ? opts.vertexX : 0;
+    const center = Math.abs(rawCenter) < 1e-12 ? 0 : rawCenter;
+    const normZero = function (v) { return Math.abs(v) < 1e-12 ? 0 : v; };
+    const fmtX = function (v) { return NS.formatSignedLTR(normZero(v), Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1); };
+
     const box = document.createElement('div');
     box.className = 'sub-card';
     box.innerHTML = '<div style="font-size:0.8rem;font-weight:800;margin-bottom:6px;color:var(--text-muted)">טבלת ערכים והפרשים <bdi dir="ltr">Δy</bdi></div>';
 
     const tbl = document.createElement('table');
-    tbl.className = 'val-table';
+    tbl.className = 'val-table' + (showSymmetryPairs ? ' val-table-sym' : '');
     tbl.innerHTML = '<thead><tr><th><bdi dir="ltr">x</bdi></th><th><bdi dir="ltr">f(x)</bdi></th><th><bdi dir="ltr">Δy</bdi></th></tr></thead>';
 
     if (showMagnitude) {
@@ -76,8 +86,17 @@
       th.innerHTML = '<bdi dir="ltr">|Δy|</bdi>';
       tbl.tHead.rows[0].appendChild(th);
     }
+    if (showSymmetryPairs) {
+      const thSym = document.createElement('th');
+      thSym.textContent = 'זוג סימטרי';
+      tbl.tHead.rows[0].appendChild(thSym);
+    }
     const tbody = document.createElement('tbody');
-    const values = xs || [-2, -1, 0, 1, 2, 3];
+    const values = Array.isArray(xs) && xs.length
+      ? xs
+      : (showSymmetryPairs
+          ? [center - 3, center - 2, center - 1, center, center + 1, center + 2, center + 3].map(normZero)
+          : [-2, -1, 0, 1, 2, 3]);
 
     for (let i = 0; i < values.length; i++) {
       const x = values[i];
@@ -89,7 +108,7 @@
       const dyTxt = i === 0 || !NS.isFiniteReal(dy) ? '—' : (dy > 0.005 ? '+' : '') + NS.formatSignedLTR(dy, 2);
 
       tr.innerHTML =
-        '<td><bdi dir="ltr">' + NS.formatSignedLTR(x, 0) + '</bdi></td>' +
+        '<td><bdi dir="ltr">' + fmtX(x) + '</bdi></td>' +
         '<td><bdi dir="ltr">' + (NS.isFiniteReal(y) ? NS.formatSignedLTR(y, 2) : '—') + '</bdi></td>' +
         '<td class="' + dyCls + '"><bdi dir="ltr">' + dyTxt + '</bdi></td>';
 
@@ -97,6 +116,25 @@
         const mag = tr.insertCell();
         mag.dir = 'ltr';
         mag.textContent = NS.isFiniteReal(dy) ? NS.formatSignedLTR(Math.abs(dy), 2) : '—';
+      }
+      if (showSymmetryPairs) {
+        const d = Math.abs(x - center);
+        const symCell = tr.insertCell();
+        if (Math.abs(d) < 1e-9) {
+          tr.classList.add('sym-vertex');
+          symCell.innerHTML = '<span class="sym-badge sym-badge-vertex">קודקוד · <bdi dir="ltr">x</bdi> יחיד</span>';
+        } else if (Math.abs(d - 1) < 1e-9) {
+          tr.classList.add('sym-pair-1');
+          symCell.innerHTML = '<span class="sym-badge sym-badge-1"><bdi dir="ltr">±1</bdi></span>';
+        } else if (Math.abs(d - 2) < 1e-9) {
+          tr.classList.add('sym-pair-2');
+          symCell.innerHTML = '<span class="sym-badge sym-badge-2"><bdi dir="ltr">±2</bdi></span>';
+        } else if (Math.abs(d - 3) < 1e-9) {
+          tr.classList.add('sym-pair-3');
+          symCell.innerHTML = '<span class="sym-badge sym-badge-3"><bdi dir="ltr">±3</bdi></span>';
+        } else {
+          symCell.textContent = '—';
+        }
       }
       tr.tabIndex = 0;
       tr.addEventListener('keydown', function (e) {
@@ -114,6 +152,31 @@
 
     tbl.appendChild(tbody);
     box.appendChild(tbl);
+
+    if (showSymmetryPairs) {
+      const bar = document.createElement('div');
+      bar.className = 'sym-pair-bar';
+      const lbl = document.createElement('span');
+      lbl.className = 'sym-pair-label';
+      lbl.textContent = 'השמיעו זוג סימטרי:';
+      bar.appendChild(lbl);
+
+      [1, 2, 3].forEach(function (d) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sym-pair-btn sym-pair-' + d;
+        btn.setAttribute('aria-label', 'השמיעו זוג סימטרי במרחק ' + d + ' מהקודקוד');
+        btn.innerHTML = '<bdi dir="ltr">±' + d + '</bdi>';
+        btn.addEventListener('click', function () {
+          if (typeof opts.onPlaySymmetricPair === 'function') {
+            opts.onPlaySymmetricPair(d, center - d, center + d);
+          }
+        });
+        bar.appendChild(btn);
+      });
+
+      box.appendChild(bar);
+    }
     return box;
   }
 

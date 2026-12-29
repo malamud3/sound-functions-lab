@@ -54,6 +54,7 @@
 .gallery-btn{flex-direction:column;gap:5px}
 .gallery-btn-eq,.preset-eq-mini,.slider-val{direction:ltr;font-family:Georgia,serif;font-size:18px}
 .gallery-btn-desc{font-size:14px}
+.gallery-btn-desc bdi{white-space:nowrap}
 .gallery-btn.heard:after{content:"✓";color:var(--success);position:absolute;top:5px;right:9px}
 .slider-val{background:var(--bg-input);border-radius:8px;padding:3px 9px}
 .slider-row input{display:block;min-height:24px}
@@ -160,3 +161,81 @@
 .reel-dot{width:22px;height:26px}
 .reel-dot:after{content:"";display:block;background:var(--border-strong);border-radius:6px;width:10px;height:10px}
 .reel-dot.active:after{background:var(--accent);width:22px}
+/* Linear Algebraic Builder (Board 1) */
+.build-linear-card{display:flex;flex-direction:column;gap:14px}
+.build-mode-row{display:flex;flex-wrap:wrap;gap:8px}
+.build-mode-btn{flex:1 1 auto;min-height:38px;padding:7px 12px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--text-secondary);background:var(--bg-input);border:1px solid var(--border-subtle);transition:all .16s}
+.build-mode-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.build-mode-btn.active{background:var(--brand-gradient);color:#fff;border-color:transparent;box-shadow:0 4px 12px -4px #5639e66b}
+.build-linear-body{display:flex;flex-direction:column;gap:12px}
+.build-given-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.build-given-title{font-weight:700;color:var(--text-muted)}
+.build-pt-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:14px;font-weight:700;background:var(--bg-input);border:1.5px solid var(--pt-col,var(--accent));color:var(--text-primary)}
+.build-step-box{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:15px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.build-step-head{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--text-primary)}
+.build-step-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+.build-step-num.done{background:var(--success)}
+.build-formula{direction:ltr;font-family:Georgia,"Times New Roman",serif;font-size:17px;color:var(--accent);text-align:center;padding:8px 10px;background:var(--bg-card);border-radius:11px;border:1px solid var(--border-subtle);overflow-x:auto}
+.build-input-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.build-input-label{display:inline-flex;align-items:center;gap:7px;font-family:Georgia,serif;font-size:17px;font-weight:700;color:var(--text-primary)}
+.build-num-input{width:84px;min-height:42px;padding:6px 10px;border-radius:11px;border:1.5px solid var(--border-strong);background:var(--bg-card);color:var(--text-primary);font-size:16px;font-weight:700;text-align:center}
+.build-num-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.build-feedback{font-size:14px;line-height:1.55;padding:10px 13px;border-radius:11px}
+.build-feedback.ok{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+.build-feedback.err{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
+.build-result-box{background:var(--success-soft);border-color:var(--success)}
+.build-eq-final{font-family:Georgia,serif;font-size:22px;font-weight:700;text-align:center;color:var(--text-primary);padding:4px 0}
+.build-origin-note{font-size:14px;text-align:center;color:var(--text-secondary);font-weight:600}
+/* Quadratic Symmetry Table & Pair Bar (Board 4) */
+.val-table-sym{font-size:13.5px}
+.val-table-sym td,.val-table-sym th{padding:5px 3px}
+.val-table tr.sym-vertex{background:rgba(250,204,21,.16)}
+.val-table tr.sym-pair-1{background:rgba(34,197,94,.11)}
+.val-table tr.sym-pair-2{background:rgba(244,63,94,.10)}
+.val-table tr.sym-pair-3{background:rgba(56,189,248,.11)}
+.sym-badge{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.sym-badge-vertex{background:rgba(250,204,21,.22);color:#92400e}
+[data-theme="dark"] .sym-badge-vertex{color:#fde68a}
+.sym-badge-1{background:rgba(34,197,94,.18);color:#15803d}
+[data-theme="dark"] .sym-badge-1{color:#86efac}
+.sym-badge-2{background:rgba(244,63,94,.16);color:#be123c}
+[data-theme="dark"] .sym-badge-2{color:#fda4af}
+.sym-badge-3{background:rgba(56,189,248,.18);color:#0369a1}
+[data-theme="dark"] .sym-badge-3{color:#7dd3fc}
+.sym-pair-bar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+.sym-pair-label{font-size:13px;font-weight:700;color:var(--text-secondary)}
+.sym-pair-btn{min-height:32px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1.5px solid var(--border-strong);background:var(--bg-input);color:var(--text-primary);transition:transform .12s,background .15s}
+.sym-pair-btn:hover{transform:translateY(-1px)}
+.sym-pair-btn.sym-pair-1{border-color:#22c55e;color:#15803d;background:rgba(34,197,94,.12)}
+.sym-pair-btn.sym-pair-2{border-color:#f43f5e;color:#be123c;background:rgba(244,63,94,.12)}
+.sym-pair-btn.sym-pair-3{border-color:#38bdf8;color:#0369a1;background:rgba(56,189,248,.12)}
+[data-theme="dark"] .sym-pair-btn.sym-pair-1{color:#86efac}
+[data-theme="dark"] .sym-pair-btn.sym-pair-2{color:#fda4af}
+[data-theme="dark"] .sym-pair-btn.sym-pair-3{color:#7dd3fc}
+/* Track Summary, Course Map Filters & Transfer Groups */
+.track-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:start}
+.track-summary-card{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:16px;padding:15px 17px}
+.track-summary-card.core.complete{border-color:var(--success);background:var(--success-soft)}
+.track-summary-head{font-size:15px;font-weight:750;color:var(--text-primary);margin-bottom:4px}
+.track-summary-val{font-size:14px;color:var(--text-secondary)}
+.map-filter-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:6px}
+.map-filter-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.map-filter-btn{min-height:34px;padding:6px 13px;border-radius:999px;font-size:13.5px;font-weight:600;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--text-secondary)}
+.map-filter-btn:hover{border-color:var(--accent-border);color:var(--accent)}
+.map-filter-btn.active{background:var(--brand-gradient);color:#fff;border-color:transparent}
+.badge-core-pct{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.badge-core{background:var(--success-soft);color:var(--success);font-size:12px;padding:3px 8px}
+.badge-enrich{background:var(--accent-soft);color:var(--accent);font-size:12px;padding:3px 8px}
+.core-complete-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-radius:16px;background:var(--success-soft);border:1.5px solid var(--success);color:var(--text-primary);font-size:15px}
+.transfer-group-head{font-size:13.5px;font-weight:800;color:var(--accent);padding:10px 4px 4px;margin-top:8px;border-bottom:1px solid var(--border-subtle)}
+.explore-split>.sub-card,.step-controls>.sub-card{overflow-x:auto}
+@media(max-width:600px){
+ .track-summary-grid{grid-template-columns:1fr}
+}
+@media(max-width:440px){
+ .val-table-sym{font-size:12px}
+ .val-table-sym td,.val-table-sym th{padding:4px 2px}
+ .sym-badge{font-size:10.5px;padding:2px 5px}
+ .build-num-input{width:72px;font-size:15px}
+ .build-formula{font-size:15px}
+}

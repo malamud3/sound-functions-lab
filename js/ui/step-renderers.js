@@ -110,17 +110,70 @@
 
     const hasSliders = Array.isArray(st.sliders) && st.sliders.length > 0;
     const tableHost = st.showMiniTable ? document.createElement('div') : null;
+    const clearSymTimer = function () {
+      if (cs.symTimer) {
+        clearTimeout(cs.symTimer);
+        cs.symTimer = null;
+      }
+    };
     const renderMiniTable = function () {
       if (!tableHost) return;
       tableHost.innerHTML = '';
-      tableHost.appendChild(UI.buildMiniTable(cs.fnA, [-2, -1, 0, 1, 2, 3], function (x, y) {
+      const isQuad = st.presetId === 'quadratic';
+      const aVal = typeof cs.params.a === 'number' ? cs.params.a : 0.5;
+      const useSym = !!st.showSymmetryPairs && isQuad && Math.abs(aVal) >= 1e-12;
+      const tableOpts = useSym
+        ? {
+            showMagnitude: true,
+            showSymmetryPairs: true,
+            vertexX: typeof cs.params.p === 'number' ? cs.params.p : 0,
+            onPlaySymmetricPair: function (d, xL, xR) {
+              clearSymTimer();
+              NS.audio.ensureContext();
+              const fnRef = cs.fnA;
+              if (!fnRef) return;
+              const yL = fnRef(xL);
+              const yR = fnRef(xR);
+              const color = d === 1 ? '#22c55e' : d === 2 ? '#f43f5e' : '#38bdf8';
+              if (NS.isFiniteReal(yL) && NS.isFiniteReal(yR)) {
+                cs.pinnedPoints = [
+                  { x: xL, y: yL, label: '(' + NS.formatSignedLTR(xL, 2) + ', ' + NS.formatSignedLTR(yL, 2) + ')', color: color },
+                  { x: xR, y: yR, label: '(' + NS.formatSignedLTR(xR, 2) + ', ' + NS.formatSignedLTR(yR, 2) + ')', color: color }
+                ];
+              }
+              cs.currentX = xL;
+              cs.displayX = xL;
+              cs.traced = true;
+              ctx.updateReadout(xL);
+              if (NS.isFiniteReal(yL) && NS.viewportGainFactor(yL) > 0) {
+                NS.audio.playStepNote(yL, xL, { duration: 0.42 });
+                ctx.renderer.addRipple(xL, yL, color);
+              }
+              cs.symTimer = setTimeout(function () {
+                cs.symTimer = null;
+                if (ctx.step.fnA !== fnRef) return;
+                cs.currentX = xR;
+                cs.displayX = xR;
+                cs.traced = true;
+                ctx.updateReadout(xR);
+                if (NS.isFiniteReal(yR) && NS.viewportGainFactor(yR) > 0) {
+                  NS.audio.playStepNote(yR, xR, { duration: 0.42 });
+                  ctx.renderer.addRipple(xR, yR, color);
+                }
+              }, 450);
+            }
+          }
+        : isQuad;
+      tableHost.appendChild(UI.buildMiniTable(cs.fnA, useSym ? null : [-2, -1, 0, 1, 2, 3], function (x, y) {
         handleTableRowClick(ctx, x, y);
-      }, st.presetId === 'quadratic'));
+      }, tableOpts));
     };
 
     attachScaffoldFadeBar(st, ctrl, ctx, tableHost);
 
     const onParamChange = function () {
+      clearSymTimer();
+      if (st.showSymmetryPairs) cs.pinnedPoints = null;
       cs.fnA = NS.makePresetFn(cs.presetId, cs.params);
       cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
       $('stageEqA').innerHTML = NS.formatPresetEquationHTML(cs.presetId, cs.params, 'f');
@@ -194,16 +247,35 @@
       ctx.stopAllAudio();
       cs.galleryIdx = idx;
       const item = st.items[idx];
-      cs.presetId = item.presetId;
-      cs.params = Object.assign({}, item.params);
-      cs.fnA = NS.makePresetFn(item.presetId, item.params);
-      cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
       cs.currentX = X_MIN;
       cs.displayX = X_MIN;
       cs.traced = false;
-      $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
+      cs.pinnedPoints = null;
+      cs.extraLines = null;
+      cs.verticalTriggered = false;
+      if (typeof item.verticalLineX === 'number') {
+        const vx = item.verticalLineX;
+        cs.presetId = 'vertical';
+        cs.params = { x: vx };
+        cs.fnA = null;
+        cs.keyPoints = null;
+        cs.verticalLine = {
+          x: vx,
+          color: '#22c55e',
+          label: 'x = ' + NS.formatSignedLTR(vx, 0) + ' · אינו פונקציה'
+        };
+        $('stageEqA').innerHTML = '<bdi dir="ltr">x = ' + NS.formatSignedLTR(vx, 0) + '</bdi> · אינו פונקציה';
+      } else {
+        cs.verticalLine = null;
+        cs.presetId = item.presetId;
+        cs.params = Object.assign({}, item.params);
+        cs.fnA = NS.makePresetFn(item.presetId, item.params);
+        cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
+        $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
+      }
       grid.querySelectorAll('.gallery-btn').forEach(function (b, i) { b.classList.toggle('active', i === idx); });
       ctx.updateReadout(X_MIN);
+      if (ctx.syncPlayLabels) ctx.syncPlayLabels();
     }
 
     st.items.forEach(function (it, idx) {
@@ -238,6 +310,293 @@
       ctx.step.onSample = null;
       UI.announce('כעת אפשר לבחור תשובה');
     };
+  }
+
+  function renderBuildLinear(st, ctrl, ctx) {
+    const cs = ctx.step;
+    const challenges = Array.isArray(st.challenges) && st.challenges.length ? st.challenges : [
+      { id: 'two_pts_1', mode: 'two_points', label: '2 נקודות · עולה', p1: { x: -2, y: -1 }, p2: { x: 2, y: 3 } }
+    ];
+    const attemptedChallenges = new Set();
+    $('btnCourseReset').style.display = 'inline-flex';
+
+    const card = document.createElement('div');
+    card.className = 'sub-card build-linear-card';
+
+    const modeRow = document.createElement('div');
+    modeRow.className = 'build-mode-row';
+    card.appendChild(modeRow);
+
+    const body = document.createElement('div');
+    body.className = 'build-linear-body';
+    card.appendChild(body);
+
+    const fmtPt = function (pt) {
+      return '(' + NS.formatSignedLTR(pt.x, 2) + ', ' + NS.formatSignedLTR(pt.y, 2) + ')';
+    };
+
+    function selectChallenge(idx) {
+      ctx.stopAllAudio();
+      const ch = challenges[idx];
+      modeRow.querySelectorAll('.build-mode-btn').forEach(function (b, i) {
+        b.classList.toggle('active', i === idx);
+        b.setAttribute('aria-pressed', String(i === idx));
+      });
+
+      cs.fnA = null;
+      cs.fnB = null;
+      cs.keyPoints = null;
+      cs.verticalLine = null;
+      cs.extraLines = null;
+      cs.revealed = false;
+      cs.currentX = X_MIN;
+      cs.displayX = X_MIN;
+      cs.traced = false;
+      cs.hitPinnedSet = new Set();
+
+      const pts = [{ x: ch.p1.x, y: ch.p1.y, label: fmtPt(ch.p1), color: '#38bdf8' }];
+      if (ch.mode === 'two_points' && ch.p2) {
+        pts.push({ x: ch.p2.x, y: ch.p2.y, label: fmtPt(ch.p2), color: '#c084fc' });
+      }
+      cs.pinnedPoints = pts;
+      $('stageEqA').innerHTML = 'בנו את <bdi dir="ltr">y = mx + b</bdi>';
+      ctx.updateReadout(0);
+      ctx.syncPlayLabels();
+
+      body.innerHTML = '';
+
+      // Given summary chip row
+      const givenRow = document.createElement('div');
+      givenRow.className = 'build-given-row';
+      if (ch.mode === 'two_points') {
+        givenRow.innerHTML =
+          '<span class="build-given-title">הנתונים:</span>' +
+          '<span class="build-pt-chip" style="--pt-col:#38bdf8"><bdi dir="ltr">A' + fmtPt(ch.p1) + '</bdi></span>' +
+          '<span class="build-pt-chip" style="--pt-col:#c084fc"><bdi dir="ltr">B' + fmtPt(ch.p2) + '</bdi></span>';
+      } else {
+        givenRow.innerHTML =
+          '<span class="build-given-title">הנתונים:</span>' +
+          '<span class="build-pt-chip" style="--pt-col:#38bdf8"><bdi dir="ltr">A' + fmtPt(ch.p1) + '</bdi></span>' +
+          '<span class="build-pt-chip" style="--pt-col:#facc15"><bdi dir="ltr">m = ' + NS.formatSignedLTR(ch.m, 2) + '</bdi></span>';
+      }
+      body.appendChild(givenRow);
+
+      let inputM = null;
+      let fbM = null;
+
+      // Step 1: slope (for two_points)
+      if (ch.mode === 'two_points') {
+        const s1 = document.createElement('div');
+        s1.className = 'build-step-box';
+        s1.innerHTML =
+          '<div class="build-step-head"><span class="build-step-num">1</span><span>מציאת השיפוע <bdi dir="ltr">m</bdi></span></div>' +
+          '<div class="build-formula" dir="ltr">' +
+          '<span class="eq-fn ltr-math">m = </span>' +
+          '<span class="eq-frac ltr-math"><span class="num">y₂ − y₁</span><span class="den">x₂ − x₁</span></span>' +
+          '</div>';
+
+        const row1 = document.createElement('div');
+        row1.className = 'build-input-row';
+        const lblM = document.createElement('label');
+        lblM.className = 'build-input-label ltr-math';
+        lblM.textContent = 'm =';
+        inputM = document.createElement('input');
+        inputM.type = 'number';
+        inputM.step = 'any';
+        inputM.setAttribute('inputmode', 'decimal');
+        inputM.className = 'build-num-input ltr-math';
+        inputM.setAttribute('aria-label', 'שיפוע m');
+        inputM.placeholder = '?';
+        lblM.appendChild(inputM);
+
+        const checkMBtn = document.createElement('button');
+        checkMBtn.type = 'button';
+        checkMBtn.className = 'btn-secondary';
+        checkMBtn.textContent = 'בדיקת שיפוע';
+
+        fbM = document.createElement('div');
+        fbM.className = 'build-feedback';
+        fbM.setAttribute('role', 'status');
+        fbM.hidden = true;
+
+        const runCheckM = function () {
+          const userM = parseFloat(inputM.value);
+          const res = NS.evaluateLinearBuilderAttempt(ch, userM, 0);
+          fbM.hidden = false;
+          fbM.className = 'build-feedback ' + (res.mOk ? 'ok' : 'err');
+          fbM.innerHTML = res.feedbackM;
+          UI.announce(res.mOk ? 'השיפוע מדויק' : 'בדקו את השיפוע שוב');
+        };
+        checkMBtn.addEventListener('click', runCheckM);
+        inputM.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            runCheckM();
+          }
+        });
+
+        row1.appendChild(lblM);
+        row1.appendChild(checkMBtn);
+        s1.appendChild(row1);
+        s1.appendChild(fbM);
+        body.appendChild(s1);
+      }
+
+      // Step 2: substitution to find b
+      const s2 = document.createElement('div');
+      s2.className = 'build-step-box';
+      const step2Num = ch.mode === 'two_points' ? '2' : '1';
+      const mText = ch.mode === 'point_slope' ? NS.formatSignedLTR(ch.m, 2) : 'm';
+      s2.innerHTML =
+        '<div class="build-step-head"><span class="build-step-num">' + step2Num + '</span><span>מציאת <bdi dir="ltr">b</bdi> בהצבה</span></div>' +
+        '<div class="build-formula" dir="ltr"><bdi dir="ltr">y = m · x + b  ⇒  ' + NS.formatSignedLTR(ch.p1.y, 2) + ' = ' + mText + ' · (' + NS.formatSignedLTR(ch.p1.x, 2) + ') + b</bdi></div>';
+
+      const row2 = document.createElement('div');
+      row2.className = 'build-input-row';
+      const lblB = document.createElement('label');
+      lblB.className = 'build-input-label ltr-math';
+      lblB.textContent = 'b =';
+      const inputB = document.createElement('input');
+      inputB.type = 'number';
+      inputB.step = 'any';
+      inputB.setAttribute('inputmode', 'decimal');
+      inputB.className = 'build-num-input ltr-math';
+      inputB.setAttribute('aria-label', 'מספר חופשי b');
+      inputB.placeholder = '?';
+      lblB.appendChild(inputB);
+
+      const checkBBtn = document.createElement('button');
+      checkBBtn.type = 'button';
+      checkBBtn.className = 'btn-primary';
+      checkBBtn.textContent = 'בדיקת b ובניית הישר';
+
+      const fbB = document.createElement('div');
+      fbB.className = 'build-feedback';
+      fbB.setAttribute('role', 'status');
+      fbB.hidden = true;
+
+      // Step 3: result box
+      const s3 = document.createElement('div');
+      s3.className = 'build-step-box build-result-box';
+      s3.hidden = true;
+
+      const runBuild = function () {
+        const userM = ch.mode === 'point_slope' ? ch.m : parseFloat(inputM.value);
+        const userB = parseFloat(inputB.value);
+        const res = NS.evaluateLinearBuilderAttempt(ch, userM, userB);
+
+        if (fbM) {
+          fbM.hidden = false;
+          fbM.className = 'build-feedback ' + (res.mOk ? 'ok' : 'err');
+          fbM.innerHTML = res.feedbackM;
+        }
+        fbB.hidden = false;
+        fbB.className = 'build-feedback ' + (res.bOk ? 'ok' : 'err');
+        fbB.innerHTML = res.feedbackB;
+
+        if (Number.isFinite(userM) && Number.isFinite(userB) && !attemptedChallenges.has(ch.id)) {
+          attemptedChallenges.add(ch.id);
+          if (ctx.recordAssessment) {
+            ctx.recordAssessment({ concept: st.concept || 'slope', ok: res.ok, confidenceLevel: null });
+          }
+        }
+
+        if (res.ok) {
+          const m = res.expectedM;
+          const b = res.expectedB;
+          cs.fnA = function (x) { return m * x + b; };
+          cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
+          cs.revealed = true;
+          cs.hitPinnedSet = new Set();
+
+          const builtPts = [{ x: ch.p1.x, y: ch.p1.y, label: fmtPt(ch.p1), color: '#38bdf8' }];
+          if (ch.mode === 'two_points' && ch.p2) {
+            builtPts.push({ x: ch.p2.x, y: ch.p2.y, label: fmtPt(ch.p2), color: '#c084fc' });
+          }
+          const alreadyHasYInt = builtPts.some(function (pt) { return Math.abs(pt.x) < 1e-6 && Math.abs(pt.y - b) < 1e-6; });
+          if (!alreadyHasYInt) {
+            builtPts.push({ x: 0, y: b, label: '(0, ' + NS.formatSignedLTR(b, 2) + ')', color: '#facc15' });
+          }
+          cs.pinnedPoints = builtPts;
+
+          const pId = Math.abs(m) < 1e-9 ? 'constant' : (m > 0 ? 'linear_inc' : 'linear_dec');
+          const pParams = Math.abs(m) < 1e-9 ? { c: b } : { m: m, b: b };
+          const eqHtml = NS.formatPresetEquationHTML(pId, pParams, 'f');
+          $('stageEqA').innerHTML = eqHtml;
+
+          const step3Num = ch.mode === 'two_points' ? '3' : '2';
+          const originNote = res.passesOrigin
+            ? 'עובר בראשית <bdi dir="ltr">(0, 0)</bdi> כי <bdi dir="ltr">b = 0</bdi>'
+            : 'אינו עובר בראשית <bdi dir="ltr">(0, 0)</bdi> כי <bdi dir="ltr">b ≠ 0</bdi>';
+
+          s3.innerHTML =
+            '<div class="build-step-head"><span class="build-step-num done">' + step3Num + '</span><span>הישר שנבנה</span></div>' +
+            '<div class="build-eq-final ltr-math">' + eqHtml + '</div>' +
+            '<div class="build-origin-note">' + originNote + '</div>';
+
+          const listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'btn-primary';
+          listenBtn.style.marginTop = '8px';
+          listenBtn.textContent = 'האזינו לישר שבניתם';
+          listenBtn.addEventListener('click', function () {
+            $('btnCoursePlay').click();
+          });
+          s3.appendChild(listenBtn);
+          s3.hidden = false;
+
+          NS.audio.playEarcon('success', 0);
+          ctx.updateReadout(0);
+          ctx.syncPlayLabels();
+          ctx.markStepDone();
+          UI.announce('הישר נבנה בהצלחה! אפשר להאזין לו.');
+        } else {
+          cs.fnA = null;
+          cs.keyPoints = null;
+          cs.revealed = false;
+          cs.hitPinnedSet = new Set();
+          s3.hidden = true;
+          const resetPts = [{ x: ch.p1.x, y: ch.p1.y, label: fmtPt(ch.p1), color: '#38bdf8' }];
+          if (ch.mode === 'two_points' && ch.p2) {
+            resetPts.push({ x: ch.p2.x, y: ch.p2.y, label: fmtPt(ch.p2), color: '#c084fc' });
+          }
+          cs.pinnedPoints = resetPts;
+          $('stageEqA').innerHTML = 'בנו את <bdi dir="ltr">y = mx + b</bdi>';
+          ctx.syncPlayLabels();
+          UI.announce('בדקו את הערכים והיעזרו במשוב');
+        }
+      };
+
+      checkBBtn.addEventListener('click', runBuild);
+      inputB.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          runBuild();
+        }
+      });
+
+      row2.appendChild(lblB);
+      row2.appendChild(checkBBtn);
+      s2.appendChild(row2);
+      s2.appendChild(fbB);
+      body.appendChild(s2);
+      body.appendChild(s3);
+    }
+
+    challenges.forEach(function (ch, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'build-mode-btn' + (idx === 0 ? ' active' : '');
+      btn.setAttribute('aria-pressed', String(idx === 0));
+      btn.textContent = ch.label;
+      btn.addEventListener('click', function () { selectChallenge(idx); });
+      modeRow.appendChild(btn);
+    });
+
+    ctrl.appendChild(card);
+    selectChallenge(0);
   }
 
   function renderPairs(st, ctrl, ctx) {
@@ -685,6 +1044,29 @@
     }
     NS.Transfer.addSummary(wrap);
 
+    // Core Track vs Enrichment completion summary card
+    const coreLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'core'; });
+    const enrichLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'enrichment'; });
+    const coreDone = coreLessons.filter(function (l) { return !!ctx.completedLessons[l.id]; }).length;
+    const enrichDone = enrichLessons.filter(function (l) { return !!ctx.completedLessons[l.id]; }).length;
+    const corePct = coreLessons.length ? Math.round((coreDone / coreLessons.length) * 100) : 0;
+    const enrichPct = enrichLessons.length ? Math.round((enrichDone / enrichLessons.length) * 100) : 0;
+
+    const trackSummary = document.createElement('div');
+    trackSummary.className = 'track-summary-grid';
+    trackSummary.innerHTML =
+      '<div class="track-summary-card core' + (coreDone === coreLessons.length ? ' complete' : '') + '">' +
+        '<div class="track-summary-head">מסלול חט״ב · שיעורים 1–5</div>' +
+        '<div class="track-summary-val"><bdi dir="ltr">' + coreDone + ' / ' + coreLessons.length + '</bdi> שיעורים הושלמו (<bdi dir="ltr">' + corePct + '%</bdi>)</div>' +
+        '<div class="mastery-bar-track"><div class="mastery-bar-fill strong" style="width:' + corePct + '%"></div></div>' +
+      '</div>' +
+      '<div class="track-summary-card enrichment' + (enrichDone === enrichLessons.length ? ' complete' : '') + '">' +
+        '<div class="track-summary-head">העשרה לתיכון · שיעורים 6–8</div>' +
+        '<div class="track-summary-val"><bdi dir="ltr">' + enrichDone + ' / ' + enrichLessons.length + '</bdi> שיעורים הושלמו (<bdi dir="ltr">' + enrichPct + '%</bdi>)</div>' +
+        '<div class="mastery-bar-track"><div class="mastery-bar-fill medium" style="width:' + enrichPct + '%"></div></div>' +
+      '</div>';
+    wrap.appendChild(trackSummary);
+
     // Learner Mastery & Metacognitive Calibration Dashboard
     if (ctx.analytics && Array.isArray(NS.CONCEPT_META)) {
       const dash = document.createElement('div');
@@ -826,6 +1208,7 @@
     explore: renderListenOrExplore,
     duet_listen: renderDuetListen,
     explore_gallery: renderExploreGallery,
+    build_linear: renderBuildLinear,
     pairs: renderPairs,
     quiz: renderQuiz,
     sketch_quiz: renderQuiz,

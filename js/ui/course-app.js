@@ -41,6 +41,12 @@
       layers: { showKeyPoints: true, showSteps: false, showSignZones: false, showTangent: false, showPianoAxis: false },
       activePianoY: null,
       pianoHits: [],
+      pinnedPoints: null,
+      verticalLine: null,
+      extraLines: null,
+      verticalTriggered: false,
+      hitPinnedSet: null,
+      symTimer: null,
       lastStepInt: -999,
       lastBeatInt: -999,
       missionDone: false,
@@ -78,6 +84,10 @@
   function stopAllAudio() {
     state.step.isPlaying = false;
     state.step.paused = false;
+    if (state.step.symTimer) {
+      clearTimeout(state.step.symTimer);
+      state.step.symTimer = null;
+    }
     if (NS.FreeLab) NS.FreeLab.stop();
     audio.stopAll();
     const stage = $('courseStage');
@@ -188,11 +198,12 @@
     const tune=st.type==='tune';
     const playing = id => cs.isPlaying && cs.playWhich===id;
     const main=$('btnCoursePlay');
-    main.disabled=cs.predictionLocked;
-    $('btnCourseReset').disabled=cs.predictionLocked;
+    const buildWait=!state.warmupActive && st.type==='build_linear' && !cs.fnA && !cs.verticalLine;
+    main.disabled=cs.predictionLocked || buildWait;
+    $('btnCourseReset').disabled=cs.predictionLocked || buildWait;
     $('courseStage').classList.toggle('locked',!!cs.predictionLocked);
     $('focusHint').hidden=!cs.predictionLocked;
-    const action=cs.predictionLocked?'בחרו תחזית כדי להאזין':tune?'האזנה ליעד':duet?'האזנה לדואט':pair?'האזנה לקטע A':'ניגון';
+    const action=cs.predictionLocked?'בחרו תחזית כדי להאזין':buildWait?'בנו את הישר כדי להאזין':tune?'האזנה ליעד':duet?'האזנה לדואט':pair?'האזנה לקטע A':'ניגון';
     const on=playing(duet?'duet':'A');
     Studio.label(main,on?'pause':'play',on?'השהיה':action,pair?'A':tune?'יעד':'');
     const other=playing(tune?'yours':'B');
@@ -203,11 +214,59 @@
     $('btnGraphGrid').hidden=(state.warmupActive||['quiz','sketch_quiz','pairs','final_exam'].includes(st.type))&&!cs.revealed;
   }
 
+  function computeTrackStats(track) {
+    const lessons = track
+      ? NS.COURSE_LESSONS.filter(function (l) { return l.track === track; })
+      : NS.COURSE_LESSONS;
+    let totalSteps = 0;
+    let doneSteps = 0;
+    let doneLessons = 0;
+    lessons.forEach(function (les) {
+      totalSteps += les.steps.length;
+      if (state.completedLessons[les.id]) doneLessons++;
+      for (let i = 0; i < les.steps.length; i++) {
+        if (state.completedSteps[les.id + ':' + i]) doneSteps++;
+      }
+    });
+    const pct = totalSteps ? Math.min(100, Math.round((doneSteps / totalSteps) * 100)) : 0;
+    return {
+      doneSteps: doneSteps,
+      totalSteps: totalSteps,
+      doneLessons: doneLessons,
+      totalLessons: lessons.length,
+      pct: pct
+    };
+  }
+
+  function maybeAppendCoreCompleteBanner(review) {
+    if (!review || state.lessonId !== 5) return;
+    const lesson = getCurrentLesson();
+    if (state.stepIdx !== lesson.steps.length - 1) return;
+    if (review.querySelector('.core-complete-banner')) return;
+    const core = computeTrackStats('core');
+    if (core.doneLessons < core.totalLessons) return;
+    const banner = document.createElement('div');
+    banner.className = 'core-complete-banner';
+    const text = document.createElement('div');
+    text.innerHTML = '<strong>כל הכבוד!</strong> השלמתם את כל מסלול חט״ב (שיעורים 1–5).';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-primary';
+    btn.textContent = 'המשיכו להעשרה לתיכון (שיעור 6) ←';
+    btn.addEventListener('click', function () { enterLesson(6); });
+    banner.appendChild(text);
+    banner.appendChild(btn);
+    review.prepend(banner);
+    review.hidden = false;
+  }
+
   function updateHeaderProgress() {
-    const pct = Math.min(100, Math.round((Object.keys(state.completedSteps).length / Math.max(1, NS.getTotalSteps())) * 100));
+    const lesson = getCurrentLesson();
+    const isCore = lesson.track === 'core';
+    const stats = isCore ? computeTrackStats('core') : computeTrackStats(null);
     $('headerLessonProgress').textContent = 'שיעור ' + state.lessonId + ' מתוך ' + NS.COURSE_LESSONS.length;
-    $('headerStepProgress').textContent = pct + '% מהקורס הושלמו';
-    $('headerProgressBar').style.width = pct + '%';
+    $('headerStepProgress').textContent = (isCore ? 'מסלול חט״ב: ' : 'כל הקורס: ') + stats.pct + '%';
+    $('headerProgressBar').style.width = stats.pct + '%';
   }
 
   function renderStepPills() {
@@ -281,6 +340,7 @@
       nextBtn.textContent = state.stepIdx === lesson.steps.length - 1 ? 'לשיעור ' + (state.lessonId + 1) + ' ←' : 'המשך לשלב הבא ←';
     }
     NS.Storage.saveProgress(state);
+    maybeAppendCoreCompleteBanner(review);
     updateHeaderProgress();
     renderStepPills();
   }
@@ -327,22 +387,35 @@
   }
 
   function updateReadout(x) {
-    const fn = getReadoutFn();
+    const cs = state.step;
     $('cTelX').textContent = NS.formatSignedLTR(x, 2);
+    if (cs.verticalLine && !cs.fnA) {
+      if (Math.abs(x - cs.verticalLine.x) <= 0.18) {
+        $('cTelYWrap').innerHTML = 'ערך <bdi dir="ltr">y</bdi>: <strong id="cTelY">אינסוף ערכים</strong>';
+        $('cTelNote').textContent = 'אקורד (אינו פונקציה)';
+        $('cTelSlope').textContent = 'לא מוגדר';
+      } else {
+        $('cTelYWrap').innerHTML = 'ערך <bdi dir="ltr">y</bdi>: <strong id="cTelY">אין ערך</strong>';
+        $('cTelNote').textContent = 'אינו פונקציה';
+        $('cTelSlope').textContent = '—';
+      }
+      return;
+    }
+    const fn = getReadoutFn();
     if (!fn) {
-      $('cTelY').textContent = '—';
+      $('cTelYWrap').innerHTML = '<bdi dir="ltr">y = <strong id="cTelY">—</strong></bdi>';
       $('cTelNote').textContent = '—';
       $('cTelSlope').textContent = '—';
       return;
     }
     const y = fn(x);
     if (!NS.isFiniteReal(y)) {
-      $('cTelY').textContent = 'לא מוגדר';
+      $('cTelYWrap').innerHTML = 'ערך <bdi dir="ltr">y</bdi>: <strong id="cTelY">לא מוגדר</strong>';
       $('cTelNote').textContent = 'שקט';
       $('cTelSlope').textContent = '—';
       return;
     }
-    $('cTelY').textContent = NS.formatSignedLTR(y, 2);
+    $('cTelYWrap').innerHTML = '<bdi dir="ltr">y = <strong id="cTelY">' + NS.formatSignedLTR(y, 2) + '</strong></bdi>';
     $('cTelNote').textContent = NS.viewportGainFactor(y) > 0 ? NS.yToNoteInfo(y, state.step.scaleMode).hebrew : 'מוגדר, מחוץ לטווח השמע';
     const dInfo = NS.analyzeDerivative(fn, x);
     if (fn === state.step.fnA && getCurrentStep().presetId === 'wiggle' && x === 0) $('cTelSlope').textContent = 'אין נגזרת באפס';
@@ -363,7 +436,7 @@
       if (cs.visited.size < st.items.length) return false;
     }
     if (st.predict) return false;
-    if (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'tune' || st.type === 'final_exam') {
+    if (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'tune' || st.type === 'build_linear' || st.type === 'final_exam') {
       return false;
     }
     if (st.missionText && !cs.missionDone) return false;
@@ -456,7 +529,9 @@
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       answered: false, revealed: false, missionDone: false, userSketch: [],
-      activePianoY: null, pianoHits: [], keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
+      activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
+      verticalTriggered: false, hitPinnedSet: null, symTimer: null,
+      keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       predictionLocked: false, predictionRevealed: false, scaffoldsFaded: false, fadedLayerBackup: null,
       hintCountedThisStep: false, onSample: null, onAudioObserved: null, onAudioCompleted: null, warmupDuet: false
     });
@@ -548,7 +623,7 @@
 
     const hint = $('canvasDragHint');
     if (hint) {
-      const isBlindStep = (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'final_exam');
+      const isBlindStep = (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'final_exam' || st.type === 'build_linear');
       hint.classList.toggle('hidden', isBlindStep);
     }
 
@@ -565,7 +640,9 @@
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       answered: false, revealed: false, missionDone: false, userSketch: [],
-      activePianoY: null, pianoHits: [], keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
+      activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
+      verticalTriggered: false, hitPinnedSet: null, symTimer: null,
+      keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       scaleMode: cfg.scaleMode || 'continuous',
       playMode: cfg.playMode || 'continuous',
       layers: fadedLayers,
@@ -632,6 +709,7 @@
       review.appendChild(NS.UI.createExitTicket(lesson, state.exitTickets && state.exitTickets[lesson.id], function (data) {
         return saveExitTicket(lesson.id, data);
       }));
+      maybeAppendCoreCompleteBanner(review);
     }
 
     $('btnPrevStep').disabled = (state.lessonId === 1 && state.stepIdx === 0);
@@ -656,15 +734,64 @@
     $('btnOpenMap').focus();
   }
 
-  function openMapModal() {
+  let mapFilter = 'all';
+
+  function renderMapContent(focusFilterId) {
     const grid = $('mapUnitsGrid');
     grid.innerHTML = '';
+
+    const coreStats = computeTrackStats('core');
+    const toolbar = document.createElement('div');
+    toolbar.className = 'map-filter-bar';
+
+    const tabsWrap = document.createElement('div');
+    tabsWrap.className = 'map-filter-tabs';
+    const filters = [
+      { id: 'all', label: 'הכל' },
+      { id: 'core', label: 'מסלול חט״ב (1–5)' },
+      { id: 'enrichment', label: 'העשרה לתיכון (6–8)' }
+    ];
+    let btnToFocus = null;
+    filters.forEach(function (f) {
+      const tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'map-filter-btn' + (mapFilter === f.id ? ' active' : '');
+      tb.setAttribute('aria-pressed', String(mapFilter === f.id));
+      tb.textContent = f.label;
+      tb.addEventListener('click', function () {
+        mapFilter = f.id;
+        renderMapContent(f.id);
+      });
+      if (focusFilterId === f.id) btnToFocus = tb;
+      tabsWrap.appendChild(tb);
+    });
+
+    const pill = document.createElement('span');
+    pill.className = 'badge badge-core-pct';
+    pill.textContent = 'מסלול חט״ב: ' + coreStats.pct + '% (' + coreStats.doneLessons + '/' + coreStats.totalLessons + ')';
+
+    toolbar.appendChild(tabsWrap);
+    toolbar.appendChild(pill);
+    grid.appendChild(toolbar);
+    if (btnToFocus) btnToFocus.focus();
+
     NS.COURSE_UNITS.forEach(function (unit) {
+      const unitLessons = NS.COURSE_LESSONS.filter(function (l) {
+        if (l.unitId !== unit.id) return false;
+        if (mapFilter === 'core') return l.track === 'core';
+        if (mapFilter === 'enrichment') return l.track === 'enrichment';
+        return true;
+      });
+      if (!unitLessons.length) return;
+
       const box = document.createElement('div');
       box.className = 'unit-box';
       box.innerHTML = '<div class="unit-head"><span style="color:' + unit.color + '">' + unit.title + '</span><span class="badge">' + unit.grade + '</span></div>';
-      NS.COURSE_LESSONS.filter(function (l) { return l.unitId === unit.id; }).forEach(function (les) {
+      unitLessons.forEach(function (les) {
         const done = !!state.completedLessons[les.id];
+        const trackBadge = les.track === 'enrichment'
+          ? '<span class="badge badge-enrich">העשרה</span>'
+          : '<span class="badge badge-core">ליבה</span>';
         const btn = document.createElement('button');
         btn.className = 'map-lesson-btn' + (les.id === state.lessonId ? ' current' : '') + (done ? ' completed' : '');
         btn.innerHTML =
@@ -672,7 +799,8 @@
           '<span class="map-lesson-status">' + (done ? '✓' : les.id) + '</span>' +
           '<div><div style="font-size:0.86rem;font-weight:700">' + les.title + '</div>' +
           '<div style="font-size:0.74rem;color:var(--text-muted)">' + les.subtitle + '</div></div></div>' +
-          '<span class="badge ltr-math" style="flex-shrink:0">' + les.badge + '</span>';
+          '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' + trackBadge +
+          '<span class="badge ltr-math">' + les.badge + '</span></div>';
         btn.addEventListener('click', function () {
           closeMap();
           state.view = 'course';
@@ -683,10 +811,62 @@
       });
       grid.appendChild(box);
     });
+  }
+
+  function openMapModal() {
+    renderMapContent();
     stopAllAudio();
     $('mapModal').classList.add('open');
     document.querySelectorAll('body > main, .app-header').forEach(el=>el.inert=true);
     $('btnCloseMap').focus();
+  }
+
+  function applyBoardPreset(preset) {
+    if (!preset) return;
+    stopAllAudio();
+    state.view = 'course';
+    syncViewPanels();
+    if (typeof preset.lessonId === 'number') {
+      goToLessonStep(preset.lessonId, typeof preset.stepIdx === 'number' ? preset.stepIdx : 0);
+    }
+    const cs = state.step;
+    Object.assign(cs, {
+      pinnedPoints: null,
+      verticalLine: null,
+      extraLines: null,
+      verticalTriggered: false,
+      hitPinnedSet: new Set(),
+      symTimer: null,
+      activePianoY: null,
+      pianoHits: [],
+      keyPoints: null,
+      fnB: null,
+      intersections: [],
+      currentX: X_MIN,
+      displayX: X_MIN,
+      traced: false
+    });
+    if (typeof preset.verticalLineX === 'number') {
+      cs.presetId = 'vertical';
+      cs.params = { x: preset.verticalLineX };
+      cs.fnA = null;
+      cs.verticalLine = {
+        x: preset.verticalLineX,
+        color: preset.color || '#22c55e',
+        label: preset.label || ('x = ' + NS.formatSignedLTR(preset.verticalLineX, 0) + ' · אינו פונקציה')
+      };
+      $('stageEqA').innerHTML = '<bdi dir="ltr">x = ' + NS.formatSignedLTR(preset.verticalLineX, 0) + '</bdi> · אינו פונקציה';
+    } else if (preset.presetId) {
+      cs.presetId = preset.presetId;
+      cs.params = Object.assign({}, preset.params || {});
+      cs.fnA = NS.makePresetFn(cs.presetId, cs.params);
+      cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
+      $('stageEqA').innerHTML = NS.formatPresetEquationHTML(cs.presetId, cs.params, 'f');
+    }
+    if (Array.isArray(preset.pinnedPoints)) cs.pinnedPoints = preset.pinnedPoints.slice();
+    if (Array.isArray(preset.extraLines)) cs.extraLines = preset.extraLines.slice();
+    updateReadout(X_MIN);
+    syncPlayLabels();
   }
 
   function startCoursePlay(which) {
@@ -705,7 +885,7 @@
     const resume=state.step.paused && state.step.playWhich===which;
     if(state.step.onAudioObserved)state.step.onAudioObserved();
     stopAllAudio();
-    if(!resume) Object.assign(state.step,{currentX:X_MIN,displayX:X_MIN});
+    if(!resume) Object.assign(state.step,{currentX:X_MIN,displayX:X_MIN,verticalTriggered:false,hitPinnedSet:new Set()});
     Object.assign(state.step, { playWhich: which, lastStepInt: -999, lastBeatInt: -999, isPlaying: true });
     const stage = $('courseStage');
     if (stage) stage.classList.add('is-playing');
@@ -745,7 +925,16 @@
         if (beatInt !== cs.lastBeatInt) { cs.lastBeatInt = beatInt; audio.playBeatPulse(beatInt); }
 
         const isDuetPlay = cs.playWhich === 'duet' || (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && st.duetQuiz) || (state.warmupActive && cs.warmupDuet)) && cs.playWhich === 'A');
-        if (isDuetPlay) {
+        if (cs.verticalLine && !cs.fnA) {
+          cs.displayX = cs.currentX;
+          audio.updateVoice(0, { active: false });
+          audio.updateVoice(1, { active: false });
+          if (prevX < cs.verticalLine.x && cs.currentX >= cs.verticalLine.x) {
+            audio.playVerticalChord(cs.verticalLine.x);
+            courseRenderer.addRipple(cs.verticalLine.x, 0, cs.verticalLine.color || '#22c55e');
+            cs.verticalTriggered = true;
+          }
+        } else if (isDuetPlay) {
           const yA = cs.fnA ? cs.fnA(cs.currentX) : NaN;
           const fnB = st.type === 'tune' ? cs.yourFn : cs.fnB;
           const yB = fnB ? fnB(cs.currentX) : NaN;
@@ -803,6 +992,20 @@
                 }
               }
             }
+            if (Array.isArray(cs.pinnedPoints) && cs.pinnedPoints.length && cs.playWhich === 'A') {
+              if (!cs.hitPinnedSet) cs.hitPinnedSet = new Set();
+              for (let i = 0; i < cs.pinnedPoints.length; i++) {
+                if (cs.hitPinnedSet.has(i)) continue;
+                const pt = cs.pinnedPoints[i];
+                if (pt && prevX < pt.x && cs.currentX >= pt.x && Math.abs(cs.fnA(pt.x) - pt.y) < 0.1) {
+                  cs.hitPinnedSet.add(i);
+                  if (NS.viewportGainFactor(pt.y) > 0) {
+                    audio.playEarcon('intersection', pt.x);
+                    courseRenderer.addRipple(pt.x, pt.y, pt.color || '#facc15');
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -828,6 +1031,10 @@
         fnB: (!state.warmupActive && st.type === 'tune') ? cs.yourFn : ((cs.revealed || !isBlind) ? cs.fnB : null),
         keyPoints: isBlind ? null : cs.keyPoints,
         intersections: isBlind || (st.predict && !cs.predictionRevealed) ? null : cs.intersections,
+        pinnedPoints: isBlind ? null : cs.pinnedPoints,
+        verticalLine: isBlind ? null : cs.verticalLine,
+        extraLines: isBlind ? null : cs.extraLines,
+        overlayKey: [state.lessonId, state.stepIdx, cs.galleryIdx, cs.revealed ? 1 : 0, cs.verticalLine ? cs.verticalLine.x : '', cs.pinnedPoints ? cs.pinnedPoints.length : 0, cs.extraLines ? cs.extraLines.length : 0].join('|'),
         currentX: cs.currentX,
         displayX: cs.displayX,
         stepSnap: cs.playMode === 'steps',
@@ -882,7 +1089,15 @@
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
         const isDuetScrub = (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
-        if (isDuetScrub) {
+        if (cs.verticalLine && !cs.fnA) {
+          audio.updateVoice(0, { active: false });
+          audio.updateVoice(1, { active: false });
+          if (Math.abs(x - cs.verticalLine.x) <= 0.25) {
+            audio.playVerticalChord(cs.verticalLine.x);
+            courseRenderer.addRipple(cs.verticalLine.x, 0, cs.verticalLine.color || '#22c55e');
+            cs.verticalTriggered = true;
+          }
+        } else if (isDuetScrub) {
           const fnB = (!state.warmupActive && st.type === 'tune') ? cs.yourFn : cs.fnB;
           const yA = cs.fnA ? cs.fnA(x) : NaN;
           const yB = fnB ? fnB(x) : NaN;
@@ -909,7 +1124,15 @@
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
         const isDuetScrub = (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
-        if (isDuetScrub) {
+        if (cs.verticalLine && !cs.fnA) {
+          audio.updateVoice(0, { active: false });
+          audio.updateVoice(1, { active: false });
+          if ((prevX < cs.verticalLine.x && x >= cs.verticalLine.x) || (prevX > cs.verticalLine.x && x <= cs.verticalLine.x)) {
+            audio.playVerticalChord(cs.verticalLine.x);
+            courseRenderer.addRipple(cs.verticalLine.x, 0, cs.verticalLine.color || '#22c55e');
+            cs.verticalTriggered = true;
+          }
+        } else if (isDuetScrub) {
           const fnB = (!state.warmupActive && st.type === 'tune') ? cs.yourFn : cs.fnB;
           const yA = cs.fnA ? cs.fnA(x) : NaN;
           const yB = fnB ? fnB(x) : NaN;
@@ -1009,6 +1232,8 @@
     $('btnCourseReset').addEventListener('click', function () {
       stopAllAudio();
       state.step.currentX = X_MIN; state.step.displayX = X_MIN; state.step.traced = false;
+      state.step.verticalTriggered = false;
+      state.step.hitPinnedSet = new Set();
       updateReadout(X_MIN);
     });
     $('btnCourseClearSketch').addEventListener('click', function () { state.step.userSketch = []; });
@@ -1099,13 +1324,22 @@
         hideDragHint();
         audio.ensureContext();
         stopAllAudio();
+        const prevKeyX = cs.currentX;
         const stepSize = cs.playMode === 'steps' ? 1 : 0.5;
         const nextX = NS.clamp(Math.round((cs.currentX + dir * stepSize) * 100) / 100, X_MIN, X_MAX);
         cs.currentX = nextX;
         cs.displayX = nextX;
         cs.traced = true;
         const isDuet = (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
-        if (isDuet) {
+        if (cs.verticalLine && !cs.fnA) {
+          if ((prevKeyX < cs.verticalLine.x && nextX >= cs.verticalLine.x) ||
+              (prevKeyX > cs.verticalLine.x && nextX <= cs.verticalLine.x) ||
+              Math.abs(nextX - cs.verticalLine.x) <= 0.1) {
+            audio.playVerticalChord(cs.verticalLine.x);
+            courseRenderer.addRipple(cs.verticalLine.x, 0, cs.verticalLine.color || '#22c55e');
+            cs.verticalTriggered = true;
+          }
+        } else if (isDuet) {
           const yA = cs.fnA ? cs.fnA(nextX) : NaN;
           const fnB = (!state.warmupActive && st.type === 'tune') ? cs.yourFn : cs.fnB;
           const yB = fnB ? fnB(nextX) : NaN;
@@ -1143,6 +1377,14 @@
     else goToLessonStep(state.lessonId, state.stepIdx);
     requestAnimationFrame(tick);
   }
+
+  NS.CourseApp = {
+    applyBoardPreset: applyBoardPreset,
+    goToLessonStep: goToLessonStep,
+    enterLesson: enterLesson,
+    computeTrackStats: computeTrackStats,
+    getState: function () { return state; }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

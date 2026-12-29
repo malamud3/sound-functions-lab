@@ -28,6 +28,7 @@
         <button id="btnTransfer"><i data-icon="pencil"></i><span id="transferLabel">תרגול ללא שמע</span></button>
       </nav>
       <div class="header-actions">
+        <button class="map-trigger teacher-trigger" id="btnTeacherMode" type="button" aria-pressed="false" aria-label="מצב מורה להקרנה"><i data-icon="board"></i><span>מצב מורה</span></button>
         <button class="map-trigger" aria-label="מפת הקורס" id="btnOpenMap" aria-haspopup="dialog"><i data-icon="map"></i>מפת הקורס</button>
         <button class="symbol" id="btnThemeToggle" title="מצב כהה" aria-label="מצב כהה"><i data-icon="moon"></i></button>
       </div>
@@ -36,6 +37,28 @@
   <div class="aura" aria-hidden="true"><canvas id="ribbon"></canvas></div>
   <main id="courseView" class="view-panel active">
     <div class="course-shell">
+      <div class="teacher-bar" id="teacherBar" hidden role="region" aria-label="סרגל מצב מורה">
+        <div class="teacher-bar-head">
+          <span class="teacher-bar-label"><i data-icon="board"></i>מצב מורה להקרנה</span>
+          <div class="teacher-actions">
+            <button type="button" class="btn-secondary teacher-reveal-btn" id="btnTeacherReveal" aria-pressed="false"><i data-icon="eye"></i><span>הסתרת תשובות לכיתה</span></button>
+            <button type="button" class="btn-secondary teacher-exit-btn" id="btnExitTeacher">יציאה ממצב מורה</button>
+          </div>
+        </div>
+        <div class="teacher-presets" role="group" aria-label="דוגמאות מהירות ללוח">
+          <button type="button" class="teacher-preset-btn" data-board="four_lines" aria-pressed="false">רביעיית הקווים</button>
+          <button type="button" class="teacher-preset-btn" data-board="three_forms" aria-pressed="false">3 תבניות ישר</button>
+          <button type="button" class="teacher-preset-btn" data-board="symmetry" aria-pressed="false">זוגות סימטריים</button>
+          <button type="button" class="teacher-preset-btn" data-board="shift_left" aria-pressed="false">הזזה אופקית</button>
+        </div>
+        <div class="teacher-voice-row" id="teacherVoiceRow" hidden role="group" aria-label="בחירת קו ברביעיית הקווים">
+          <span class="teacher-voice-label">השמעה והבלטה:</span>
+          <button type="button" class="teacher-voice-btn active" data-voice="pos" aria-pressed="true"><bdi dir="ltr">m &gt; 0</bdi></button>
+          <button type="button" class="teacher-voice-btn" data-voice="neg" aria-pressed="false"><bdi dir="ltr">m &lt; 0</bdi></button>
+          <button type="button" class="teacher-voice-btn" data-voice="zero" aria-pressed="false"><bdi dir="ltr">m = 0</bdi></button>
+          <button type="button" class="teacher-voice-btn teacher-voice-vert" data-voice="vert" aria-pressed="false"><bdi dir="ltr">x = 5</bdi></button>
+        </div>
+      </div>
       <article class="lesson-card" id="lessonCard">
         <div class="intro">
           <div class="lesson-top-meta">
@@ -109,7 +132,7 @@
             </div>
             <div class="course-readout" id="courseReadout">
               <span class="readout-pill"><bdi dir="ltr">x = <strong id="cTelX">-6</strong></bdi></span>
-              <span class="readout-pill"><bdi dir="ltr">y = <strong id="cTelY">0</strong></bdi></span>
+              <span class="readout-pill" id="cTelYWrap"><bdi dir="ltr">y = <strong id="cTelY">0</strong></bdi></span>
               <span class="readout-pill">תו: <strong id="cTelNote">דו4</strong></span>
               <span class="readout-pill" id="cTelSlopeWrap">שיפוע מקומי <strong id="cTelSlope">—</strong></span>
             </div>

@@ -2,7 +2,7 @@
   'use strict';
 
   const NS = (root.SoundMath = root.SoundMath || {});
-  const STORAGE_KEY = 'soundFunctionsCourse_trial_v2';
+  const STORAGE_KEY = 'soundFunctionsCourse_trial_v3';
   const THEME_KEY = 'soundFunctionsTheme_studio';
 
   const CONCEPT_IDS = ['sign', 'direction', 'slope', 'system', 'vertex', 'corner', 'domain'];

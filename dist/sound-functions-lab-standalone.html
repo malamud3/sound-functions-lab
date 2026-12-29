@@ -223,6 +223,7 @@ input[type=range]{direction:ltr;accent-color:#715bf4;width:100%;cursor:pointer;m
 .gallery-btn{flex-direction:column;gap:5px}
 .gallery-btn-eq,.preset-eq-mini,.slider-val{direction:ltr;font-family:Georgia,serif;font-size:18px}
 .gallery-btn-desc{font-size:14px}
+.gallery-btn-desc bdi{white-space:nowrap}
 .gallery-btn.heard:after{content:"✓";color:var(--success);position:absolute;top:5px;right:9px}
 .slider-val{background:var(--bg-input);border-radius:8px;padding:3px 9px}
 .slider-row input{display:block;min-height:24px}
@@ -329,6 +330,84 @@ input[type=range]{direction:ltr;accent-color:#715bf4;width:100%;cursor:pointer;m
 .reel-dot{width:22px;height:26px}
 .reel-dot:after{content:"";display:block;background:var(--border-strong);border-radius:6px;width:10px;height:10px}
 .reel-dot.active:after{background:var(--accent);width:22px}
+/* Linear Algebraic Builder (Board 1) */
+.build-linear-card{display:flex;flex-direction:column;gap:14px}
+.build-mode-row{display:flex;flex-wrap:wrap;gap:8px}
+.build-mode-btn{flex:1 1 auto;min-height:38px;padding:7px 12px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--text-secondary);background:var(--bg-input);border:1px solid var(--border-subtle);transition:all .16s}
+.build-mode-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.build-mode-btn.active{background:var(--brand-gradient);color:#fff;border-color:transparent;box-shadow:0 4px 12px -4px #5639e66b}
+.build-linear-body{display:flex;flex-direction:column;gap:12px}
+.build-given-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.build-given-title{font-weight:700;color:var(--text-muted)}
+.build-pt-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:14px;font-weight:700;background:var(--bg-input);border:1.5px solid var(--pt-col,var(--accent));color:var(--text-primary)}
+.build-step-box{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:15px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.build-step-head{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--text-primary)}
+.build-step-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+.build-step-num.done{background:var(--success)}
+.build-formula{direction:ltr;font-family:Georgia,"Times New Roman",serif;font-size:17px;color:var(--accent);text-align:center;padding:8px 10px;background:var(--bg-card);border-radius:11px;border:1px solid var(--border-subtle);overflow-x:auto}
+.build-input-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.build-input-label{display:inline-flex;align-items:center;gap:7px;font-family:Georgia,serif;font-size:17px;font-weight:700;color:var(--text-primary)}
+.build-num-input{width:84px;min-height:42px;padding:6px 10px;border-radius:11px;border:1.5px solid var(--border-strong);background:var(--bg-card);color:var(--text-primary);font-size:16px;font-weight:700;text-align:center}
+.build-num-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.build-feedback{font-size:14px;line-height:1.55;padding:10px 13px;border-radius:11px}
+.build-feedback.ok{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+.build-feedback.err{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
+.build-result-box{background:var(--success-soft);border-color:var(--success)}
+.build-eq-final{font-family:Georgia,serif;font-size:22px;font-weight:700;text-align:center;color:var(--text-primary);padding:4px 0}
+.build-origin-note{font-size:14px;text-align:center;color:var(--text-secondary);font-weight:600}
+/* Quadratic Symmetry Table & Pair Bar (Board 4) */
+.val-table-sym{font-size:13.5px}
+.val-table-sym td,.val-table-sym th{padding:5px 3px}
+.val-table tr.sym-vertex{background:rgba(250,204,21,.16)}
+.val-table tr.sym-pair-1{background:rgba(34,197,94,.11)}
+.val-table tr.sym-pair-2{background:rgba(244,63,94,.10)}
+.val-table tr.sym-pair-3{background:rgba(56,189,248,.11)}
+.sym-badge{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.sym-badge-vertex{background:rgba(250,204,21,.22);color:#92400e}
+[data-theme="dark"] .sym-badge-vertex{color:#fde68a}
+.sym-badge-1{background:rgba(34,197,94,.18);color:#15803d}
+[data-theme="dark"] .sym-badge-1{color:#86efac}
+.sym-badge-2{background:rgba(244,63,94,.16);color:#be123c}
+[data-theme="dark"] .sym-badge-2{color:#fda4af}
+.sym-badge-3{background:rgba(56,189,248,.18);color:#0369a1}
+[data-theme="dark"] .sym-badge-3{color:#7dd3fc}
+.sym-pair-bar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+.sym-pair-label{font-size:13px;font-weight:700;color:var(--text-secondary)}
+.sym-pair-btn{min-height:32px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1.5px solid var(--border-strong);background:var(--bg-input);color:var(--text-primary);transition:transform .12s,background .15s}
+.sym-pair-btn:hover{transform:translateY(-1px)}
+.sym-pair-btn.sym-pair-1{border-color:#22c55e;color:#15803d;background:rgba(34,197,94,.12)}
+.sym-pair-btn.sym-pair-2{border-color:#f43f5e;color:#be123c;background:rgba(244,63,94,.12)}
+.sym-pair-btn.sym-pair-3{border-color:#38bdf8;color:#0369a1;background:rgba(56,189,248,.12)}
+[data-theme="dark"] .sym-pair-btn.sym-pair-1{color:#86efac}
+[data-theme="dark"] .sym-pair-btn.sym-pair-2{color:#fda4af}
+[data-theme="dark"] .sym-pair-btn.sym-pair-3{color:#7dd3fc}
+/* Track Summary, Course Map Filters & Transfer Groups */
+.track-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:start}
+.track-summary-card{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:16px;padding:15px 17px}
+.track-summary-card.core.complete{border-color:var(--success);background:var(--success-soft)}
+.track-summary-head{font-size:15px;font-weight:750;color:var(--text-primary);margin-bottom:4px}
+.track-summary-val{font-size:14px;color:var(--text-secondary)}
+.map-filter-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:6px}
+.map-filter-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.map-filter-btn{min-height:34px;padding:6px 13px;border-radius:999px;font-size:13.5px;font-weight:600;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--text-secondary)}
+.map-filter-btn:hover{border-color:var(--accent-border);color:var(--accent)}
+.map-filter-btn.active{background:var(--brand-gradient);color:#fff;border-color:transparent}
+.badge-core-pct{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.badge-core{background:var(--success-soft);color:var(--success);font-size:12px;padding:3px 8px}
+.badge-enrich{background:var(--accent-soft);color:var(--accent);font-size:12px;padding:3px 8px}
+.core-complete-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-radius:16px;background:var(--success-soft);border:1.5px solid var(--success);color:var(--text-primary);font-size:15px}
+.transfer-group-head{font-size:13.5px;font-weight:800;color:var(--accent);padding:10px 4px 4px;margin-top:8px;border-bottom:1px solid var(--border-subtle)}
+.explore-split>.sub-card,.step-controls>.sub-card{overflow-x:auto}
+@media(max-width:600px){
+ .track-summary-grid{grid-template-columns:1fr}
+}
+@media(max-width:440px){
+ .val-table-sym{font-size:12px}
+ .val-table-sym td,.val-table-sym th{padding:4px 2px}
+ .sym-badge{font-size:10.5px;padding:2px 5px}
+ .build-num-input{width:72px;font-size:15px}
+ .build-formula{font-size:15px}
+}
 
 </style>
   <style>
@@ -637,7 +716,6 @@ body:has(.modal-backdrop.open){overflow:hidden}
  .step-pills .step-node:not(.active){font-size:0;gap:0}
  .step-connector{width:15px}
  .lesson-main-title{font-size:24px}
- .header-actions .map-trigger{font-size:0;gap:0;min-width:36px}
  .progress-center{display:none}
  .lab-navigation{flex-wrap:wrap}
 }
@@ -768,6 +846,63 @@ body:has(.modal-backdrop.open){overflow:hidden}
  .lesson-main-title{max-width:89%}
  #ribbon{left:-32%;height:75px}
 }
+/* Teacher Projection Mode */
+.teacher-trigger{display:inline-flex;align-items:center;gap:6px}
+body.teacher-mode .teacher-trigger{background:var(--brand-gradient);color:#fff;border-color:transparent;box-shadow:0 4px 14px -5px #5639e66b}
+.teacher-bar{margin-top:18px;padding:14px 18px;border-radius:18px;background:var(--bg-card);border:1.5px solid var(--accent-border);box-shadow:var(--panel-shadow);display:flex;flex-direction:column;gap:12px}
+.teacher-bar[hidden]{display:none!important}
+.teacher-bar-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.teacher-bar-label{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:750;color:var(--accent)}
+.teacher-bar-label .glyph{width:19px;height:19px}
+.teacher-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.teacher-reveal-btn,.teacher-exit-btn{min-height:36px;padding:6px 13px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.teacher-reveal-btn .glyph{width:17px;height:17px}
+body.teacher-hide-answers .teacher-reveal-btn{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
+.teacher-presets{display:flex;flex-wrap:wrap;gap:8px}
+.teacher-preset-btn{min-height:38px;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:620;background:var(--bg-input);color:var(--text-primary);border:1.5px solid var(--border-subtle);transition:all .15s}
+.teacher-preset-btn:hover{border-color:var(--accent-border);color:var(--accent);background:var(--accent-soft)}
+.teacher-preset-btn.active{background:var(--brand-gradient);color:#fff;border-color:transparent;box-shadow:0 4px 12px -4px #5639e66b}
+.teacher-voice-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+.teacher-voice-row[hidden]{display:none!important}
+.teacher-voice-label{font-size:13.5px;font-weight:700;color:var(--text-secondary)}
+.teacher-voice-btn{min-height:34px;padding:5px 14px;border-radius:999px;font-size:13.5px;font-weight:700;background:var(--bg-input);color:var(--text-primary);border:1.5px solid var(--border-strong)}
+.teacher-voice-btn.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.teacher-voice-btn.teacher-voice-vert{border-color:#22c55e;color:#15803d}
+[data-theme="dark"] .teacher-voice-btn.teacher-voice-vert{color:#86efac}
+.teacher-voice-btn.teacher-voice-vert.active{background:rgba(34,197,94,.20);color:#15803d}
+[data-theme="dark"] .teacher-voice-btn.teacher-voice-vert.active{color:#bbf7d0}
+/* Projector sizing when Teacher Mode is active */
+@media(min-width:901px){
+ body.teacher-mode .course-stage{min-height:530px}
+ body.teacher-mode .course-canvas-wrap{flex-basis:360px}
+}
+body.teacher-mode .aura{opacity:.38}
+body.teacher-mode .eq-display{font-size:32px}
+body.teacher-mode .eq-sub{font-size:21px}
+body.teacher-mode .readout-pill{font-size:16px}
+body.teacher-mode .readout-pill strong{font-size:17px}
+/* Frosted shield for hiding revealed answers during class discussion */
+body.teacher-hide-answers :is(.insight-box,.self-explain-box,.build-result-box,.build-feedback){position:relative;overflow:hidden;border:1.5px dashed var(--accent-border);color:transparent!important;user-select:none;pointer-events:none}
+body.teacher-hide-answers .build-feedback{min-height:44px}
+body.teacher-hide-answers :is(.insight-box,.self-explain-box,.build-result-box,.build-feedback)>*{filter:blur(9px);opacity:0;user-select:none;pointer-events:none}
+body.teacher-hide-answers :is(.insight-box,.self-explain-box,.build-result-box,.build-feedback)::after{content:"מוסתר לדיון כיתתי";position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:750;color:var(--accent);background:var(--bg-card);background:color-mix(in srgb,var(--bg-card) 92%,transparent);backdrop-filter:blur(6px);pointer-events:none}
+body.teacher-hide-answers .choice-btn.correct,
+body.teacher-hide-answers .choice-btn.wrong{background:var(--bg-card)!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important}
+body.teacher-hide-answers .choice-btn.correct .choice-key,
+body.teacher-hide-answers .choice-btn.wrong .choice-key{color:transparent!important;border-color:var(--border-strong)!important;background:var(--bg-input)!important}
+body.teacher-hide-answers .choice-btn.correct .choice-key .glyph,
+body.teacher-hide-answers .choice-btn.wrong .choice-key .glyph{opacity:0}
+body.teacher-hide-answers .silent-dialog .choice-btn.correct::after,
+body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
+@media(max-width:530px){
+ .header-actions .teacher-trigger,
+ .header-actions .map-trigger{font-size:0;gap:0;min-width:36px;padding:7px 9px}
+ .header-actions .teacher-trigger .glyph,
+ .header-actions .map-trigger .glyph{width:18px;height:18px}
+ .map-lesson-btn{flex-wrap:wrap}
+ body.teacher-mode .eq-display{font-size:24px}
+ body.teacher-mode .eq-sub{font-size:16px}
+}
 
 </style>
 </head>
@@ -789,6 +924,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
         <button id="btnTransfer"><i data-icon="pencil"></i><span id="transferLabel">תרגול ללא שמע</span></button>
       </nav>
       <div class="header-actions">
+        <button class="map-trigger teacher-trigger" id="btnTeacherMode" type="button" aria-pressed="false" aria-label="מצב מורה להקרנה"><i data-icon="board"></i><span>מצב מורה</span></button>
         <button class="map-trigger" aria-label="מפת הקורס" id="btnOpenMap" aria-haspopup="dialog"><i data-icon="map"></i>מפת הקורס</button>
         <button class="symbol" id="btnThemeToggle" title="מצב כהה" aria-label="מצב כהה"><i data-icon="moon"></i></button>
       </div>
@@ -797,6 +933,28 @@ body:has(.modal-backdrop.open){overflow:hidden}
   <div class="aura" aria-hidden="true"><canvas id="ribbon"></canvas></div>
   <main id="courseView" class="view-panel active">
     <div class="course-shell">
+      <div class="teacher-bar" id="teacherBar" hidden role="region" aria-label="סרגל מצב מורה">
+        <div class="teacher-bar-head">
+          <span class="teacher-bar-label"><i data-icon="board"></i>מצב מורה להקרנה</span>
+          <div class="teacher-actions">
+            <button type="button" class="btn-secondary teacher-reveal-btn" id="btnTeacherReveal" aria-pressed="false"><i data-icon="eye"></i><span>הסתרת תשובות לכיתה</span></button>
+            <button type="button" class="btn-secondary teacher-exit-btn" id="btnExitTeacher">יציאה ממצב מורה</button>
+          </div>
+        </div>
+        <div class="teacher-presets" role="group" aria-label="דוגמאות מהירות ללוח">
+          <button type="button" class="teacher-preset-btn" data-board="four_lines" aria-pressed="false">רביעיית הקווים</button>
+          <button type="button" class="teacher-preset-btn" data-board="three_forms" aria-pressed="false">3 תבניות ישר</button>
+          <button type="button" class="teacher-preset-btn" data-board="symmetry" aria-pressed="false">זוגות סימטריים</button>
+          <button type="button" class="teacher-preset-btn" data-board="shift_left" aria-pressed="false">הזזה אופקית</button>
+        </div>
+        <div class="teacher-voice-row" id="teacherVoiceRow" hidden role="group" aria-label="בחירת קו ברביעיית הקווים">
+          <span class="teacher-voice-label">השמעה והבלטה:</span>
+          <button type="button" class="teacher-voice-btn active" data-voice="pos" aria-pressed="true"><bdi dir="ltr">m &gt; 0</bdi></button>
+          <button type="button" class="teacher-voice-btn" data-voice="neg" aria-pressed="false"><bdi dir="ltr">m &lt; 0</bdi></button>
+          <button type="button" class="teacher-voice-btn" data-voice="zero" aria-pressed="false"><bdi dir="ltr">m = 0</bdi></button>
+          <button type="button" class="teacher-voice-btn teacher-voice-vert" data-voice="vert" aria-pressed="false"><bdi dir="ltr">x = 5</bdi></button>
+        </div>
+      </div>
       <article class="lesson-card" id="lessonCard">
         <div class="intro">
           <div class="lesson-top-meta">
@@ -870,7 +1028,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
             </div>
             <div class="course-readout" id="courseReadout">
               <span class="readout-pill"><bdi dir="ltr">x = <strong id="cTelX">-6</strong></bdi></span>
-              <span class="readout-pill"><bdi dir="ltr">y = <strong id="cTelY">0</strong></bdi></span>
+              <span class="readout-pill" id="cTelYWrap"><bdi dir="ltr">y = <strong id="cTelY">0</strong></bdi></span>
               <span class="readout-pill">תו: <strong id="cTelNote">דו4</strong></span>
               <span class="readout-pill" id="cTelSlopeWrap">שיפוע מקומי <strong id="cTelSlope">—</strong></span>
             </div>
@@ -2080,6 +2238,238 @@ body:has(.modal-backdrop.open){overflow:hidden}
     return 'f(x) = ' + parts.join('');
   }
 
+  /**
+   * Compute slope m and y-intercept b from two distinct Cartesian points.
+   * Returns null for invalid/non-finite inputs, overflow, or vertical lines (|x2 - x1| < 1e-9).
+   */
+  function computeLinearFromPoints(p1, p2) {
+    if (!p1 || !p2 || !Number.isFinite(p1.x) || !Number.isFinite(p2.x) || !Number.isFinite(p1.y) || !Number.isFinite(p2.y)) {
+      return null;
+    }
+    const dx = p2.x - p1.x;
+    if (Math.abs(dx) < 1e-9) return null;
+    const rawM = (p2.y - p1.y) / dx;
+    if (!Number.isFinite(rawM)) return null;
+    const rawB = p1.y - rawM * p1.x;
+    if (!Number.isFinite(rawB)) return null;
+    return {
+      m: Math.abs(rawM) < 1e-12 ? 0 : rawM,
+      b: Math.abs(rawB) < 1e-12 ? 0 : rawB
+    };
+  }
+
+  /**
+   * Evaluate a learner's linear equation attempt (y = m*x + b) with diagnostic Hebrew feedback.
+   * Supports given.mode === 'two_points' ({ mode, p1, p2 }) and 'point_slope' ({ mode, p1, m }).
+   */
+  function evaluateLinearBuilderAttempt(given, userM, userB) {
+    const TOL = 1e-6;
+    if (!given || !given.p1 || !Number.isFinite(given.p1.x) || !Number.isFinite(given.p1.y)) {
+      return {
+        ok: false,
+        mOk: false,
+        bOk: false,
+        expectedM: NaN,
+        expectedB: NaN,
+        feedbackM: 'נתוני המשימה אינם תקינים לחישוב השיפוע.',
+        feedbackB: 'נתוני המשימה אינם תקינים לחישוב נקודת החיתוך.',
+        passesOrigin: false
+      };
+    }
+
+    let expectedM = NaN;
+    let expectedB = NaN;
+
+    if (given.mode === 'two_points') {
+      if (!given.p2 || !Number.isFinite(given.p2.x) || !Number.isFinite(given.p2.y)) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'הנקודה השנייה חסרה או אינה תקינה.',
+          feedbackB: 'לא ניתן לחשב את <bdi dir="ltr">b</bdi> ללא שתי נקודות תקינות.',
+          passesOrigin: false
+        };
+      }
+      const dxPts = given.p2.x - given.p1.x;
+      const dyPts = given.p2.y - given.p1.y;
+      if (Math.abs(dxPts) < 1e-9 && Math.abs(dyPts) < 1e-9) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'שתי הנקודות זהות — נקודה אחת אינה קובעת ישר יחיד.',
+          feedbackB: 'בחרו שתי נקודות שונות כדי למצוא ייצוג אלגברי יחיד.',
+          passesOrigin: false
+        };
+      }
+      if (Math.abs(dxPts) < 1e-9) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'שתי הנקודות יוצרות קו אנכי (<bdi dir="ltr">x₁ = x₂</bdi>) — אין שיפוע מוגדר וזו אינה פונקציה.',
+          feedbackB: 'קו אנכי אינו ניתן לייצוג כ־<bdi dir="ltr">y = mx + b</bdi>.',
+          passesOrigin: false
+        };
+      }
+      const res = computeLinearFromPoints(given.p1, given.p2);
+      if (!res) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'לא ניתן לחשב שיפוע סופי עבור הנקודות שניתנו.',
+          feedbackB: 'לא ניתן לחשב נקודת חיתוך סופית עבור הנקודות שניתנו.',
+          passesOrigin: false
+        };
+      }
+      expectedM = res.m;
+      expectedB = res.b;
+    } else if (given.mode === 'point_slope') {
+      if (!Number.isFinite(given.m)) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'השיפוע הנתון אינו תקין.',
+          feedbackB: 'לא ניתן לחשב את <bdi dir="ltr">b</bdi> ללא שיפוע תקין.',
+          passesOrigin: false
+        };
+      }
+      expectedM = Math.abs(given.m) < 1e-12 ? 0 : given.m;
+      const rawB = given.p1.y - expectedM * given.p1.x;
+      if (!Number.isFinite(rawB)) {
+        return {
+          ok: false,
+          mOk: false,
+          bOk: false,
+          expectedM: NaN,
+          expectedB: NaN,
+          feedbackM: 'השיפוע הנתון גורם לחריגה מספרית.',
+          feedbackB: 'לא ניתן לחשב ערך סופי עבור <bdi dir="ltr">b</bdi>.',
+          passesOrigin: false
+        };
+      }
+      expectedB = Math.abs(rawB) < 1e-12 ? 0 : rawB;
+    } else {
+      return {
+        ok: false,
+        mOk: false,
+        bOk: false,
+        expectedM: NaN,
+        expectedB: NaN,
+        feedbackM: 'סוג משימה לא נתמך.',
+        feedbackB: 'סוג משימה לא נתמך.',
+        passesOrigin: false
+      };
+    }
+
+    const passesOrigin = Math.abs(expectedB) < TOL;
+    const mFinite = Number.isFinite(userM);
+    const bFinite = Number.isFinite(userB);
+    const mOk = mFinite && Math.abs(userM - expectedM) < TOL;
+    const bOk = bFinite && Math.abs(userB - expectedB) < TOL;
+
+    let feedbackM = '';
+    if (!mFinite) {
+      feedbackM = 'הזינו מספר תקין עבור השיפוע <bdi dir="ltr">m</bdi>.';
+    } else if (mOk) {
+      feedbackM = given.mode === 'point_slope'
+        ? 'השיפוע הנתון מדויק: <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi>.'
+        : 'מדויק! השיפוע הוא <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi>.';
+    } else if (given.mode === 'two_points') {
+      const dx = given.p2.x - given.p1.x;
+      const dy = given.p2.y - given.p1.y;
+      if (Math.abs(dy) >= 1e-9 && Math.abs(userM - (dx / dy)) < TOL && Math.abs(expectedM - (dx / dy)) >= TOL) {
+        feedbackM = 'נראה שהפכתם את השבר (<bdi dir="ltr">Δx / Δy</bdi>). השיפוע הוא <bdi dir="ltr">m = (y₂ − y₁) / (x₂ − x₁) = ' + formatSignedLTR(dy, 2) + ' / ' + formatSignedLTR(dx, 2) + ' = ' + formatSignedLTR(expectedM, 2) + '</bdi>.';
+      } else if (Math.abs(expectedM) >= 1e-9 && Math.abs(userM + expectedM) < TOL) {
+        feedbackM = 'טעות סימן בשיפוע! בדקו אם הישר עולה או יורד ואת סדר החיסור בנוסחה <bdi dir="ltr">m = (y₂ − y₁) / (x₂ − x₁)</bdi>.';
+      } else {
+        feedbackM = 'השיפוע אינו מדויק. היעזרו בנוסחה <bdi dir="ltr">m = (y₂ − y₁) / (x₂ − x₁)</bdi> (<bdi dir="ltr">Δy</bdi> במונה, <bdi dir="ltr">Δx</bdi> במכנה).';
+      }
+    } else {
+      if (Math.abs(expectedM) >= 1e-9 && Math.abs(userM + expectedM) < TOL) {
+        feedbackM = 'טעות סימן בשיפוע הנתון: נדרש <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi>.';
+      } else {
+        feedbackM = 'השתמשו בשיפוע הנתון במשימה: <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi>.';
+      }
+    }
+
+    let feedbackB = '';
+    if (!bFinite) {
+      feedbackB = 'הזינו מספר תקין עבור <bdi dir="ltr">b</bdi>.';
+    } else if (bOk) {
+      feedbackB = 'מדויק! נקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, ' + formatSignedLTR(expectedB, 2) + ')</bdi>' +
+        (passesOrigin ? ' — הישר עובר בראשית הצירים.' : ' — ומאחר ש־<bdi dir="ltr">b ≠ 0</bdi> הישר אינו עובר בראשית.');
+    } else {
+      const forgotP1 = Math.abs(expectedM * given.p1.x) >= 1e-9 &&
+        Math.abs(userB - (given.p1.y + expectedM * given.p1.x)) < TOL;
+      const forgotP2 = given.mode === 'two_points' &&
+        Math.abs(expectedM * given.p2.x) >= 1e-9 &&
+        Math.abs(userB - (given.p2.y + expectedM * given.p2.x)) < TOL;
+      if (forgotP1 || forgotP2) {
+        const refPt = forgotP1 ? given.p1 : given.p2;
+        feedbackB = 'שכחתם להפוך סימן בהעברת <bdi dir="ltr">m · x₁</bdi> אגף! השתמשו בנוסחה <bdi dir="ltr">b = y₁ − m · x₁</bdi> עם הנקודה <bdi dir="ltr">(' + formatSignedLTR(refPt.x, 2) + ', ' + formatSignedLTR(refPt.y, 2) + ')</bdi>.';
+      } else if (Math.abs(expectedB) >= 1e-9 && Math.abs(userB + expectedB) < TOL) {
+        feedbackB = 'טעות סימן ב־<bdi dir="ltr">b</bdi>! בדקו את החישוב <bdi dir="ltr">b = y₁ − m · x₁</bdi> (זכרו שנקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, b)</bdi>).';
+      } else {
+        feedbackB = 'ערך <bdi dir="ltr">b</bdi> אינו מדויק. הציבו את <bdi dir="ltr">(' + formatSignedLTR(given.p1.x, 2) + ', ' + formatSignedLTR(given.p1.y, 2) + ')</bdi> ואת <bdi dir="ltr">m = ' + formatSignedLTR(expectedM, 2) + '</bdi> בנוסחה <bdi dir="ltr">b = y₁ − m · x₁</bdi>.';
+      }
+    }
+
+    return {
+      ok: mOk && bOk,
+      mOk: mOk,
+      bOk: bOk,
+      expectedM: expectedM,
+      expectedB: expectedB,
+      feedbackM: feedbackM,
+      feedbackB: feedbackB,
+      passesOrigin: passesOrigin
+    };
+  }
+
+  /**
+   * Symmetric point pairs around the vertex (p, k) of f(x) = a(x - p)^2 + k.
+   * Returns null for non-quadratic (a === 0) or non-finite parameters.
+   */
+  function getQuadraticSymmetricPairs(a, p, k, distances) {
+    if (!Number.isFinite(a) || Math.abs(a) < 1e-12 || !Number.isFinite(p) || !Number.isFinite(k)) {
+      return null;
+    }
+    const rawDists = Array.isArray(distances) ? distances : [1, 2, 3];
+    const dists = rawDists.filter(function (d) {
+      return typeof d === 'number' && Number.isFinite(d) && d > 0;
+    });
+    const vX = Math.abs(p) < 1e-12 ? 0 : p;
+    const vY = Math.abs(k) < 1e-12 ? 0 : k;
+    return {
+      vertex: { x: vX, y: vY },
+      pairs: dists.map(function (d) {
+        const y = a * d * d + k;
+        const xLeft = vX - d;
+        const xRight = vX + d;
+        return {
+          d: d,
+          xLeft: Math.abs(xLeft) < 1e-12 ? 0 : xLeft,
+          xRight: Math.abs(xRight) < 1e-12 ? 0 : xRight,
+          y: Math.abs(y) < 1e-12 ? 0 : y
+        };
+      })
+    };
+  }
+
   // Export
   NS.C4_HZ = C4_HZ;
   NS.MAJOR_OFFSETS = MAJOR_OFFSETS;
@@ -2107,6 +2497,9 @@ body:has(.modal-backdrop.open){overflow:hidden}
   NS.rmsToAccuracyPct = rmsToAccuracyPct;
   NS.formatPresetEquationHTML = formatPresetEquationHTML;
   NS.formatQuadraticStandardHTML = formatQuadraticStandardHTML;
+  NS.computeLinearFromPoints = computeLinearFromPoints;
+  NS.evaluateLinearBuilderAttempt = evaluateLinearBuilderAttempt;
+  NS.getQuadraticSymmetricPairs = getQuadraticSymmetricPairs;
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = NS;
@@ -2201,6 +2594,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
     this.secondaryTimbre = 'strings';
     this.lastEarconTimes = {};
     this.summaryTimers = [];
+    this._activeChords = [];
     this.initialized = false;
   }
 
@@ -2569,6 +2963,86 @@ body:has(.modal-backdrop.open){overflow:hidden}
     }
   };
 
+  /**
+   * Brief (0.42s) dissonant 5-voice cluster at y = -4, -2, 0, 2, 4 panned to x.
+   * Acoustically illustrates why a vertical line x = c violates the function definition.
+   */
+  AudioEngine.prototype.playVerticalChord = function (x) {
+    if (this.muted || this.volume <= 0 || !this.ensureContext() || !this.ctx || !this.masterGain) return;
+    const self = this;
+    const now = this.ctx.currentTime;
+    const duration = 0.42;
+    const ys = [-4, -2, 0, 2, 4];
+    const filter = this.ctx.createBiquadFilter();
+    const chordGain = this.ctx.createGain();
+    const panner = typeof this.ctx.createStereoPanner === 'function' ? this.ctx.createStereoPanner() : null;
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1650, now);
+    filter.Q.setValueAtTime(1.1, now);
+
+    // Smooth click-free attack/release envelope
+    chordGain.gain.setValueAtTime(0.0001, now);
+    chordGain.gain.linearRampToValueAtTime(0.28, now + 0.02);
+    chordGain.gain.exponentialRampToValueAtTime(0.16, now + 0.16);
+    chordGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    filter.connect(chordGain);
+    if (panner) {
+      panner.pan.setValueAtTime(NS.clamp((NS.isFiniteReal(x) ? x : 0) / 6, -0.82, 0.82), now);
+      chordGain.connect(panner);
+      panner.connect(this.masterGain);
+    } else {
+      chordGain.connect(this.masterGain);
+    }
+
+    const oscs = [];
+    for (let i = 0; i < ys.length; i++) {
+      const osc = this.ctx.createOscillator();
+      const voiceGain = this.ctx.createGain();
+      osc.type = i % 2 === 0 ? 'triangle' : 'sawtooth';
+      // Slight detune on upper/lower voices accentuates the clashing "many outputs at one x" texture
+      const detune = (i - 2) * 7;
+      osc.frequency.setValueAtTime(NS.yToFrequency(ys[i], 'continuous'), now);
+      osc.detune.setValueAtTime(detune, now);
+      voiceGain.gain.setValueAtTime(i % 2 === 0 ? 0.28 : 0.16, now);
+
+      osc.connect(voiceGain);
+      voiceGain.connect(filter);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+      oscs.push({ osc: osc, gain: voiceGain });
+    }
+
+    const handle = {
+      oscs: oscs,
+      gain: chordGain,
+      filter: filter,
+      panner: panner,
+      cleaned: false
+    };
+
+    function cleanupChord() {
+      if (handle.cleaned) return;
+      handle.cleaned = true;
+      try {
+        for (let i = 0; i < handle.oscs.length; i++) {
+          handle.oscs[i].osc.disconnect();
+          handle.oscs[i].gain.disconnect();
+        }
+        handle.filter.disconnect();
+        handle.gain.disconnect();
+        if (handle.panner) handle.panner.disconnect();
+      } catch (e) {}
+      const idx = self._activeChords.indexOf(handle);
+      if (idx !== -1) self._activeChords.splice(idx, 1);
+    }
+
+    handle.cleanup = cleanupChord;
+    this._activeChords.push(handle);
+    oscs[oscs.length - 1].osc.onended = cleanupChord;
+  };
+
   AudioEngine.prototype.stopAll = function () {
     this.clearSummaryTimers();
     if (!this.ctx) return;
@@ -2580,6 +3054,21 @@ body:has(.modal-backdrop.open){overflow:hidden}
       v.subGain.gain.cancelScheduledValues(now);
       v.subGain.gain.setTargetAtTime(0, now, 0.015);
       v.active = false;
+    }
+    if (this._activeChords && this._activeChords.length) {
+      const chords = this._activeChords.slice();
+      this._activeChords = [];
+      for (let i = 0; i < chords.length; i++) {
+        const ch = chords[i];
+        try {
+          ch.gain.gain.cancelScheduledValues(now);
+          ch.gain.gain.setTargetAtTime(0, now, 0.008);
+          for (let j = 0; j < ch.oscs.length; j++) {
+            try { ch.oscs[j].osc.stop(now + 0.02); } catch (e) {}
+          }
+        } catch (e) {}
+        if (ch.cleanup) ch.cleanup();
+      }
     }
     if (this.anchorGain) {
       this.anchorGain.gain.cancelScheduledValues(now);
@@ -3465,9 +3954,292 @@ body:has(.modal-backdrop.open){overflow:hidden}
     ctx.restore();
   };
 
+  function isolatePillMath(text) {
+    const raw = String(text);
+    if (!/[\u0590-\u05FF]/.test(raw) || raw.indexOf('\u2066') !== -1) return raw;
+    // Wrap each maximal contiguous math span (without splitting factored/compound equations)
+    const MATH_CHAR = '[A-Za-z0-9()\\[\\]|²³+\\-−*/^,=<>≠≤≥≈.Δ]';
+    const re = new RegExp(MATH_CHAR + '(?:[ \\t]*' + MATH_CHAR + ')*', 'g');
+    return raw.replace(re, function (match) {
+      return '\u2066' + match + '\u2069';
+    });
+  }
+
+  function rectOverlapsAny(box, placed, pad) {
+    const p = pad || 3;
+    for (let i = 0; i < placed.length; i++) {
+      const r = placed[i];
+      if (
+        box.x < r.x + r.w + p &&
+        box.x + box.w + p > r.x &&
+        box.y < r.y + r.h + p &&
+        box.y + box.h + p > r.y
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  GraphRenderer.prototype._drawPill = function (text, anchorX, anchorY, clipRect, opts, placedRects) {
+    if (!text) return null;
+    const o = opts || {};
+    const ctx = this.ctx;
+    const hasHebrew = /[\u0590-\u05FF]/.test(String(text));
+    const displayText = hasHebrew ? isolatePillMath(text) : String(text);
+
+    ctx.save();
+    ctx.font = o.font || '600 11px "Heebo Variable", system-ui, sans-serif';
+    ctx.direction = hasHebrew ? 'rtl' : 'ltr';
+    const padX = 7;
+    const pillH = 20;
+    const maxW = Math.max(60, clipRect.w - 16);
+    const metrics = ctx.measureText(displayText);
+    const textW = Math.min(metrics.width, maxW - padX * 2);
+    const pillW = textW + padX * 2;
+
+    const minX = clipRect.x + 6;
+    const maxX = Math.max(minX, clipRect.x + clipRect.w - pillW - 6);
+    const minY = clipRect.y + 6;
+    const maxY = Math.max(minY, clipRect.y + clipRect.h - pillH - 6);
+
+    const baseBoxX = o.align === 'right'
+      ? anchorX - pillW - (o.offsetX || 0)
+      : o.align === 'left'
+        ? anchorX + (o.offsetX || 0)
+        : anchorX - pillW * 0.5;
+    let baseBoxY = o.preferAbove ? (anchorY - pillH - (o.offsetY || 10)) : (anchorY + (o.offsetY || 0));
+    if (o.preferAbove && baseBoxY < minY) {
+      baseBoxY = anchorY + (o.offsetY || 10);
+    }
+
+    let boxX = NS.clamp(baseBoxX, minX, maxX);
+    let boxY = NS.clamp(baseBoxY, minY, maxY);
+
+    // Collision avoidance against previously placed pills inside the same frame
+    if (Array.isArray(placedRects)) {
+      if (placedRects.length) {
+        const stepY = pillH + 4;
+        const offsets = [
+          [0, 0],
+          [0, stepY],
+          [0, -stepY],
+          [0, stepY * 2],
+          [0, -stepY * 2],
+          [-Math.min(pillW * 0.65, 54), 0],
+          [Math.min(pillW * 0.65, 54), 0],
+          [-Math.min(pillW * 0.65, 54), stepY],
+          [Math.min(pillW * 0.65, 54), -stepY]
+        ];
+        for (let i = 0; i < offsets.length; i++) {
+          const cand = {
+            x: NS.clamp(baseBoxX + offsets[i][0], minX, maxX),
+            y: NS.clamp(baseBoxY + offsets[i][1], minY, maxY),
+            w: pillW,
+            h: pillH
+          };
+          if (!rectOverlapsAny(cand, placedRects, 3)) {
+            boxX = cand.x;
+            boxY = cand.y;
+            break;
+          }
+        }
+      }
+      placedRects.push({ x: boxX, y: boxY, w: pillW, h: pillH });
+    }
+
+    const r = 6;
+    ctx.fillStyle = o.bg || 'rgba(10, 14, 24, 0.88)';
+    ctx.strokeStyle = o.border || 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(boxX + r, boxY);
+    ctx.lineTo(boxX + pillW - r, boxY);
+    ctx.quadraticCurveTo(boxX + pillW, boxY, boxX + pillW, boxY + r);
+    ctx.lineTo(boxX + pillW, boxY + pillH - r);
+    ctx.quadraticCurveTo(boxX + pillW, boxY + pillH, boxX + pillW - r, boxY + pillH);
+    ctx.lineTo(boxX + r, boxY + pillH);
+    ctx.quadraticCurveTo(boxX, boxY + pillH, boxX, boxY + pillH - r);
+    ctx.lineTo(boxX, boxY + r);
+    ctx.quadraticCurveTo(boxX, boxY, boxX + r, boxY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = o.textColor || '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(displayText, boxX + pillW * 0.5, boxY + pillH * 0.5 + 0.5, maxW - padX * 2);
+    ctx.restore();
+    return { x: boxX, y: boxY, w: pillW, h: pillH };
+  };
+
+  GraphRenderer.prototype._drawExtraLineLabels = function (extraLines, clipRect, pal, placedRects) {
+    if (!Array.isArray(extraLines) || !extraLines.length) return;
+    const o = this.options;
+    for (let i = 0; i < extraLines.length; i++) {
+      const line = extraLines[i];
+      if (!line || typeof line.fn !== 'function' || !line.label) continue;
+      const color = line.color || pal.label;
+
+      // Sample right-to-left for a comfortable in-bounds anchor so labels stay visible
+      let anchorX = NaN;
+      let anchorY = NaN;
+      const candidates = [];
+      for (let s = 0; s <= 24; s++) {
+        candidates.push(o.xMax - (s / 24) * (o.xMax - o.xMin));
+      }
+      for (let c = 0; c < candidates.length; c++) {
+        const wx = candidates[c];
+        if (wx > o.xMax - 0.5 || wx < o.xMin + 0.5) continue;
+        const wy = line.fn(wx);
+        if (NS.isFiniteReal(wy) && wy >= o.yMin + 0.65 && wy <= o.yMax - 0.65) {
+          anchorX = this.worldToPxX(wx);
+          anchorY = this.worldToPxY(wy);
+          break;
+        }
+      }
+      if (!NS.isFiniteReal(anchorX)) {
+        anchorX = clipRect.x + clipRect.w - 60;
+        anchorY = clipRect.y + 24 + i * 24;
+      }
+
+      this._drawPill(line.label, anchorX, anchorY, clipRect, {
+        border: color,
+        textColor: color,
+        bg: 'rgba(6, 9, 16, 0.86)',
+        preferAbove: true,
+        offsetY: 8
+      }, placedRects);
+    }
+  };
+
+  GraphRenderer.prototype._drawVerticalLine = function (vLine, clipRect, pal, placedRects) {
+    if (!vLine || !NS.isFiniteReal(vLine.x)) return;
+    const ctx = this.ctx;
+    const px = this.worldToPxX(vLine.x);
+    const color = vLine.color || '#f43f5e';
+    const inBounds = px >= clipRect.x - 4 && px <= clipRect.x + clipRect.w + 4;
+    if (!inBounds) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(clipRect.x, clipRect.y, clipRect.w, clipRect.h);
+    ctx.clip();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3.2;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(px, clipRect.y);
+    ctx.lineTo(px, clipRect.y + clipRect.h);
+    ctx.stroke();
+
+    // Subtle glowing halo band emphasizing "infinitely many y values at this x"
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 0.14;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(px, clipRect.y);
+    ctx.lineTo(px, clipRect.y + clipRect.h);
+    ctx.stroke();
+    ctx.restore();
+
+    if (vLine.label) {
+      const onRightHalf = px > clipRect.x + clipRect.w * 0.58;
+      this._drawPill(vLine.label, px, clipRect.y + 12, clipRect, {
+        border: color,
+        textColor: '#fff1f2',
+        bg: 'rgba(40, 8, 16, 0.90)',
+        align: onRightHalf ? 'right' : 'left',
+        offsetX: 10,
+        offsetY: 0,
+        font: '700 11.5px "Heebo Variable", system-ui, sans-serif'
+      }, placedRects);
+    }
+  };
+
+  GraphRenderer.prototype._drawPinnedPoints = function (pinnedPoints, clipRect, pal, placedRects) {
+    if (!Array.isArray(pinnedPoints) || !pinnedPoints.length) return;
+    const ctx = this.ctx;
+    const o = this.options;
+
+    for (let i = 0; i < pinnedPoints.length; i++) {
+      const pt = pinnedPoints[i];
+      if (!pt || !NS.isFiniteReal(pt.x) || !NS.isFiniteReal(pt.y)) continue;
+      if (pt.x < o.xMin - 0.1 || pt.x > o.xMax + 0.1 || pt.y < o.yMin - 0.1 || pt.y > o.yMax + 0.1) continue;
+
+      const px = this.worldToPxX(pt.x);
+      const py = this.worldToPxY(pt.y);
+      const color = pt.color || pal.curve1;
+
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(px, py, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#05080f';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (pt.label) {
+        this._drawPill(pt.label, px, py, clipRect, {
+          border: color,
+          textColor: '#f8fafc',
+          bg: 'rgba(8, 12, 22, 0.90)',
+          preferAbove: true,
+          offsetY: 11,
+          font: '700 11px "Heebo Variable", ui-monospace, SFMono-Regular, Menlo, monospace'
+        }, placedRects);
+      }
+    }
+  };
+
+  function computeOverlayCacheMeta(state) {
+    const extra = Array.isArray(state.extraLines) ? state.extraLines : null;
+    const pinned = Array.isArray(state.pinnedPoints) ? state.pinnedPoints : null;
+    const vLine = state.verticalLine || null;
+    const extraFns = [];
+    const extraMeta = extra
+      ? extra.map(function (ln) {
+          extraFns.push(ln ? ln.fn : null);
+          return ln ? { color: ln.color || null, label: ln.label || null, dashed: !!ln.dashed } : null;
+        })
+      : null;
+    const pinnedMeta = pinned
+      ? pinned.map(function (pt) {
+          return pt ? { x: pt.x, y: pt.y, label: pt.label || null, color: pt.color || null } : null;
+        })
+      : null;
+    const vMeta = vLine ? { x: vLine.x, color: vLine.color || null, label: vLine.label || null } : null;
+    const key = JSON.stringify({
+      overlayKey: state.overlayKey == null ? '' : String(state.overlayKey),
+      verticalLine: vMeta,
+      pinnedPoints: pinnedMeta,
+      extraLines: extraMeta
+    });
+    return { key: key, extraFns: extraFns };
+  }
+
   GraphRenderer.prototype.render = function (state) {
     // Pause expensive redraws while the learner reads. Track the length of the
-    // sketch separately because points are appended to the same array.
+    // sketch separately and serialize overlay state so changes to overlayKey,
+    // pinnedPoints, verticalLine, or extraLines always invalidate the cache.
+    const overlayMeta = computeOverlayCacheMeta(state);
     if (state.isPlaying || this.ripples.length || this.isPointerDown || this.isSketching) {
       this._idleFrame = null;
     } else {
@@ -3475,11 +4247,20 @@ body:has(.modal-backdrop.open){overflow:hidden}
       const points = state.userSketch ? state.userSketch.length : 0;
       const fonts = document.fonts && document.fonts.status;
       const theme = document.documentElement.dataset.theme;
+      const sameExtraFns = previous &&
+        previous.extraFns.length === overlayMeta.extraFns.length &&
+        previous.extraFns.every(function (fn, idx) { return fn === overlayMeta.extraFns[idx]; });
+      const prevKeys = previous ? Object.keys(previous.state) : [];
+      const currKeys = Object.keys(state);
       if (previous && previous.points === points && previous.fonts === fonts && previous.theme === theme &&
-          Object.keys(state).every(key => key === 'time' || (key === 'reelOverlay'
-            ? previous.state.reelOverlay?.title === state.reelOverlay?.title
-            : previous.state[key] === state[key]))) return;
-      this._idleFrame = { state, points, fonts, theme };
+          previous.overlayKeySig === overlayMeta.key && sameExtraFns &&
+          prevKeys.length === currKeys.length &&
+          currKeys.every(key => key === 'time' ||
+            key === 'overlayKey' || key === 'pinnedPoints' || key === 'verticalLine' || key === 'extraLines' ||
+            (key === 'reelOverlay'
+              ? previous.state.reelOverlay?.title === state.reelOverlay?.title
+              : previous.state[key] === state[key]))) return;
+      this._idleFrame = { state, points, fonts, theme, overlayKeySig: overlayMeta.key, extraFns: overlayMeta.extraFns };
     }
     const ctx = this.ctx;
     const pal = this._getPalette();
@@ -3557,7 +4338,25 @@ body:has(.modal-backdrop.open){overflow:hidden}
       this._drawRateOfChangeSteps(state.fnA, state.isPlaying || state.traced ? displayX : o.xMax, pal);
     }
 
-    // 9. Active glowing traced curves
+    // 9. Extra reference lines (behind primary active curve)
+    if (Array.isArray(state.extraLines) && state.extraLines.length) {
+      for (let i = 0; i < state.extraLines.length; i++) {
+        const line = state.extraLines[i];
+        if (!line || typeof line.fn !== 'function') continue;
+        this._drawCurve(
+          line.fn,
+          o.xMin,
+          o.xMax,
+          line.color || pal.label,
+          2.1,
+          0,
+          line.dashed ? [6, 5] : null,
+          clipRect
+        );
+      }
+    }
+
+    // 9b. Active glowing traced curves
     const traceEnd = state.revealFull ? o.xMax : displayX;
     if (state.fnB) {
       this._drawCurve(state.fnB, o.xMin, traceEnd, pal.curve2, 3.3, 10, state.fnBDashed ? [7, 5] : null, clipRect);
@@ -3566,14 +4365,27 @@ body:has(.modal-backdrop.open){overflow:hidden}
       this._drawCurve(state.fnA, o.xMin, traceEnd, pal.curve1, 3.5, 10, null, clipRect, !state.fnB);
     }
 
+    const placedPillRects = [];
+
+    // 9c. Optional vertical line (x = c · non-function demonstration)
+    if (state.verticalLine) {
+      this._drawVerticalLine(state.verticalLine, clipRect, pal, placedPillRects);
+    }
+
     // 10. Optional Kodaly sketch overlay after reveal
     if (state.userSketch && state.userSketch.length > 1) {
       this._drawUserSketch(state.userSketch, pal, true);
     }
 
-    // 11. Key points & intersections
+    // 11. Key points, extra line labels, pinned points & intersections
     if (state.showKeyPoints && state.keyPoints) {
       this._drawKeyPoints(state.keyPoints, pal);
+    }
+    if (Array.isArray(state.extraLines) && state.extraLines.length) {
+      this._drawExtraLineLabels(state.extraLines, clipRect, pal, placedPillRects);
+    }
+    if (Array.isArray(state.pinnedPoints) && state.pinnedPoints.length) {
+      this._drawPinnedPoints(state.pinnedPoints, clipRect, pal, placedPillRects);
     }
     if (state.intersections && state.intersections.length) {
       this._drawIntersections(state.intersections, displayX, pal);
@@ -4777,18 +5589,20 @@ body:has(.modal-backdrop.open){overflow:hidden}
     {
       id: 1,
       unitId: 'unitA',
+      track: 'core',
+      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
       title: 'גובה הצליל וקו האפס',
-      subtitle: 'גלו איך מיקום הקו ביחס לציר האפס משפיע על הצליל.',
-      badge: 'f(x) = c',
+      subtitle: 'גלו איך הפונקציה הקבועה y = b ומיקומה ביחס לציר האפס משפיעים על הצליל.',
+      badge: 'y = b',
       objectives: [
         'להבחין באוזן בין פונקציה חיובית לשלילית לפי גוון הצליל',
-        'לזהות פונקציה קבועה כתו יציב אחד',
-        'לקשר בין גובה הקו בגרף לגובה הצליל'
+        'לזהות פונקציה קבועה \u2066y = b\u2069 המקבילה לציר \u2066x\u2069 עם שיפוע \u2066m = 0\u2069',
+        'לדעת שלישר \u2066y = b\u2069 יש חיתוך יחיד עם ציר \u2066y\u2069 ב־\u2066(0, b)\u2069, ואין חיתוך עם ציר \u2066x\u2069 כש־\u2066b ≠ 0\u2069'
       ],
       keyPoints: [
-        'גובה הצליל מייצג את ערך <bdi dir="ltr">y</bdi>',
-        'גוון חם מסמן ערך שלילי. כדי להבחין בין אפס לערך חיובי השוו לצליל הייחוס.',
-        'פונקציה קבועה = תו אחד יציב = קצב השתנות אפס'
+        'פונקציה קבועה <bdi dir="ltr">y = b</bdi> מקבילה לציר <bdi dir="ltr">x</bdi>, ושיפועה <bdi dir="ltr">m = 0</bdi> (תו אחד יציב)',
+        'נקודת חיתוך <strong>אחת בלבד</strong> עם ציר <bdi dir="ltr">y</bdi> ב־<bdi dir="ltr">(0, b)</bdi> — ואין חיתוך עם ציר <bdi dir="ltr">x</bdi> כש־<bdi dir="ltr">b ≠ 0</bdi>',
+        'גובה הצליל מייצג את ערך <bdi dir="ltr">y</bdi>, וגוון חם מסמן ערך שלילי (מתחת לציר <bdi dir="ltr">x</bdi>)'
       ],
       steps: [
         {
@@ -4796,12 +5610,12 @@ body:has(.modal-backdrop.open){overflow:hidden}
           label: '🎧 האזנה',
           title: 'פונקציה קבועה',
           instruction: 'הביטו בגרף ובחרו תחזית. אחר כך נגנו והשוו בין הצליל של הקו לצליל הייחוס.',
-          tip: 'צליל הייחוס מייצג את ציר האפס. אם ערך הפונקציה שווה לאפס, הוא אינו חיובי ואינו שלילי.',
+          tip: 'צליל הייחוס מייצג את ציר האפס. פונקציה קבועה <bdi dir="ltr">y = b</bdi> מקבילה לציר <bdi dir="ltr">x</bdi>, שיפועה <bdi dir="ltr">m = 0</bdi>, ונקודת החיתוך היחידה עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, b)</bdi>.',
           predict: {
             question: 'איך יישמע הקו שבגרף כשננגן אותו משמאל לימין?',
             options: ['צליל קבוע ויציב', 'צליל שהולך ועולה', 'צליל שהולך ויורד'],
             correctIndex: 0,
-            reveal: 'קו אופקי פירושו שהגובה לא משתנה, ולכן שומעים תו אחד יציב. קצב ההשתנות הוא אפס.'
+            reveal: 'הישר <bdi dir="ltr">y = b</bdi> מקביל לציר <bdi dir="ltr">x</bdi> ולכן שיפועו <bdi dir="ltr">m = 0</bdi>: הגובה אינו משתנה ושומעים תו אחד יציב. נקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, 2)</bdi>, וכש־<bdi dir="ltr">b ≠ 0</bdi> אין חיתוך עם ציר <bdi dir="ltr">x</bdi>.'
           },
           presetId: 'constant',
           params: { c: 2 },
@@ -4818,15 +5632,16 @@ body:has(.modal-backdrop.open){overflow:hidden}
         {
           type: 'explore',
           label: '🎛️ חקר מונחה',
-          title: 'שנו את הגובה c וחצו את קו האפס',
-          instruction: 'הורידו את המחוון c אל מתחת לאפס (c < 0) ולחצו על התווים הצבעוניים בצד שמאל כדי להשוות.',
-          missionText: 'הורידו את c אל מתחת לציר x (c < 0) כדי לשמוע את הגוון החם',
+          title: 'שנו את הגובה \u2066c\u2069 (\u2066b\u2069 במשוואה \u2066y = b\u2069) וחצו את קו האפס',
+          instruction: 'הורידו את המחוון \u2066c\u2069 (כלומר \u2066b\u2069 במשוואה \u2066y = b\u2069) אל מתחת לאפס (\u2066c < 0\u2069), עקבו בטבלה אחרי הערך הקבוע וההפרש \u2066Δy = 0\u2069, ולחצו על התווים הצבעוניים להשוואה.',
+          missionText: 'הורידו את \u2066c\u2069 (הקבוע \u2066b\u2069 ב־\u2066y = b\u2069) אל מתחת לציר \u2066x\u2069 (\u2066c < 0\u2069) כדי לשמוע את הגוון החם',
           missionType: 'param_lt',
           missionParam: 'c',
           missionTarget: 0,
           presetId: 'constant',
           params: { c: 2 },
           sliders: ['c'],
+          showMiniTable: true,
           config: {
             scaleMode: 'continuous',
             playMode: 'continuous',
@@ -4857,7 +5672,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
           concept: 'sign',
           optionFeedback: [
             null,
-            'הגובה אכן נשאר קבוע, אבל הגוון היה חם ועמום עם צליל בס, סימן שהפונקציה מתחת לציר x. גוון בהיר שייך לערכים חיוביים.',
+            'הגובה אכן נשאר קבוע, אבל הגוון היה חם ועמום עם צליל בס, סימן שהפונקציה מתחת לציר <bdi dir="ltr">x</bdi>. גוון בהיר שייך לערכים חיוביים.',
             'בפונקציה עולה הצליל מטפס בהדרגה. כאן גובה הצליל לא השתנה בכלל לאורך כל המסע.',
             'בפונקציה יורדת הצליל צונח בהדרגה. כאן הגובה נשאר יציב, ולכן קצב ההשתנות הוא אפס.'
           ],
@@ -4877,18 +5692,20 @@ body:has(.modal-backdrop.open){overflow:hidden}
     {
       id: 2,
       unitId: 'unitA',
-      title: 'כיוון השינוי וסימן הפונקציה',
-      subtitle: 'איך נבדיל בין פונקציה יורדת לפונקציה שלילית?',
+      track: 'core',
+      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
+      title: 'כיוון השינוי, סימן הפונקציה ורביעיית הקווים',
+      subtitle: 'איך נבדיל בין פונקציה יורדת לפונקציה שלילית, ובין ישר לקו אנכי?',
       badge: 'כיוון ≠ סימן',
       objectives: [
-        'להבחין בין כיוון הפונקציה (עולה או יורדת) לבין הסימן שלה (חיובית או שלילית)',
-        'לזהות את נקודת האפס לפי ה״פינג״',
-        'להשוות שני צלילים ולזהות שיפוע שלילי'
+        'להבחין בין חיוביות ושליליות (ביחס לציר \u2066x\u2069) לבין תחומי עלייה וירידה (ביחס לציר \u2066y\u2069)',
+        'למצוא חיתוך יחיד עם ציר \u2066y\u2069 ב־\u2066(0, b)\u2069 (הצבת \u2066x = 0\u2069), וחיתוך יחיד עם ציר \u2066x\u2069 ב־\u2066(x, 0)\u2069 כש־\u2066m ≠ 0\u2069 (הצבת \u2066y = 0\u2069)',
+        'להבדיל בין \u2066y = mx\u2069 (עוברת בראשית \u2066(0, 0)\u2069) לבין \u2066y = mx + b\u2069 כש־\u2066b ≠ 0\u2069 (אינה עוברת בראשית)'
       ],
       keyPoints: [
-        'כיוון ≠ סימן: פונקציה יורדת יכולה להיות חיובית',
-        'ה״פינג״ מסמן חיתוך עם ציר <bdi dir="ltr">x</bdi>, כלומר נקודת אפס',
-        'שיפוע שלילי = הצליל יורד בגובהו משמאל לימין'
+        '<strong>חיוביות ושליליות</strong> נמדדות ביחס לציר <bdi dir="ltr">x</bdi> (גוון בהיר מול חם), ואילו <strong>תחומי עלייה וירידה</strong> נמדדים ביחס לציר <bdi dir="ltr">y</bdi> (גובה עולה מול יורד)',
+        'חיתוך יחיד עם ציר <bdi dir="ltr">y</bdi> ב־<bdi dir="ltr">(0, b)</bdi> (מציבים <bdi dir="ltr">x = 0</bdi>), וחיתוך יחיד עם ציר <bdi dir="ltr">x</bdi> ב־<bdi dir="ltr">(x, 0)</bdi> כש־<bdi dir="ltr">m ≠ 0</bdi> (מציבים <bdi dir="ltr">y = 0</bdi>)',
+        'ישר <bdi dir="ltr">y = mx</bdi> עובר תמיד בראשית <bdi dir="ltr">(0, 0)</bdi>; לעומתו, <bdi dir="ltr">y = mx + b</bdi> כש־<bdi dir="ltr">b ≠ 0</bdi> אינו עובר בראשית'
       ],
       steps: [
         {
@@ -4896,7 +5713,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
           label: '🎧 האזנה',
           title: 'מתי משתנה גוון הצליל?',
           instruction: 'עקבו בעיניים אחרי הקו משמאל לימין. בחרו תחזית והקשיבו לשינוי בגוון.',
-          tip: 'כיוון הצליל = עלייה/ירידה · גוון הצליל = חיוביות/שליליות.',
+          tip: '<strong>תחומי עלייה וירידה</strong> (ביחס לציר <bdi dir="ltr">y</bdi>) = כיוון הצליל · <strong>חיוביות ושליליות</strong> (ביחס לציר <bdi dir="ltr">x</bdi>) = גוון הצליל.',
           predict: {
             question: 'הקו בגרף יורד. מתי לדעתכם הגוון יתחלף מבהיר לחם?',
             options: [
@@ -4905,7 +5722,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
               'הגוון לא יתחלף בכלל'
             ],
             correctIndex: 1,
-            reveal: 'הגוון תלוי בסימן (מעל או מתחת לציר x), לא בכיוון. לכן הצליל יורד כל הזמן, אבל הגוון מתחלף רק ב-x = 2.'
+            reveal: 'הגוון תלוי ב<strong>חיוביות ושליליות</strong> (ביחס לציר <bdi dir="ltr">x</bdi>), ולא בכיוון (<strong>תחומי עלייה וירידה</strong> ביחס לציר <bdi dir="ltr">y</bdi>). לכן הצליל יורד כל הזמן, אך הגוון מתחלף רק בחיתוך עם ציר <bdi dir="ltr">x</bdi> ב־<bdi dir="ltr">(2, 0)</bdi>.'
           },
           presetId: 'linear_dec',
           params: { m: -1, b: 2 },
@@ -4923,14 +5740,35 @@ body:has(.modal-backdrop.open){overflow:hidden}
           type: 'explore',
           label: '🎛️ חקר מונחה',
           title: 'תפסו את נקודת האפס בגרירה ידנית',
-          instruction: 'גררו עם העכבר/אצבע על הגרף ועצרו בדיוק ברגע המעבר מחיובית לשלילית (x = 2, שם נשמע ה״פינג״).',
-          missionText: 'גררו עם העכבר ועצרו ליד נקודת האפס (x ≈ 2)',
+          instruction: 'גררו עם העכבר/אצבע על הגרף ועצרו בדיוק ברגע המעבר מחיובית לשלילית — חיתוך יחיד עם ציר \u2066x\u2069 ב־\u2066(2, 0)\u2069, שם נשמע ה״פינג״ (הצבת \u2066y = 0\u2069).',
+          missionText: 'גררו עם העכבר ועצרו ליד נקודת האפס (\u2066x ≈ 2\u2069)',
           missionType: 'scrub_near_x',
           missionTarget: 2,
           missionTolerance: 0.45,
           presetId: 'linear_dec',
           params: { m: -1, b: 2 },
           sliders: [],
+          config: {
+            scaleMode: 'continuous',
+            playMode: 'continuous',
+            anchor: false,
+            signTimbre: true,
+            earcons: true,
+            metronome: false,
+            layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
+          }
+        },
+        {
+          type: 'explore_gallery',
+          label: '📐 רביעיית הקווים',
+          title: 'ארבעת הקווים שעל הלוח',
+          instruction: 'האזינו לכל ארבעת הקווים ושימו לב להבדל שבין ישרים עולים, יורדים, קבועים והקו האנכי \u2066x = 5\u2069.',
+          items: [
+            { presetId: 'linear_inc', params: { m: 1, b: 1 }, label: 'y = x + 1 (m > 0)', desc: 'שיפוע חיובי: פונקציה עולה, אינה עוברת בראשית (<bdi dir="ltr">b ≠ 0</bdi>).' },
+            { presetId: 'linear_dec', params: { m: -1, b: 2 }, label: 'y = −x + 2 (m < 0)', desc: 'שיפוע שלילי: יורדת, חיובית משמאל ל־<bdi dir="ltr">x = 2</bdi> ושלילית מימין.' },
+            { presetId: 'constant', params: { c: 4 }, label: 'y = 4 (m = 0)', desc: 'פונקציה קבועה: מקבילה לציר <bdi dir="ltr">x</bdi>, חיתוך יחיד עם ציר <bdi dir="ltr">y</bdi> <span style="white-space:nowrap">ב־<bdi dir="ltr">(0,&nbsp;4)</bdi>.</span>' },
+            { verticalLineX: 5, label: 'x = 5 · אינו פונקציה', desc: 'קו אנכי אינו פונקציה: לאותו קלט <bdi dir="ltr">x = 5</bdi> יש אינסוף ערכי <bdi dir="ltr">y</bdi>, ולכן כל הצלילים מתנגשים ברגע אחד!' }
+          ],
           config: {
             scaleMode: 'continuous',
             playMode: 'continuous',
@@ -4978,13 +5816,13 @@ body:has(.modal-backdrop.open){overflow:hidden}
             'אין לה נקודת חיתוך עם ציר x'
           ],
           correctIndex: 0,
-          explanation: 'פונקציה יכולה לרדת (שיפוע שלילי) ועדיין להיות חיובית (מעל ציר x) — שומעים גם ירידה בגובה וגם צליל בהיר עד x ≈ 1.88.',
+          explanation: 'פונקציה יכולה לרדת (שיפוע שלילי) ועדיין להיות חיובית (מעל ציר <bdi dir="ltr">x</bdi>) — שומעים גם ירידה בגובה וגם צליל בהיר עד <bdi dir="ltr">x ≈ 1.88</bdi>.',
           concept: 'direction',
           optionFeedback: [
             null,
             'הצליל ירד בגובהו, לא עלה. כיוון התנועה של הצליל מראה את כיוון הפונקציה.',
-            'זו התפיסה השגויה הנפוצה ביותר! ״יורדת״ מתארת כיוון, ו״שלילית״ מתארת מיקום מתחת לציר x. בחלק השמאלי הצליל ירד אבל נשאר בהיר, כלומר חיובי.',
-            'שמעתם ״פינג״ באמצע המסע וגוון שהתחלף מבהיר לחם. זו בדיוק נקודת החיתוך עם ציר x.'
+            'זו התפיסה השגויה הנפוצה ביותר! ״יורדת״ מתארת כיוון, ו״שלילית״ מתארת מיקום מתחת לציר <bdi dir="ltr">x</bdi>. בחלק השמאלי הצליל ירד אבל נשאר בהיר, כלומר חיובי.',
+            'שמעתם ״פינג״ באמצע המסע וגוון שהתחלף מבהיר לחם. זו בדיוק נקודת החיתוך עם ציר <bdi dir="ltr">x</bdi>.'
           ],
           selfExplain: {
             options: [
@@ -5002,18 +5840,20 @@ body:has(.modal-backdrop.open){overflow:hidden}
     {
       id: 3,
       unitId: 'unitB',
-      title: 'השיפוע m כמרווח מוזיקלי',
-      subtitle: 'משווים את השינוי בגובה הצליל להפרשים בטבלה בצעדים שווים של x.',
-      badge: 'mx + b',
+      track: 'core',
+      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
+      title: 'השיפוע m ומציאת הייצוג האלגברי',
+      subtitle: 'משווים את השינוי בגובה הצליל להפרשים בטבלה, ובונים משוואת ישר מנקודות ומשיפוע.',
+      badge: 'y = mx + b',
       objectives: [
-        'לקשר בין השיפוע m לבין המרווח המוזיקלי בין התווים',
-        'לזהות בטבלה ש-Δy קבוע בפונקציה קווית',
-        'לכוונן ישר לפי שמיעה בלבד'
+        'לקשר בין השיפוע m לבין המרווח המוזיקלי הקבוע Δy בצעדים שווים של Δx = 1',
+        'לחשב את השיפוע בעזרת m = (y₂ − y₁) / (x₂ − x₁) ולהציב כדי למצוא את b',
+        'להבדיל בין y = mx לבין y = mx + b כש־b ≠ 0 ולכוונן ישר לפי שמיעה'
       ],
       keyPoints: [
-        '<bdi dir="ltr">m</bdi> = השינוי החתום בערך הפונקציה בכל צעד <bdi dir="ltr">Δx = 1</bdi>',
-        'בפונקציה קווית <bdi dir="ltr">Δy</bdi> קבוע, ולכן גם המרווח המוזיקלי קבוע',
-        '<bdi dir="ltr">b</bdi> קובע את גובה הצליל בנקודה <bdi dir="ltr">x = 0</bdi>'
+        '<bdi dir="ltr">m = (y₂ − y₁) / (x₂ − x₁)</bdi> הוא השינוי החתום בערך הפונקציה בכל צעד <bdi dir="ltr">Δx = 1</bdi> — בפונקציה קווית <bdi dir="ltr">Δy</bdi> קבוע',
+        'למציאת <bdi dir="ltr">b</bdi> מציבים נקודה ואת <bdi dir="ltr">m</bdi> בנוסחה <bdi dir="ltr">b = y₁ − m · x₁</bdi>, ונקודת החיתוך עם ציר <bdi dir="ltr">y</bdi> היא <bdi dir="ltr">(0, b)</bdi>',
+        'הישר <bdi dir="ltr">y = mx</bdi> עובר בראשית <bdi dir="ltr">(0, 0)</bdi>; לעומתו, <bdi dir="ltr">y = mx + b</bdi> כש־<bdi dir="ltr">b ≠ 0</bdi> אינו עובר בראשית'
       ],
       steps: [
         {
@@ -5065,6 +5905,18 @@ body:has(.modal-backdrop.open){overflow:hidden}
           }
         },
         {
+          type: 'build_linear',
+          label: '🧮 משוואה',
+          title: 'מציאת הייצוג האלגברי של ישר',
+          instruction: 'בחרו מסלול (2 נקודות או נקודה ושיפוע), מצאו את m ואת b, ובנו את הישר המלא כדי לשמוע אותו פוגע בנקודות!',
+          concept: 'slope',
+          challenges: [
+            { id: 'two_pts_1', mode: 'two_points', label: '2 נקודות · עולה', p1: { x: -2, y: -1 }, p2: { x: 2, y: 3 } },
+            { id: 'two_pts_2', mode: 'two_points', label: '2 נקודות · יורד', p1: { x: -1, y: 4 }, p2: { x: 1, y: 0 } },
+            { id: 'pt_slope_1', mode: 'point_slope', label: 'נקודה ושיפוע', p1: { x: 2, y: 1 }, m: -1 }
+          ]
+        },
+        {
           type: 'tune',
           label: '🎯 כיוון באוזן',
           title: 'מכווני הצלילים: בנו ישר זהה למטרה',
@@ -5082,6 +5934,8 @@ body:has(.modal-backdrop.open){overflow:hidden}
     {
       id: 4,
       unitId: 'unitB',
+      track: 'core',
+      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
       title: 'שני קולות, שני ישרים',
       subtitle: 'בדקו מה אפשר ללמוד מהמרווח בין שני צלילים.',
       badge: 'f(x) = g(x)',
@@ -5165,26 +6019,29 @@ body:has(.modal-backdrop.open){overflow:hidden}
     {
       id: 5,
       unitId: 'unitC',
-      title: 'הפרבולה והקודקוד',
-      subtitle: 'גלו מה קורה לקצב ההשתנות משני צדי הקודקוד.',
+      track: 'core',
+      trackLabel: 'מסלול חט״ב (ז׳–ט׳)',
+      title: 'הפרבולה, נקודת הקיצון וההזזה האופקית',
+      subtitle: 'גלו את נקודת הקיצון, הזוגות הסימטריים והסיבה ש־(x + 3)² מזיזה שמאלה.',
       badge: 'a(x−p)² + k',
       objectives: [
-        'להשוות בין הקפיצות משני צדי הקודקוד',
-        'לזהות את הקודקוד כרגע של האטה והיפוך',
-        'להבין איך הסימן של a משפיע על צורת הפרבולה'
+        'להבחין בין נקודת קיצון מינימלית (פרבולה ״מחייכת״, \u2066a > 0\u2069) לבין נקודת קיצון מקסימלית (״בוכה״, \u2066a < 0\u2069)',
+        'להבין שהמעבר בין תחומי העלייה והירידה מתרחש בדיוק בנקודת הקיצון',
+        'לזהות זוגות סימטריים \u2066f(p − d) = f(p + d)\u2069 ולדעת ש־\u20660.5(x + 3)²\u2069 מזיזה את הגרף שמאלה ל־\u2066x = −3\u2069'
       ],
       keyPoints: [
-        'בפרבולה הזאת גודל הקפיצה <bdi dir="ltr">|Δy|</bdi> קטן לקראת הקודקוד וגדל אחריו',
-        'בקודקוד הצליל מאט, נעצר לרגע ומתהפך',
-        '<bdi dir="ltr">a &gt; 0</bdi> = נקודת מינימום, <bdi dir="ltr">a &lt; 0</bdi> = נקודת מקסימום'
+        '<strong>נקודת קיצון מינימלית</strong> מתקבלת בפרבולה ״מחייכת״ (<bdi dir="ltr">a &gt; 0</bdi>) ו<strong>נקודת קיצון מקסימלית</strong> בפרבולה ״בוכה״ (<bdi dir="ltr">a &lt; 0</bdi>)',
+        '<strong>המעבר בין תחומי העלייה והירידה מתרחש בדיוק בנקודת הקיצון</strong> — שם <bdi dir="ltr">|Δy|</bdi> מינימלי והצליל מאט לפני ההיפוך',
+        '<strong>זוגות סימטריים:</strong> <bdi dir="ltr">f(p − d) = f(p + d)</bdi> — עבור <bdi dir="ltr">y</bdi> שמעל המינימום או מתחת למקסימום יש שני ערכי <bdi dir="ltr">x</bdi>, ובקודקוד ערך <bdi dir="ltr">x</bdi> יחיד',
+        '<strong>הזזה אופקית:</strong> <bdi dir="ltr">0.5(x + 3)²</bdi> מזיזה את הגרף <strong>שמאלה</strong> ל־<bdi dir="ltr">x = −3</bdi>'
       ],
       steps: [
         {
           type: 'listen',
           label: '🎧 האזנה',
           title: 'מדרגות Δx = 1 בפרבולה',
-          instruction: 'בכל צעד x גדל ביחידה אחת. חזו איך ישתנה גודל הקפיצה בגובה הצליל סביב הקודקוד.',
-          tip: 'השוו בין העמודות בטבלה. Δy כולל סימן. גודל הקפיצה הוא הערך המוחלט שלו.',
+          instruction: 'בכל צעד x גדל ביחידה אחת. חזו איך ישתנה גודל הקפיצה בגובה הצליל סביב נקודת הקיצון.',
+          tip: 'השוו בין העמודות בטבלה. Δy כולל סימן. גודל הקפיצה הוא הערך המוחלט שלו — ושימו לב לזוגות הסימטריים משני צדי הקודקוד!',
           predict: {
             question: 'מה יקרה לגודל הקפיצות בין תווים סמוכים, כלומר לערך המוחלט של Δy?',
             options: [
@@ -5193,11 +6050,12 @@ body:has(.modal-backdrop.open){overflow:hidden}
               'הקפיצות ילכו ויגדלו לאורך כל הדרך'
             ],
             correctIndex: 1,
-            reveal: 'ההפרשים החתומים גדלים בכל צעד ב־0.8. למשל, בשני הצעדים הצמודים לקודקוד ההפרשים הם מינוס 0.4 ופלוס 0.4. גודל שתי הקפיצות שווה ומינימלי.'
+            reveal: 'ההפרשים החתומים גדלים בכל צעד ב־<bdi dir="ltr">0.8</bdi>. השינוי בין תחום הירידה לעלייה מתרחש בדיוק בנקודת הקיצון (<bdi dir="ltr">x = 0</bdi>), וזוגות סימטריים <bdi dir="ltr">f(−d) = f(+d)</bdi> משמיעים אותו תו בדיוק.'
           },
           presetId: 'quadratic',
           params: { a: 0.4, p: 0, k: -1 },
           showMiniTable: true,
+          showSymmetryPairs: true,
           config: {
             scaleMode: 'continuous',
             playMode: 'steps',
@@ -5211,9 +6069,9 @@ body:has(.modal-backdrop.open){overflow:hidden}
         {
           type: 'explore',
           label: '🎛️ חקר מונחה',
-          title: 'הפכו פרבולה ״מחייכת״ ל״בוכה״',
-          instruction: 'הזיזו את הפרמטר a אל מתחת לאפס (a < 0) והקשיבו איך נקודת המינימום הופכת לנקודת מקסימום (פסגה)!',
-          missionText: 'שנו את a לערך שלילי (a < 0) וצרו פרבולה עם מקסימום',
+          title: 'הפכו נקודת קיצון מינימלית למקסימלית',
+          instruction: 'הזיזו את הפרמטר \u2066a\u2069 אל מתחת לאפס (\u2066a < 0\u2069) והקשיבו איך פרבולה ״מחייכת״ הופכת ל״בוכה״ — ועקבו בטבלה אחרי הזוגות הסימטריים!',
+          missionText: 'שנו את \u2066a\u2069 לערך שלילי (\u2066a < 0\u2069) וצרו פרבולה עם מקסימום',
           missionType: 'param_lt',
           missionParam: 'a',
           fadeLayers: ['showKeyPoints', 'showSignZones'],
@@ -5221,6 +6079,8 @@ body:has(.modal-backdrop.open){overflow:hidden}
           presetId: 'quadratic',
           params: { a: 0.4, p: 0, k: -1 },
           sliders: ['a', 'p', 'k'],
+          showMiniTable: true,
+          showSymmetryPairs: true,
           config: {
             scaleMode: 'continuous',
             playMode: 'continuous',
@@ -5230,6 +6090,25 @@ body:has(.modal-backdrop.open){overflow:hidden}
             metronome: false,
             layers: { showKeyPoints: true, showSteps: false, showSignZones: true, showTangent: false, showPianoAxis: false }
           }
+        },
+        {
+          type: 'duet_listen',
+          label: '🎧 הזזה אופקית',
+          title: 'הזזה אופקית: \u2066x²\u2069 מול \u2066(x + 3)²\u2069',
+          instruction: 'האזינו לשתי פרבולות זהות בצורתן: האחת סביב \u2066x = 0\u2069 והשנייה עם \u2066+3\u2069 בתוך הסוגריים. חזו מה יקרה לקודקוד.',
+          predict: {
+            question: 'איזו פרבולה תגיע לנקודת הקיצון (הצליל הנמוך ביותר) מוקדם יותר?',
+            options: [
+              '\u20660.5(x + 3)²\u2069 — מוקדם יותר, ב־\u2066x = −3\u2069 (הזזה שמאלה)',
+              '\u20660.5(x + 3)²\u2069 — מאוחר יותר, ב־\u2066x = +3\u2069 (הזזה ימינה)',
+              'שתיהן יגיעו לקודקוד באותו רגע (\u2066x = 0\u2069)'
+            ],
+            correctIndex: 0,
+            reveal: 'הביטוי <bdi dir="ltr">(x + 3)²</bdi> שווה <bdi dir="ltr">0</bdi> כאשר <bdi dir="ltr">x + 3 = 0</bdi>, כלומר ב־<bdi dir="ltr">x = −3</bdi>. לכן <bdi dir="ltr">0.5(x + 3)²</bdi> מזיזה את הגרף 3 יחידות <strong>שמאלה</strong> ומגיעה לנקודת הקיצון 3 יחידות מוקדם יותר!'
+          },
+          fnA: { presetId: 'quadratic', params: { a: 0.5, p: 0, k: 0 } },
+          fnB: { presetId: 'quadratic', params: { a: 0.5, p: -3, k: 0 } },
+          config: { scaleMode: 'continuous' }
         },
         {
           type: 'sketch_quiz',
@@ -5247,7 +6126,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
             'אין נקודת היפוך'
           ],
           correctIndex: 0,
-          explanation: 'חלפה למעלה ממחצית הדרך לפני רגע ההאטה וההיפוך בצד ימין של הסטריאו — הקודקוד ב-(2, −2).',
+          explanation: 'חלפה למעלה ממחצית הדרך לפני רגע ההאטה וההיפוך בצד ימין של הסטריאו — הקודקוד ב־<bdi dir="ltr">(2, −2)</bdi>.',
           concept: 'vertex',
           optionFeedback: [
             null,
@@ -5271,6 +6150,8 @@ body:has(.modal-backdrop.open){overflow:hidden}
     {
       id: 6,
       unitId: 'unitC',
+      track: 'enrichment',
+      trackLabel: 'העשרה לתיכון',
       title: 'בין פנייה חלקה לפינה חדה',
       subtitle: 'השוו בין הפרבולה לגרף הערך המוחלט בעזרת צליל.',
       badge: 'x² מול |x|',
@@ -5357,6 +6238,8 @@ body:has(.modal-backdrop.open){overflow:hidden}
     {
       id: 7,
       unitId: 'unitD',
+      track: 'enrichment',
+      trackLabel: 'העשרה לתיכון',
       title: 'גבולות, קטיעות וגלים',
       subtitle: 'חקרו את הקשר בין צליל, תחום הגדרה ומחזוריות.',
       badge: '2ln(x) · 2/x · sin · 1.5ˣ',
@@ -5454,6 +6337,8 @@ body:has(.modal-backdrop.open){overflow:hidden}
     {
       id: 8,
       unitId: 'unitD',
+      track: 'enrichment',
+      trackLabel: 'העשרה לתיכון',
       title: 'תנודות ומבחן סיום',
       subtitle: 'חקרו את התנהגות הפונקציה ליד האפס ובדקו מה למדתם.',
       badge: 'x·sin(ω/x)',
@@ -5848,7 +6733,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
   'use strict';
 
   const NS = (root.SoundMath = root.SoundMath || {});
-  const STORAGE_KEY = 'soundFunctionsCourse_trial_v2';
+  const STORAGE_KEY = 'soundFunctionsCourse_trial_v3';
   const THEME_KEY = 'soundFunctionsTheme_studio';
 
   const CONCEPT_IDS = ['sign', 'direction', 'slope', 'system', 'vertex', 'corner', 'domain'];
@@ -6093,13 +6978,23 @@ body:has(.modal-backdrop.open){overflow:hidden}
     return row;
   }
 
-  function buildMiniTable(fn, xs, onRowClick, showMagnitude) {
+  function buildMiniTable(fn, xs, onRowClick, optsOrBool) {
+    const opts = (optsOrBool && typeof optsOrBool === 'object')
+      ? optsOrBool
+      : { showMagnitude: !!optsOrBool };
+    const showMagnitude = !!opts.showMagnitude;
+    const showSymmetryPairs = !!opts.showSymmetryPairs;
+    const rawCenter = Number.isFinite(opts.vertexX) ? opts.vertexX : 0;
+    const center = Math.abs(rawCenter) < 1e-12 ? 0 : rawCenter;
+    const normZero = function (v) { return Math.abs(v) < 1e-12 ? 0 : v; };
+    const fmtX = function (v) { return NS.formatSignedLTR(normZero(v), Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1); };
+
     const box = document.createElement('div');
     box.className = 'sub-card';
     box.innerHTML = '<div style="font-size:0.8rem;font-weight:800;margin-bottom:6px;color:var(--text-muted)">טבלת ערכים והפרשים <bdi dir="ltr">Δy</bdi></div>';
 
     const tbl = document.createElement('table');
-    tbl.className = 'val-table';
+    tbl.className = 'val-table' + (showSymmetryPairs ? ' val-table-sym' : '');
     tbl.innerHTML = '<thead><tr><th><bdi dir="ltr">x</bdi></th><th><bdi dir="ltr">f(x)</bdi></th><th><bdi dir="ltr">Δy</bdi></th></tr></thead>';
 
     if (showMagnitude) {
@@ -6107,8 +7002,17 @@ body:has(.modal-backdrop.open){overflow:hidden}
       th.innerHTML = '<bdi dir="ltr">|Δy|</bdi>';
       tbl.tHead.rows[0].appendChild(th);
     }
+    if (showSymmetryPairs) {
+      const thSym = document.createElement('th');
+      thSym.textContent = 'זוג סימטרי';
+      tbl.tHead.rows[0].appendChild(thSym);
+    }
     const tbody = document.createElement('tbody');
-    const values = xs || [-2, -1, 0, 1, 2, 3];
+    const values = Array.isArray(xs) && xs.length
+      ? xs
+      : (showSymmetryPairs
+          ? [center - 3, center - 2, center - 1, center, center + 1, center + 2, center + 3].map(normZero)
+          : [-2, -1, 0, 1, 2, 3]);
 
     for (let i = 0; i < values.length; i++) {
       const x = values[i];
@@ -6120,7 +7024,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
       const dyTxt = i === 0 || !NS.isFiniteReal(dy) ? '—' : (dy > 0.005 ? '+' : '') + NS.formatSignedLTR(dy, 2);
 
       tr.innerHTML =
-        '<td><bdi dir="ltr">' + NS.formatSignedLTR(x, 0) + '</bdi></td>' +
+        '<td><bdi dir="ltr">' + fmtX(x) + '</bdi></td>' +
         '<td><bdi dir="ltr">' + (NS.isFiniteReal(y) ? NS.formatSignedLTR(y, 2) : '—') + '</bdi></td>' +
         '<td class="' + dyCls + '"><bdi dir="ltr">' + dyTxt + '</bdi></td>';
 
@@ -6128,6 +7032,25 @@ body:has(.modal-backdrop.open){overflow:hidden}
         const mag = tr.insertCell();
         mag.dir = 'ltr';
         mag.textContent = NS.isFiniteReal(dy) ? NS.formatSignedLTR(Math.abs(dy), 2) : '—';
+      }
+      if (showSymmetryPairs) {
+        const d = Math.abs(x - center);
+        const symCell = tr.insertCell();
+        if (Math.abs(d) < 1e-9) {
+          tr.classList.add('sym-vertex');
+          symCell.innerHTML = '<span class="sym-badge sym-badge-vertex">קודקוד · <bdi dir="ltr">x</bdi> יחיד</span>';
+        } else if (Math.abs(d - 1) < 1e-9) {
+          tr.classList.add('sym-pair-1');
+          symCell.innerHTML = '<span class="sym-badge sym-badge-1"><bdi dir="ltr">±1</bdi></span>';
+        } else if (Math.abs(d - 2) < 1e-9) {
+          tr.classList.add('sym-pair-2');
+          symCell.innerHTML = '<span class="sym-badge sym-badge-2"><bdi dir="ltr">±2</bdi></span>';
+        } else if (Math.abs(d - 3) < 1e-9) {
+          tr.classList.add('sym-pair-3');
+          symCell.innerHTML = '<span class="sym-badge sym-badge-3"><bdi dir="ltr">±3</bdi></span>';
+        } else {
+          symCell.textContent = '—';
+        }
       }
       tr.tabIndex = 0;
       tr.addEventListener('keydown', function (e) {
@@ -6145,6 +7068,31 @@ body:has(.modal-backdrop.open){overflow:hidden}
 
     tbl.appendChild(tbody);
     box.appendChild(tbl);
+
+    if (showSymmetryPairs) {
+      const bar = document.createElement('div');
+      bar.className = 'sym-pair-bar';
+      const lbl = document.createElement('span');
+      lbl.className = 'sym-pair-label';
+      lbl.textContent = 'השמיעו זוג סימטרי:';
+      bar.appendChild(lbl);
+
+      [1, 2, 3].forEach(function (d) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sym-pair-btn sym-pair-' + d;
+        btn.setAttribute('aria-label', 'השמיעו זוג סימטרי במרחק ' + d + ' מהקודקוד');
+        btn.innerHTML = '<bdi dir="ltr">±' + d + '</bdi>';
+        btn.addEventListener('click', function () {
+          if (typeof opts.onPlaySymmetricPair === 'function') {
+            opts.onPlaySymmetricPair(d, center - d, center + d);
+          }
+        });
+        bar.appendChild(btn);
+      });
+
+      box.appendChild(bar);
+    }
     return box;
   }
 
@@ -6746,17 +7694,70 @@ body:has(.modal-backdrop.open){overflow:hidden}
 
     const hasSliders = Array.isArray(st.sliders) && st.sliders.length > 0;
     const tableHost = st.showMiniTable ? document.createElement('div') : null;
+    const clearSymTimer = function () {
+      if (cs.symTimer) {
+        clearTimeout(cs.symTimer);
+        cs.symTimer = null;
+      }
+    };
     const renderMiniTable = function () {
       if (!tableHost) return;
       tableHost.innerHTML = '';
-      tableHost.appendChild(UI.buildMiniTable(cs.fnA, [-2, -1, 0, 1, 2, 3], function (x, y) {
+      const isQuad = st.presetId === 'quadratic';
+      const aVal = typeof cs.params.a === 'number' ? cs.params.a : 0.5;
+      const useSym = !!st.showSymmetryPairs && isQuad && Math.abs(aVal) >= 1e-12;
+      const tableOpts = useSym
+        ? {
+            showMagnitude: true,
+            showSymmetryPairs: true,
+            vertexX: typeof cs.params.p === 'number' ? cs.params.p : 0,
+            onPlaySymmetricPair: function (d, xL, xR) {
+              clearSymTimer();
+              NS.audio.ensureContext();
+              const fnRef = cs.fnA;
+              if (!fnRef) return;
+              const yL = fnRef(xL);
+              const yR = fnRef(xR);
+              const color = d === 1 ? '#22c55e' : d === 2 ? '#f43f5e' : '#38bdf8';
+              if (NS.isFiniteReal(yL) && NS.isFiniteReal(yR)) {
+                cs.pinnedPoints = [
+                  { x: xL, y: yL, label: '(' + NS.formatSignedLTR(xL, 2) + ', ' + NS.formatSignedLTR(yL, 2) + ')', color: color },
+                  { x: xR, y: yR, label: '(' + NS.formatSignedLTR(xR, 2) + ', ' + NS.formatSignedLTR(yR, 2) + ')', color: color }
+                ];
+              }
+              cs.currentX = xL;
+              cs.displayX = xL;
+              cs.traced = true;
+              ctx.updateReadout(xL);
+              if (NS.isFiniteReal(yL) && NS.viewportGainFactor(yL) > 0) {
+                NS.audio.playStepNote(yL, xL, { duration: 0.42 });
+                ctx.renderer.addRipple(xL, yL, color);
+              }
+              cs.symTimer = setTimeout(function () {
+                cs.symTimer = null;
+                if (ctx.step.fnA !== fnRef) return;
+                cs.currentX = xR;
+                cs.displayX = xR;
+                cs.traced = true;
+                ctx.updateReadout(xR);
+                if (NS.isFiniteReal(yR) && NS.viewportGainFactor(yR) > 0) {
+                  NS.audio.playStepNote(yR, xR, { duration: 0.42 });
+                  ctx.renderer.addRipple(xR, yR, color);
+                }
+              }, 450);
+            }
+          }
+        : isQuad;
+      tableHost.appendChild(UI.buildMiniTable(cs.fnA, useSym ? null : [-2, -1, 0, 1, 2, 3], function (x, y) {
         handleTableRowClick(ctx, x, y);
-      }, st.presetId === 'quadratic'));
+      }, tableOpts));
     };
 
     attachScaffoldFadeBar(st, ctrl, ctx, tableHost);
 
     const onParamChange = function () {
+      clearSymTimer();
+      if (st.showSymmetryPairs) cs.pinnedPoints = null;
       cs.fnA = NS.makePresetFn(cs.presetId, cs.params);
       cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
       $('stageEqA').innerHTML = NS.formatPresetEquationHTML(cs.presetId, cs.params, 'f');
@@ -6830,16 +7831,35 @@ body:has(.modal-backdrop.open){overflow:hidden}
       ctx.stopAllAudio();
       cs.galleryIdx = idx;
       const item = st.items[idx];
-      cs.presetId = item.presetId;
-      cs.params = Object.assign({}, item.params);
-      cs.fnA = NS.makePresetFn(item.presetId, item.params);
-      cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
       cs.currentX = X_MIN;
       cs.displayX = X_MIN;
       cs.traced = false;
-      $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
+      cs.pinnedPoints = null;
+      cs.extraLines = null;
+      cs.verticalTriggered = false;
+      if (typeof item.verticalLineX === 'number') {
+        const vx = item.verticalLineX;
+        cs.presetId = 'vertical';
+        cs.params = { x: vx };
+        cs.fnA = null;
+        cs.keyPoints = null;
+        cs.verticalLine = {
+          x: vx,
+          color: '#22c55e',
+          label: 'x = ' + NS.formatSignedLTR(vx, 0) + ' · אינו פונקציה'
+        };
+        $('stageEqA').innerHTML = '<bdi dir="ltr">x = ' + NS.formatSignedLTR(vx, 0) + '</bdi> · אינו פונקציה';
+      } else {
+        cs.verticalLine = null;
+        cs.presetId = item.presetId;
+        cs.params = Object.assign({}, item.params);
+        cs.fnA = NS.makePresetFn(item.presetId, item.params);
+        cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
+        $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
+      }
       grid.querySelectorAll('.gallery-btn').forEach(function (b, i) { b.classList.toggle('active', i === idx); });
       ctx.updateReadout(X_MIN);
+      if (ctx.syncPlayLabels) ctx.syncPlayLabels();
     }
 
     st.items.forEach(function (it, idx) {
@@ -6874,6 +7894,293 @@ body:has(.modal-backdrop.open){overflow:hidden}
       ctx.step.onSample = null;
       UI.announce('כעת אפשר לבחור תשובה');
     };
+  }
+
+  function renderBuildLinear(st, ctrl, ctx) {
+    const cs = ctx.step;
+    const challenges = Array.isArray(st.challenges) && st.challenges.length ? st.challenges : [
+      { id: 'two_pts_1', mode: 'two_points', label: '2 נקודות · עולה', p1: { x: -2, y: -1 }, p2: { x: 2, y: 3 } }
+    ];
+    const attemptedChallenges = new Set();
+    $('btnCourseReset').style.display = 'inline-flex';
+
+    const card = document.createElement('div');
+    card.className = 'sub-card build-linear-card';
+
+    const modeRow = document.createElement('div');
+    modeRow.className = 'build-mode-row';
+    card.appendChild(modeRow);
+
+    const body = document.createElement('div');
+    body.className = 'build-linear-body';
+    card.appendChild(body);
+
+    const fmtPt = function (pt) {
+      return '(' + NS.formatSignedLTR(pt.x, 2) + ', ' + NS.formatSignedLTR(pt.y, 2) + ')';
+    };
+
+    function selectChallenge(idx) {
+      ctx.stopAllAudio();
+      const ch = challenges[idx];
+      modeRow.querySelectorAll('.build-mode-btn').forEach(function (b, i) {
+        b.classList.toggle('active', i === idx);
+        b.setAttribute('aria-pressed', String(i === idx));
+      });
+
+      cs.fnA = null;
+      cs.fnB = null;
+      cs.keyPoints = null;
+      cs.verticalLine = null;
+      cs.extraLines = null;
+      cs.revealed = false;
+      cs.currentX = X_MIN;
+      cs.displayX = X_MIN;
+      cs.traced = false;
+      cs.hitPinnedSet = new Set();
+
+      const pts = [{ x: ch.p1.x, y: ch.p1.y, label: fmtPt(ch.p1), color: '#38bdf8' }];
+      if (ch.mode === 'two_points' && ch.p2) {
+        pts.push({ x: ch.p2.x, y: ch.p2.y, label: fmtPt(ch.p2), color: '#c084fc' });
+      }
+      cs.pinnedPoints = pts;
+      $('stageEqA').innerHTML = 'בנו את <bdi dir="ltr">y = mx + b</bdi>';
+      ctx.updateReadout(0);
+      ctx.syncPlayLabels();
+
+      body.innerHTML = '';
+
+      // Given summary chip row
+      const givenRow = document.createElement('div');
+      givenRow.className = 'build-given-row';
+      if (ch.mode === 'two_points') {
+        givenRow.innerHTML =
+          '<span class="build-given-title">הנתונים:</span>' +
+          '<span class="build-pt-chip" style="--pt-col:#38bdf8"><bdi dir="ltr">A' + fmtPt(ch.p1) + '</bdi></span>' +
+          '<span class="build-pt-chip" style="--pt-col:#c084fc"><bdi dir="ltr">B' + fmtPt(ch.p2) + '</bdi></span>';
+      } else {
+        givenRow.innerHTML =
+          '<span class="build-given-title">הנתונים:</span>' +
+          '<span class="build-pt-chip" style="--pt-col:#38bdf8"><bdi dir="ltr">A' + fmtPt(ch.p1) + '</bdi></span>' +
+          '<span class="build-pt-chip" style="--pt-col:#facc15"><bdi dir="ltr">m = ' + NS.formatSignedLTR(ch.m, 2) + '</bdi></span>';
+      }
+      body.appendChild(givenRow);
+
+      let inputM = null;
+      let fbM = null;
+
+      // Step 1: slope (for two_points)
+      if (ch.mode === 'two_points') {
+        const s1 = document.createElement('div');
+        s1.className = 'build-step-box';
+        s1.innerHTML =
+          '<div class="build-step-head"><span class="build-step-num">1</span><span>מציאת השיפוע <bdi dir="ltr">m</bdi></span></div>' +
+          '<div class="build-formula" dir="ltr">' +
+          '<span class="eq-fn ltr-math">m = </span>' +
+          '<span class="eq-frac ltr-math"><span class="num">y₂ − y₁</span><span class="den">x₂ − x₁</span></span>' +
+          '</div>';
+
+        const row1 = document.createElement('div');
+        row1.className = 'build-input-row';
+        const lblM = document.createElement('label');
+        lblM.className = 'build-input-label ltr-math';
+        lblM.textContent = 'm =';
+        inputM = document.createElement('input');
+        inputM.type = 'number';
+        inputM.step = 'any';
+        inputM.setAttribute('inputmode', 'decimal');
+        inputM.className = 'build-num-input ltr-math';
+        inputM.setAttribute('aria-label', 'שיפוע m');
+        inputM.placeholder = '?';
+        lblM.appendChild(inputM);
+
+        const checkMBtn = document.createElement('button');
+        checkMBtn.type = 'button';
+        checkMBtn.className = 'btn-secondary';
+        checkMBtn.textContent = 'בדיקת שיפוע';
+
+        fbM = document.createElement('div');
+        fbM.className = 'build-feedback';
+        fbM.setAttribute('role', 'status');
+        fbM.hidden = true;
+
+        const runCheckM = function () {
+          const userM = parseFloat(inputM.value);
+          const res = NS.evaluateLinearBuilderAttempt(ch, userM, 0);
+          fbM.hidden = false;
+          fbM.className = 'build-feedback ' + (res.mOk ? 'ok' : 'err');
+          fbM.innerHTML = res.feedbackM;
+          UI.announce(res.mOk ? 'השיפוע מדויק' : 'בדקו את השיפוע שוב');
+        };
+        checkMBtn.addEventListener('click', runCheckM);
+        inputM.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            runCheckM();
+          }
+        });
+
+        row1.appendChild(lblM);
+        row1.appendChild(checkMBtn);
+        s1.appendChild(row1);
+        s1.appendChild(fbM);
+        body.appendChild(s1);
+      }
+
+      // Step 2: substitution to find b
+      const s2 = document.createElement('div');
+      s2.className = 'build-step-box';
+      const step2Num = ch.mode === 'two_points' ? '2' : '1';
+      const mText = ch.mode === 'point_slope' ? NS.formatSignedLTR(ch.m, 2) : 'm';
+      s2.innerHTML =
+        '<div class="build-step-head"><span class="build-step-num">' + step2Num + '</span><span>מציאת <bdi dir="ltr">b</bdi> בהצבה</span></div>' +
+        '<div class="build-formula" dir="ltr"><bdi dir="ltr">y = m · x + b  ⇒  ' + NS.formatSignedLTR(ch.p1.y, 2) + ' = ' + mText + ' · (' + NS.formatSignedLTR(ch.p1.x, 2) + ') + b</bdi></div>';
+
+      const row2 = document.createElement('div');
+      row2.className = 'build-input-row';
+      const lblB = document.createElement('label');
+      lblB.className = 'build-input-label ltr-math';
+      lblB.textContent = 'b =';
+      const inputB = document.createElement('input');
+      inputB.type = 'number';
+      inputB.step = 'any';
+      inputB.setAttribute('inputmode', 'decimal');
+      inputB.className = 'build-num-input ltr-math';
+      inputB.setAttribute('aria-label', 'מספר חופשי b');
+      inputB.placeholder = '?';
+      lblB.appendChild(inputB);
+
+      const checkBBtn = document.createElement('button');
+      checkBBtn.type = 'button';
+      checkBBtn.className = 'btn-primary';
+      checkBBtn.textContent = 'בדיקת b ובניית הישר';
+
+      const fbB = document.createElement('div');
+      fbB.className = 'build-feedback';
+      fbB.setAttribute('role', 'status');
+      fbB.hidden = true;
+
+      // Step 3: result box
+      const s3 = document.createElement('div');
+      s3.className = 'build-step-box build-result-box';
+      s3.hidden = true;
+
+      const runBuild = function () {
+        const userM = ch.mode === 'point_slope' ? ch.m : parseFloat(inputM.value);
+        const userB = parseFloat(inputB.value);
+        const res = NS.evaluateLinearBuilderAttempt(ch, userM, userB);
+
+        if (fbM) {
+          fbM.hidden = false;
+          fbM.className = 'build-feedback ' + (res.mOk ? 'ok' : 'err');
+          fbM.innerHTML = res.feedbackM;
+        }
+        fbB.hidden = false;
+        fbB.className = 'build-feedback ' + (res.bOk ? 'ok' : 'err');
+        fbB.innerHTML = res.feedbackB;
+
+        if (Number.isFinite(userM) && Number.isFinite(userB) && !attemptedChallenges.has(ch.id)) {
+          attemptedChallenges.add(ch.id);
+          if (ctx.recordAssessment) {
+            ctx.recordAssessment({ concept: st.concept || 'slope', ok: res.ok, confidenceLevel: null });
+          }
+        }
+
+        if (res.ok) {
+          const m = res.expectedM;
+          const b = res.expectedB;
+          cs.fnA = function (x) { return m * x + b; };
+          cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
+          cs.revealed = true;
+          cs.hitPinnedSet = new Set();
+
+          const builtPts = [{ x: ch.p1.x, y: ch.p1.y, label: fmtPt(ch.p1), color: '#38bdf8' }];
+          if (ch.mode === 'two_points' && ch.p2) {
+            builtPts.push({ x: ch.p2.x, y: ch.p2.y, label: fmtPt(ch.p2), color: '#c084fc' });
+          }
+          const alreadyHasYInt = builtPts.some(function (pt) { return Math.abs(pt.x) < 1e-6 && Math.abs(pt.y - b) < 1e-6; });
+          if (!alreadyHasYInt) {
+            builtPts.push({ x: 0, y: b, label: '(0, ' + NS.formatSignedLTR(b, 2) + ')', color: '#facc15' });
+          }
+          cs.pinnedPoints = builtPts;
+
+          const pId = Math.abs(m) < 1e-9 ? 'constant' : (m > 0 ? 'linear_inc' : 'linear_dec');
+          const pParams = Math.abs(m) < 1e-9 ? { c: b } : { m: m, b: b };
+          const eqHtml = NS.formatPresetEquationHTML(pId, pParams, 'f');
+          $('stageEqA').innerHTML = eqHtml;
+
+          const step3Num = ch.mode === 'two_points' ? '3' : '2';
+          const originNote = res.passesOrigin
+            ? 'עובר בראשית <bdi dir="ltr">(0, 0)</bdi> כי <bdi dir="ltr">b = 0</bdi>'
+            : 'אינו עובר בראשית <bdi dir="ltr">(0, 0)</bdi> כי <bdi dir="ltr">b ≠ 0</bdi>';
+
+          s3.innerHTML =
+            '<div class="build-step-head"><span class="build-step-num done">' + step3Num + '</span><span>הישר שנבנה</span></div>' +
+            '<div class="build-eq-final ltr-math">' + eqHtml + '</div>' +
+            '<div class="build-origin-note">' + originNote + '</div>';
+
+          const listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'btn-primary';
+          listenBtn.style.marginTop = '8px';
+          listenBtn.textContent = 'האזינו לישר שבניתם';
+          listenBtn.addEventListener('click', function () {
+            $('btnCoursePlay').click();
+          });
+          s3.appendChild(listenBtn);
+          s3.hidden = false;
+
+          NS.audio.playEarcon('success', 0);
+          ctx.updateReadout(0);
+          ctx.syncPlayLabels();
+          ctx.markStepDone();
+          UI.announce('הישר נבנה בהצלחה! אפשר להאזין לו.');
+        } else {
+          cs.fnA = null;
+          cs.keyPoints = null;
+          cs.revealed = false;
+          cs.hitPinnedSet = new Set();
+          s3.hidden = true;
+          const resetPts = [{ x: ch.p1.x, y: ch.p1.y, label: fmtPt(ch.p1), color: '#38bdf8' }];
+          if (ch.mode === 'two_points' && ch.p2) {
+            resetPts.push({ x: ch.p2.x, y: ch.p2.y, label: fmtPt(ch.p2), color: '#c084fc' });
+          }
+          cs.pinnedPoints = resetPts;
+          $('stageEqA').innerHTML = 'בנו את <bdi dir="ltr">y = mx + b</bdi>';
+          ctx.syncPlayLabels();
+          UI.announce('בדקו את הערכים והיעזרו במשוב');
+        }
+      };
+
+      checkBBtn.addEventListener('click', runBuild);
+      inputB.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          runBuild();
+        }
+      });
+
+      row2.appendChild(lblB);
+      row2.appendChild(checkBBtn);
+      s2.appendChild(row2);
+      s2.appendChild(fbB);
+      body.appendChild(s2);
+      body.appendChild(s3);
+    }
+
+    challenges.forEach(function (ch, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'build-mode-btn' + (idx === 0 ? ' active' : '');
+      btn.setAttribute('aria-pressed', String(idx === 0));
+      btn.textContent = ch.label;
+      btn.addEventListener('click', function () { selectChallenge(idx); });
+      modeRow.appendChild(btn);
+    });
+
+    ctrl.appendChild(card);
+    selectChallenge(0);
   }
 
   function renderPairs(st, ctrl, ctx) {
@@ -7321,6 +8628,29 @@ body:has(.modal-backdrop.open){overflow:hidden}
     }
     NS.Transfer.addSummary(wrap);
 
+    // Core Track vs Enrichment completion summary card
+    const coreLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'core'; });
+    const enrichLessons = NS.COURSE_LESSONS.filter(function (l) { return l.track === 'enrichment'; });
+    const coreDone = coreLessons.filter(function (l) { return !!ctx.completedLessons[l.id]; }).length;
+    const enrichDone = enrichLessons.filter(function (l) { return !!ctx.completedLessons[l.id]; }).length;
+    const corePct = coreLessons.length ? Math.round((coreDone / coreLessons.length) * 100) : 0;
+    const enrichPct = enrichLessons.length ? Math.round((enrichDone / enrichLessons.length) * 100) : 0;
+
+    const trackSummary = document.createElement('div');
+    trackSummary.className = 'track-summary-grid';
+    trackSummary.innerHTML =
+      '<div class="track-summary-card core' + (coreDone === coreLessons.length ? ' complete' : '') + '">' +
+        '<div class="track-summary-head">מסלול חט״ב · שיעורים 1–5</div>' +
+        '<div class="track-summary-val"><bdi dir="ltr">' + coreDone + ' / ' + coreLessons.length + '</bdi> שיעורים הושלמו (<bdi dir="ltr">' + corePct + '%</bdi>)</div>' +
+        '<div class="mastery-bar-track"><div class="mastery-bar-fill strong" style="width:' + corePct + '%"></div></div>' +
+      '</div>' +
+      '<div class="track-summary-card enrichment' + (enrichDone === enrichLessons.length ? ' complete' : '') + '">' +
+        '<div class="track-summary-head">העשרה לתיכון · שיעורים 6–8</div>' +
+        '<div class="track-summary-val"><bdi dir="ltr">' + enrichDone + ' / ' + enrichLessons.length + '</bdi> שיעורים הושלמו (<bdi dir="ltr">' + enrichPct + '%</bdi>)</div>' +
+        '<div class="mastery-bar-track"><div class="mastery-bar-fill medium" style="width:' + enrichPct + '%"></div></div>' +
+      '</div>';
+    wrap.appendChild(trackSummary);
+
     // Learner Mastery & Metacognitive Calibration Dashboard
     if (ctx.analytics && Array.isArray(NS.CONCEPT_META)) {
       const dash = document.createElement('div');
@@ -7462,6 +8792,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
     explore: renderListenOrExplore,
     duet_listen: renderDuetListen,
     explore_gallery: renderExploreGallery,
+    build_linear: renderBuildLinear,
     pairs: renderPairs,
     quiz: renderQuiz,
     sketch_quiz: renderQuiz,
@@ -8072,7 +9403,16 @@ body:has(.modal-backdrop.open){overflow:hidden}
       ['f(x) = x² + 1     ·     g(x) = 2|x| + 1', 'באיזה גרף אין שיפוע יחיד כאשר x = 0?', 'רק בגרף של g', 'רק בגרף של f', 'בשניהם יש שיפוע אפס', 'בגרף השני השיפוע משתנה ממינוס שתיים לשתיים בפינה. לגרף הראשון משיק אופקי בנקודת המינימום.']],
     ['תחום הגדרה',
       ['f(x) = 3/x     ·     x = 0.25', 'המעבדה משתיקה ערכים שגודלם מעל 6.35. מה קורה בנקודה הזאת?', 'הערך 12, מחוץ לטווח השמע', 'הפונקציה אינה מוגדרת', 'הערך אפס כי יש שקט', 'רבע אינו אפס. בחלוקה של 3 ברבע מקבלים 12. אין צליל למרות שקיים ערך.'],
-      ['g(x) = 2/(x − 1)     ·     x = 1', 'מדוע אין ערך בנקודה הזאת?', 'המכנה מתאפס', 'הערך גדול מטווח השמע', 'הערך שווה לאפס', 'בהצבה מתקבל מכנה אפס. אין ערך ממשי למנה הזאת. ב־1.1 לעומת זאת מתקבל 20, ערך מוגדר מחוץ לטווח.']]
+      ['g(x) = 2/(x − 1)     ·     x = 1', 'מדוע אין ערך בנקודה הזאת?', 'המכנה מתאפס', 'הערך גדול מטווח השמע', 'הערך שווה לאפס', 'בהצבה מתקבל מכנה אפס. אין ערך ממשי למנה הזאת. ב־1.1 לעומת זאת מתקבל 20, ערך מוגדר מחוץ לטווח.']],
+    ['תבניות הקו הישר וחיתוכים',
+      ['y = −3x', 'מה נכון לגבי הישר הזה?', 'עובר בראשית \u2066(0, 0)\u2069 בלבד ואינו חותך את הצירים בנקודה אחרת', 'אינו עובר בראשית כי השיפוע שלילי', 'פונקציה קבועה המקבילה לציר \u2066x\u2069', 'במשוואה \u2066y = −3x\u2069 מתקיים \u2066b = 0\u2069, ולכן עבור \u2066x = 0\u2069 מקבלים \u2066y = 0\u2069 — הישר עובר בראשית \u2066(0, 0)\u2069. מאחר ש־\u2066m = −3 ≠ 0\u2069, הפתרון היחיד של \u2066−3x = 0\u2069 הוא \u2066x = 0\u2069.'],
+      ['x = 5     ·     y = 5', 'איזו טענה מתארת נכון את שני הישרים?', '\u2066y = 5\u2069 פונקציה קבועה עם חיתוך ב־\u2066(0, 5)\u2069; \u2066x = 5\u2069 קו אנכי ואינו פונקציה', 'שניהם פונקציות קבועות המקבילות לציר \u2066x\u2069', '\u2066x = 5\u2069 פונקציה קבועה עם חיתוך ב־\u2066(0, 5)\u2069; \u2066y = 5\u2069 אינו פונקציה', 'בישר \u2066y = 5\u2069 לכל \u2066x\u2069 יש פלט יחיד \u2066y = 5\u2069 — פונקציה קבועה המקבילה לציר \u2066x\u2069 עם שיפוע \u2066m = 0\u2069 וחיתוך יחיד עם ציר \u2066y\u2069 ב־\u2066(0, 5)\u2069. בקו \u2066x = 5\u2069 לאותו קלט \u2066x = 5\u2069 מתאימים אינסוף ערכי \u2066y\u2069, ולכן אינו פונקציה.']],
+    ['מציאת ייצוג אלגברי',
+      ['(1, 3)     ·     (3, 7)', 'מה הייצוג האלגברי של הישר העובר בשתי הנקודות?', '\u2066y = 2x + 1\u2069', '\u2066y = 2x + 3\u2069', '\u2066y = 0.5x + 2.5\u2069', 'שלב 1: \u2066m = (7 − 3) / (3 − 1) = 4 / 2 = 2\u2069. שלב 2: מציבים \u2066(1, 3)\u2069 בנוסחה \u2066b = y₁ − m · x₁\u2069 ומקבלים \u2066b = 3 − 2 · 1 = 1\u2069. לכן \u2066y = 2x + 1\u2069.'],
+      ['m = −2     ·     (2, 5)', 'מה משוואת הישר ששיפועו הנתון ועובר בנקודה?', '\u2066y = −2x + 9\u2069', '\u2066y = −2x + 5\u2069', '\u2066y = −2x − 9\u2069', 'מציבים \u2066m = −2\u2069 ואת הנקודה \u2066(2, 5)\u2069 בנוסחה \u2066b = y₁ − m · x₁\u2069: מקבלים \u2066b = 5 − (−2) · 2 = 5 + 4 = 9\u2069. לכן \u2066y = −2x + 9\u2069.']],
+    ['סימטריה והזזה אופקית בפרבולה',
+      ['f(x) = (x + 3)²', 'מהו קודקוד הפרבולה וכיצד היא מוזזת ביחס ל־x²?', 'קודקוד מינימלי ב־\u2066(−3, 0)\u2069 — הזזה 3 יחידות שמאלה', 'קודקוד מינימלי ב־\u2066(3, 0)\u2069 — הזזה 3 יחידות ימינה', 'קודקוד מינימלי ב־\u2066(0, 3)\u2069 — הזזה 3 יחידות למעלה', 'הריבוע \u2066(x + 3)²\u2069 מתאפס כאשר \u2066x + 3 = 0\u2069, כלומר ב־\u2066x = −3\u2069. שם מתקבל הערך המינימלי \u20660\u2069, ולכן הגרף מוזז 3 יחידות שמאלה ביחס ל־\u2066x²\u2069.'],
+      ['f(x) = x²', 'כמה ערכי x מחזירים y = 9 וכמה מחזירים y = 0 (הקודקוד)?', 'עבור \u2066y = 9\u2069 יש שניים (\u2066x = −3, x = 3\u2069); עבור \u2066y = 0\u2069 יש אחד (\u2066x = 0\u2069)', 'עבור \u2066y = 9\u2069 יש רק \u2066x = 3\u2069; עבור \u2066y = 0\u2069 יש אחד (\u2066x = 0\u2069)', 'עבור \u2066y = 9\u2069 וגם עבור \u2066y = 0\u2069 יש שני ערכי \u2066x\u2069', 'מעל המינימום מתקבלים זוגות סימטריים: \u2066(−3)² = 9\u2069 וגם \u20663² = 9\u2069. בנקודת הקיצון עצמה (\u2066y = 0\u2069) יש פתרון יחיד \u2066x = 0\u2069.']]
   ];
 
   let log = {}, temporary = false, stop, current, modal, body, title;
@@ -8127,19 +9467,27 @@ body:has(.modal-backdrop.open){overflow:hidden}
   function menu() {
     setTitle('תרגול ללא שמע');
     body.append(make('p', 'transfer-info', 'בחרו נושא. נסו להסביר את הדרך במילים שלכם לפני בדיקת התשובה. כעבור יממה תיפתח שאלה חדשה באותו נושא בדפדפן הזה.'));
-    const list = make('div', 'silent-list');
-    topics.forEach((t, i) => {
-      const id = i + 1;
-      const phase = stage(id, Date.now());
-      const row = button(id + ' · ' + t[0], () => question(id), 'choice-btn');
-      const saved = log[id];
-      const marker = ok => ok ? 'נכון' : 'כדאי לתרגל';
-      const tag = !saved ? 'התחלה' : phase === 'due' ? 'חזרה חדשה' :
-        phase === 'done' ? 'ראשונה · ' + marker(saved.first) + ' | חזרה · ' + marker(saved.later) : 'ראשונה · ' + marker(saved.first);
-      row.append(make('span', 'silent-tag ' + phase, tag));
-      list.append(row);
+    const groups = [
+      { title: 'ליבת חט״ב (כיתות ז׳–ט׳)', ids: [1, 2, 3, 4, 5, 8, 9, 10] },
+      { title: 'העשרה לתיכון', ids: [6, 7] }
+    ];
+    groups.forEach(group => {
+      body.append(make('div', 'transfer-group-head', group.title));
+      const list = make('div', 'silent-list');
+      group.ids.forEach(id => {
+        const t = topics[id - 1];
+        if (!t) return;
+        const phase = stage(id, Date.now());
+        const row = button(id + ' · ' + t[0], () => question(id), 'choice-btn');
+        const saved = log[id];
+        const marker = ok => ok ? 'נכון' : 'כדאי לתרגל';
+        const tag = !saved ? 'התחלה' : phase === 'due' ? 'חזרה חדשה' :
+          phase === 'done' ? 'ראשונה · ' + marker(saved.first) + ' | חזרה · ' + marker(saved.later) : 'ראשונה · ' + marker(saved.first);
+        row.append(make('span', 'silent-tag ' + phase, tag));
+        list.append(row);
+      });
+      body.append(list);
     });
-    body.append(list);
     const summary = make('p', 'transfer-info');
     summary.dataset.silentSummary = '';
     body.append(summary);
@@ -8282,7 +9630,10 @@ body:has(.modal-backdrop.open){overflow:hidden}
     sound:'M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2',
     headset:'M3 14v-2a9 9 0 1 1 18 0v2M3 14q0-2 2-2h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5q-2 0-2-2Zm18 0q0-2-2-2h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2q2 0 2-2Z',
     idea:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9.8 21h4.4',
-    lock:'M7 10V8a5 5 0 0 1 10 0v2M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM12 14v3'
+    lock:'M7 10V8a5 5 0 0 1 10 0v2M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM12 14v3',
+    board:'M3 4h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm9 12v4m-5 0h10',
+    eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+    eyeOff:'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C4 8.3 2 12 2 12s3.5 7 10 7a10.4 10.4 0 0 0 4.4-1'
   };
   function icon(name) {
     const fill = name === 'play' || name === 'pause' ? 'currentColor' : 'none';
@@ -8354,6 +9705,243 @@ body:has(.modal-backdrop.open){overflow:hidden}
   }
 
   let grid = true;
+  function initTeacherMode() {
+    const btnTeacher = $('btnTeacherMode');
+    const bar = $('teacherBar');
+    const voiceRow = $('teacherVoiceRow');
+    const btnReveal = $('btnTeacherReveal');
+    const btnExit = $('btnExitTeacher');
+    if (!btnTeacher || !bar) return;
+
+    let boardPresetActive = false;
+    let savedLessonId = 1;
+    let savedStepIdx = 0;
+
+    function clearPresetHighlights() {
+      bar.querySelectorAll('.teacher-preset-btn').forEach(function (b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    function setRevealUI(hidden) {
+      document.body.classList.toggle('teacher-hide-answers', !!hidden);
+      if (!btnReveal) return;
+      btnReveal.setAttribute('aria-pressed', String(!!hidden));
+      btnReveal.innerHTML = icon(hidden ? 'eyeOff' : 'eye') + '<span>' + (hidden ? 'חשיפת תשובות לכיתה' : 'הסתרת תשובות לכיתה') + '</span>';
+    }
+
+    function resetTeacherBoardLayers() {
+      const app = NS.CourseApp;
+      if (!app) return;
+      const cs = app.getState().step;
+      cs.playMode = 'continuous';
+      cs.layers.showSignZones = false;
+      cs.layers.showSteps = false;
+      cs.layers.showKeyPoints = false;
+      cs.keyPoints = null;
+      cs.predictionLocked = false;
+    }
+
+    function loadFourLinesVoice(voice, autoPlay) {
+      const app = NS.CourseApp;
+      if (!app) return;
+      const lines = {
+        pos: { fn: function (x) { return x + 1; }, color: '#a39aff', label: 'm > 0 · y = x + 1' },
+        neg: { fn: function (x) { return -x + 2; }, color: '#38bdf8', label: 'm < 0 · y = −x + 2' },
+        zero: { fn: function () { return 4; }, color: '#facc15', label: 'm = 0 · y = 4' }
+      };
+      const vLine = { x: 5, color: '#22c55e', label: 'x = 5 · אינו פונקציה' };
+
+      if (voice === 'vert') {
+        app.applyBoardPreset({
+          lessonId: 2,
+          stepIdx: 2,
+          verticalLineX: 5,
+          color: vLine.color,
+          label: vLine.label,
+          extraLines: [lines.pos, lines.neg, lines.zero]
+        });
+      } else {
+        const presetMap = {
+          pos: { presetId: 'linear_inc', params: { m: 1, b: 1 } },
+          neg: { presetId: 'linear_dec', params: { m: -1, b: 2 } },
+          zero: { presetId: 'constant', params: { c: 4 } }
+        };
+        const chosen = presetMap[voice] || presetMap.pos;
+        const others = Object.keys(lines).filter(function (k) { return k !== voice; }).map(function (k) { return lines[k]; });
+        app.applyBoardPreset({
+          lessonId: 2,
+          stepIdx: 2,
+          presetId: chosen.presetId,
+          params: chosen.params,
+          extraLines: others,
+          verticalLineX: undefined
+        });
+        app.getState().step.verticalLine = vLine;
+      }
+
+      resetTeacherBoardLayers();
+      $('stageEqA').innerHTML = 'רביעיית הקווים על הלוח';
+      $('stageEqB').style.display = 'block';
+      $('stageEqB').innerHTML =
+        '<span style="color:#a39aff">m &gt; 0</span> · ' +
+        '<span style="color:#38bdf8">m &lt; 0</span> · ' +
+        '<span style="color:#facc15">m = 0</span> · ' +
+        '<span style="color:#22c55e">x = 5 (<bdi dir="rtl">אינו פונקציה</bdi>)</span>';
+
+      if (voiceRow) {
+        voiceRow.querySelectorAll('.teacher-voice-btn').forEach(function (vb) {
+          const on = vb.dataset.voice === voice;
+          vb.classList.toggle('active', on);
+          vb.setAttribute('aria-pressed', String(on));
+        });
+      }
+      if (autoPlay) {
+        NS.audio.ensureContext();
+        if (voice === 'vert') {
+          NS.audio.playVerticalChord(5);
+        } else {
+          $('btnCoursePlay').click();
+        }
+      }
+    }
+
+    function applyBoard(boardId, triggerBtn) {
+      const app = NS.CourseApp;
+      if (!app) return;
+      if (!boardPresetActive) {
+        const stNow = app.getState();
+        savedLessonId = stNow.lessonId;
+        savedStepIdx = stNow.stepIdx;
+      }
+      clearPresetHighlights();
+      if (triggerBtn) {
+        triggerBtn.classList.add('active');
+        triggerBtn.setAttribute('aria-pressed', 'true');
+      }
+
+      if (boardId === 'four_lines') {
+        boardPresetActive = true;
+        if (voiceRow) voiceRow.hidden = false;
+        loadFourLinesVoice('pos', false);
+      } else if (boardId === 'three_forms') {
+        boardPresetActive = true;
+        if (voiceRow) voiceRow.hidden = true;
+        app.applyBoardPreset({
+          lessonId: 2,
+          stepIdx: 2,
+          presetId: 'linear_inc',
+          params: { m: 1, b: 2 },
+          extraLines: [
+            { fn: function (x) { return x; }, color: '#38bdf8', label: 'y = x (b = 0)', dashed: true },
+            { fn: function () { return 3; }, color: '#facc15', label: 'y = 3 (m = 0)' }
+          ],
+          pinnedPoints: [
+            { x: 0, y: 2, label: '(0, 2)', color: '#a39aff' },
+            { x: 0, y: 0, label: '(0, 0)', color: '#38bdf8' },
+            { x: 0, y: 3, label: '(0, 3)', color: '#facc15' }
+          ]
+        });
+        resetTeacherBoardLayers();
+        $('stageEqA').innerHTML = 'שלוש תבניות של ישר על הלוח';
+        $('stageEqB').style.display = 'block';
+        $('stageEqB').innerHTML =
+          '<span style="color:#a39aff">y = mx + b (b ≠ 0)</span> · ' +
+          '<span style="color:#38bdf8">y = mx</span> · ' +
+          '<span style="color:#facc15">y = b</span>';
+      } else if (boardId === 'symmetry') {
+        boardPresetActive = false;
+        if (voiceRow) voiceRow.hidden = true;
+        app.goToLessonStep(5, 0);
+      } else if (boardId === 'shift_left') {
+        boardPresetActive = false;
+        if (voiceRow) voiceRow.hidden = true;
+        app.goToLessonStep(5, 2);
+      }
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    function setTeacherMode(enabled) {
+      document.body.classList.toggle('teacher-mode', enabled);
+      btnTeacher.setAttribute('aria-pressed', String(enabled));
+      bar.hidden = !enabled;
+      if (enabled) {
+        const courseView = $('courseView');
+        if (courseView && !courseView.classList.contains('active')) {
+          $('btnCourseTab').click();
+        }
+      } else {
+        setRevealUI(false);
+        clearPresetHighlights();
+        if (voiceRow) voiceRow.hidden = true;
+        if (boardPresetActive && NS.CourseApp) {
+          boardPresetActive = false;
+          NS.CourseApp.goToLessonStep(savedLessonId, savedStepIdx);
+        }
+      }
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 30);
+    }
+
+    btnTeacher.addEventListener('click', function () {
+      setTeacherMode(!document.body.classList.contains('teacher-mode'));
+    });
+    if (btnExit) {
+      btnExit.addEventListener('click', function () {
+        setTeacherMode(false);
+        btnTeacher.focus();
+      });
+    }
+    if (btnReveal) {
+      btnReveal.addEventListener('click', function () {
+        setRevealUI(!document.body.classList.contains('teacher-hide-answers'));
+      });
+    }
+    bar.querySelectorAll('.teacher-preset-btn').forEach(function (pb) {
+      pb.addEventListener('click', function () {
+        applyBoard(pb.dataset.board, pb);
+      });
+    });
+    if (voiceRow) {
+      voiceRow.querySelectorAll('.teacher-voice-btn').forEach(function (vb) {
+        vb.addEventListener('click', function () {
+          loadFourLinesVoice(vb.dataset.voice, true);
+        });
+      });
+    }
+    // Clear preset highlight when teacher navigates normally via step pills or map
+    const stepPills = $('stepPills');
+    if (stepPills) {
+      stepPills.addEventListener('click', function (e) {
+        if (e.target.closest('.step-node')) {
+          boardPresetActive = false;
+          clearPresetHighlights();
+          if (voiceRow) voiceRow.hidden = true;
+        }
+      });
+    }
+    const mapGrid = $('mapUnitsGrid');
+    if (mapGrid) {
+      mapGrid.addEventListener('click', function (e) {
+        if (e.target.closest('.map-lesson-btn')) {
+          boardPresetActive = false;
+          clearPresetHighlights();
+          if (voiceRow) voiceRow.hidden = true;
+        }
+      });
+    }
+    ['btnPrevStep', 'btnNextStep'].forEach(function (navId) {
+      const navBtn = $(navId);
+      if (navBtn) {
+        navBtn.addEventListener('click', function () {
+          boardPresetActive = false;
+          clearPresetHighlights();
+          if (voiceRow) voiceRow.hidden = true;
+        });
+      }
+    });
+  }
+
   function init() {
     document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
     const screen=matchMedia('(max-width:710px)');
@@ -8415,6 +10003,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
       else if(document.body.classList.contains('graph-only'))$('btnGraphFocus').click();
     });
     updateVolume();
+    initTeacherMode();
   }
 
   function setTime(ratio) {
@@ -8473,6 +10062,12 @@ body:has(.modal-backdrop.open){overflow:hidden}
       layers: { showKeyPoints: true, showSteps: false, showSignZones: false, showTangent: false, showPianoAxis: false },
       activePianoY: null,
       pianoHits: [],
+      pinnedPoints: null,
+      verticalLine: null,
+      extraLines: null,
+      verticalTriggered: false,
+      hitPinnedSet: null,
+      symTimer: null,
       lastStepInt: -999,
       lastBeatInt: -999,
       missionDone: false,
@@ -8510,6 +10105,10 @@ body:has(.modal-backdrop.open){overflow:hidden}
   function stopAllAudio() {
     state.step.isPlaying = false;
     state.step.paused = false;
+    if (state.step.symTimer) {
+      clearTimeout(state.step.symTimer);
+      state.step.symTimer = null;
+    }
     if (NS.FreeLab) NS.FreeLab.stop();
     audio.stopAll();
     const stage = $('courseStage');
@@ -8620,11 +10219,12 @@ body:has(.modal-backdrop.open){overflow:hidden}
     const tune=st.type==='tune';
     const playing = id => cs.isPlaying && cs.playWhich===id;
     const main=$('btnCoursePlay');
-    main.disabled=cs.predictionLocked;
-    $('btnCourseReset').disabled=cs.predictionLocked;
+    const buildWait=!state.warmupActive && st.type==='build_linear' && !cs.fnA && !cs.verticalLine;
+    main.disabled=cs.predictionLocked || buildWait;
+    $('btnCourseReset').disabled=cs.predictionLocked || buildWait;
     $('courseStage').classList.toggle('locked',!!cs.predictionLocked);
     $('focusHint').hidden=!cs.predictionLocked;
-    const action=cs.predictionLocked?'בחרו תחזית כדי להאזין':tune?'האזנה ליעד':duet?'האזנה לדואט':pair?'האזנה לקטע A':'ניגון';
+    const action=cs.predictionLocked?'בחרו תחזית כדי להאזין':buildWait?'בנו את הישר כדי להאזין':tune?'האזנה ליעד':duet?'האזנה לדואט':pair?'האזנה לקטע A':'ניגון';
     const on=playing(duet?'duet':'A');
     Studio.label(main,on?'pause':'play',on?'השהיה':action,pair?'A':tune?'יעד':'');
     const other=playing(tune?'yours':'B');
@@ -8635,11 +10235,59 @@ body:has(.modal-backdrop.open){overflow:hidden}
     $('btnGraphGrid').hidden=(state.warmupActive||['quiz','sketch_quiz','pairs','final_exam'].includes(st.type))&&!cs.revealed;
   }
 
+  function computeTrackStats(track) {
+    const lessons = track
+      ? NS.COURSE_LESSONS.filter(function (l) { return l.track === track; })
+      : NS.COURSE_LESSONS;
+    let totalSteps = 0;
+    let doneSteps = 0;
+    let doneLessons = 0;
+    lessons.forEach(function (les) {
+      totalSteps += les.steps.length;
+      if (state.completedLessons[les.id]) doneLessons++;
+      for (let i = 0; i < les.steps.length; i++) {
+        if (state.completedSteps[les.id + ':' + i]) doneSteps++;
+      }
+    });
+    const pct = totalSteps ? Math.min(100, Math.round((doneSteps / totalSteps) * 100)) : 0;
+    return {
+      doneSteps: doneSteps,
+      totalSteps: totalSteps,
+      doneLessons: doneLessons,
+      totalLessons: lessons.length,
+      pct: pct
+    };
+  }
+
+  function maybeAppendCoreCompleteBanner(review) {
+    if (!review || state.lessonId !== 5) return;
+    const lesson = getCurrentLesson();
+    if (state.stepIdx !== lesson.steps.length - 1) return;
+    if (review.querySelector('.core-complete-banner')) return;
+    const core = computeTrackStats('core');
+    if (core.doneLessons < core.totalLessons) return;
+    const banner = document.createElement('div');
+    banner.className = 'core-complete-banner';
+    const text = document.createElement('div');
+    text.innerHTML = '<strong>כל הכבוד!</strong> השלמתם את כל מסלול חט״ב (שיעורים 1–5).';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-primary';
+    btn.textContent = 'המשיכו להעשרה לתיכון (שיעור 6) ←';
+    btn.addEventListener('click', function () { enterLesson(6); });
+    banner.appendChild(text);
+    banner.appendChild(btn);
+    review.prepend(banner);
+    review.hidden = false;
+  }
+
   function updateHeaderProgress() {
-    const pct = Math.min(100, Math.round((Object.keys(state.completedSteps).length / Math.max(1, NS.getTotalSteps())) * 100));
+    const lesson = getCurrentLesson();
+    const isCore = lesson.track === 'core';
+    const stats = isCore ? computeTrackStats('core') : computeTrackStats(null);
     $('headerLessonProgress').textContent = 'שיעור ' + state.lessonId + ' מתוך ' + NS.COURSE_LESSONS.length;
-    $('headerStepProgress').textContent = pct + '% מהקורס הושלמו';
-    $('headerProgressBar').style.width = pct + '%';
+    $('headerStepProgress').textContent = (isCore ? 'מסלול חט״ב: ' : 'כל הקורס: ') + stats.pct + '%';
+    $('headerProgressBar').style.width = stats.pct + '%';
   }
 
   function renderStepPills() {
@@ -8713,6 +10361,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
       nextBtn.textContent = state.stepIdx === lesson.steps.length - 1 ? 'לשיעור ' + (state.lessonId + 1) + ' ←' : 'המשך לשלב הבא ←';
     }
     NS.Storage.saveProgress(state);
+    maybeAppendCoreCompleteBanner(review);
     updateHeaderProgress();
     renderStepPills();
   }
@@ -8759,22 +10408,35 @@ body:has(.modal-backdrop.open){overflow:hidden}
   }
 
   function updateReadout(x) {
-    const fn = getReadoutFn();
+    const cs = state.step;
     $('cTelX').textContent = NS.formatSignedLTR(x, 2);
+    if (cs.verticalLine && !cs.fnA) {
+      if (Math.abs(x - cs.verticalLine.x) <= 0.18) {
+        $('cTelYWrap').innerHTML = 'ערך <bdi dir="ltr">y</bdi>: <strong id="cTelY">אינסוף ערכים</strong>';
+        $('cTelNote').textContent = 'אקורד (אינו פונקציה)';
+        $('cTelSlope').textContent = 'לא מוגדר';
+      } else {
+        $('cTelYWrap').innerHTML = 'ערך <bdi dir="ltr">y</bdi>: <strong id="cTelY">אין ערך</strong>';
+        $('cTelNote').textContent = 'אינו פונקציה';
+        $('cTelSlope').textContent = '—';
+      }
+      return;
+    }
+    const fn = getReadoutFn();
     if (!fn) {
-      $('cTelY').textContent = '—';
+      $('cTelYWrap').innerHTML = '<bdi dir="ltr">y = <strong id="cTelY">—</strong></bdi>';
       $('cTelNote').textContent = '—';
       $('cTelSlope').textContent = '—';
       return;
     }
     const y = fn(x);
     if (!NS.isFiniteReal(y)) {
-      $('cTelY').textContent = 'לא מוגדר';
+      $('cTelYWrap').innerHTML = 'ערך <bdi dir="ltr">y</bdi>: <strong id="cTelY">לא מוגדר</strong>';
       $('cTelNote').textContent = 'שקט';
       $('cTelSlope').textContent = '—';
       return;
     }
-    $('cTelY').textContent = NS.formatSignedLTR(y, 2);
+    $('cTelYWrap').innerHTML = '<bdi dir="ltr">y = <strong id="cTelY">' + NS.formatSignedLTR(y, 2) + '</strong></bdi>';
     $('cTelNote').textContent = NS.viewportGainFactor(y) > 0 ? NS.yToNoteInfo(y, state.step.scaleMode).hebrew : 'מוגדר, מחוץ לטווח השמע';
     const dInfo = NS.analyzeDerivative(fn, x);
     if (fn === state.step.fnA && getCurrentStep().presetId === 'wiggle' && x === 0) $('cTelSlope').textContent = 'אין נגזרת באפס';
@@ -8795,7 +10457,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
       if (cs.visited.size < st.items.length) return false;
     }
     if (st.predict) return false;
-    if (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'tune' || st.type === 'final_exam') {
+    if (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'tune' || st.type === 'build_linear' || st.type === 'final_exam') {
       return false;
     }
     if (st.missionText && !cs.missionDone) return false;
@@ -8888,7 +10550,9 @@ body:has(.modal-backdrop.open){overflow:hidden}
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       answered: false, revealed: false, missionDone: false, userSketch: [],
-      activePianoY: null, pianoHits: [], keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
+      activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
+      verticalTriggered: false, hitPinnedSet: null, symTimer: null,
+      keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       predictionLocked: false, predictionRevealed: false, scaffoldsFaded: false, fadedLayerBackup: null,
       hintCountedThisStep: false, onSample: null, onAudioObserved: null, onAudioCompleted: null, warmupDuet: false
     });
@@ -8980,7 +10644,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
 
     const hint = $('canvasDragHint');
     if (hint) {
-      const isBlindStep = (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'final_exam');
+      const isBlindStep = (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'final_exam' || st.type === 'build_linear');
       hint.classList.toggle('hidden', isBlindStep);
     }
 
@@ -8997,7 +10661,9 @@ body:has(.modal-backdrop.open){overflow:hidden}
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
       answered: false, revealed: false, missionDone: false, userSketch: [],
-      activePianoY: null, pianoHits: [], keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
+      activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
+      verticalTriggered: false, hitPinnedSet: null, symTimer: null,
+      keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
       scaleMode: cfg.scaleMode || 'continuous',
       playMode: cfg.playMode || 'continuous',
       layers: fadedLayers,
@@ -9064,6 +10730,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
       review.appendChild(NS.UI.createExitTicket(lesson, state.exitTickets && state.exitTickets[lesson.id], function (data) {
         return saveExitTicket(lesson.id, data);
       }));
+      maybeAppendCoreCompleteBanner(review);
     }
 
     $('btnPrevStep').disabled = (state.lessonId === 1 && state.stepIdx === 0);
@@ -9088,15 +10755,64 @@ body:has(.modal-backdrop.open){overflow:hidden}
     $('btnOpenMap').focus();
   }
 
-  function openMapModal() {
+  let mapFilter = 'all';
+
+  function renderMapContent(focusFilterId) {
     const grid = $('mapUnitsGrid');
     grid.innerHTML = '';
+
+    const coreStats = computeTrackStats('core');
+    const toolbar = document.createElement('div');
+    toolbar.className = 'map-filter-bar';
+
+    const tabsWrap = document.createElement('div');
+    tabsWrap.className = 'map-filter-tabs';
+    const filters = [
+      { id: 'all', label: 'הכל' },
+      { id: 'core', label: 'מסלול חט״ב (1–5)' },
+      { id: 'enrichment', label: 'העשרה לתיכון (6–8)' }
+    ];
+    let btnToFocus = null;
+    filters.forEach(function (f) {
+      const tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'map-filter-btn' + (mapFilter === f.id ? ' active' : '');
+      tb.setAttribute('aria-pressed', String(mapFilter === f.id));
+      tb.textContent = f.label;
+      tb.addEventListener('click', function () {
+        mapFilter = f.id;
+        renderMapContent(f.id);
+      });
+      if (focusFilterId === f.id) btnToFocus = tb;
+      tabsWrap.appendChild(tb);
+    });
+
+    const pill = document.createElement('span');
+    pill.className = 'badge badge-core-pct';
+    pill.textContent = 'מסלול חט״ב: ' + coreStats.pct + '% (' + coreStats.doneLessons + '/' + coreStats.totalLessons + ')';
+
+    toolbar.appendChild(tabsWrap);
+    toolbar.appendChild(pill);
+    grid.appendChild(toolbar);
+    if (btnToFocus) btnToFocus.focus();
+
     NS.COURSE_UNITS.forEach(function (unit) {
+      const unitLessons = NS.COURSE_LESSONS.filter(function (l) {
+        if (l.unitId !== unit.id) return false;
+        if (mapFilter === 'core') return l.track === 'core';
+        if (mapFilter === 'enrichment') return l.track === 'enrichment';
+        return true;
+      });
+      if (!unitLessons.length) return;
+
       const box = document.createElement('div');
       box.className = 'unit-box';
       box.innerHTML = '<div class="unit-head"><span style="color:' + unit.color + '">' + unit.title + '</span><span class="badge">' + unit.grade + '</span></div>';
-      NS.COURSE_LESSONS.filter(function (l) { return l.unitId === unit.id; }).forEach(function (les) {
+      unitLessons.forEach(function (les) {
         const done = !!state.completedLessons[les.id];
+        const trackBadge = les.track === 'enrichment'
+          ? '<span class="badge badge-enrich">העשרה</span>'
+          : '<span class="badge badge-core">ליבה</span>';
         const btn = document.createElement('button');
         btn.className = 'map-lesson-btn' + (les.id === state.lessonId ? ' current' : '') + (done ? ' completed' : '');
         btn.innerHTML =
@@ -9104,7 +10820,8 @@ body:has(.modal-backdrop.open){overflow:hidden}
           '<span class="map-lesson-status">' + (done ? '✓' : les.id) + '</span>' +
           '<div><div style="font-size:0.86rem;font-weight:700">' + les.title + '</div>' +
           '<div style="font-size:0.74rem;color:var(--text-muted)">' + les.subtitle + '</div></div></div>' +
-          '<span class="badge ltr-math" style="flex-shrink:0">' + les.badge + '</span>';
+          '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' + trackBadge +
+          '<span class="badge ltr-math">' + les.badge + '</span></div>';
         btn.addEventListener('click', function () {
           closeMap();
           state.view = 'course';
@@ -9115,10 +10832,62 @@ body:has(.modal-backdrop.open){overflow:hidden}
       });
       grid.appendChild(box);
     });
+  }
+
+  function openMapModal() {
+    renderMapContent();
     stopAllAudio();
     $('mapModal').classList.add('open');
     document.querySelectorAll('body > main, .app-header').forEach(el=>el.inert=true);
     $('btnCloseMap').focus();
+  }
+
+  function applyBoardPreset(preset) {
+    if (!preset) return;
+    stopAllAudio();
+    state.view = 'course';
+    syncViewPanels();
+    if (typeof preset.lessonId === 'number') {
+      goToLessonStep(preset.lessonId, typeof preset.stepIdx === 'number' ? preset.stepIdx : 0);
+    }
+    const cs = state.step;
+    Object.assign(cs, {
+      pinnedPoints: null,
+      verticalLine: null,
+      extraLines: null,
+      verticalTriggered: false,
+      hitPinnedSet: new Set(),
+      symTimer: null,
+      activePianoY: null,
+      pianoHits: [],
+      keyPoints: null,
+      fnB: null,
+      intersections: [],
+      currentX: X_MIN,
+      displayX: X_MIN,
+      traced: false
+    });
+    if (typeof preset.verticalLineX === 'number') {
+      cs.presetId = 'vertical';
+      cs.params = { x: preset.verticalLineX };
+      cs.fnA = null;
+      cs.verticalLine = {
+        x: preset.verticalLineX,
+        color: preset.color || '#22c55e',
+        label: preset.label || ('x = ' + NS.formatSignedLTR(preset.verticalLineX, 0) + ' · אינו פונקציה')
+      };
+      $('stageEqA').innerHTML = '<bdi dir="ltr">x = ' + NS.formatSignedLTR(preset.verticalLineX, 0) + '</bdi> · אינו פונקציה';
+    } else if (preset.presetId) {
+      cs.presetId = preset.presetId;
+      cs.params = Object.assign({}, preset.params || {});
+      cs.fnA = NS.makePresetFn(cs.presetId, cs.params);
+      cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
+      $('stageEqA').innerHTML = NS.formatPresetEquationHTML(cs.presetId, cs.params, 'f');
+    }
+    if (Array.isArray(preset.pinnedPoints)) cs.pinnedPoints = preset.pinnedPoints.slice();
+    if (Array.isArray(preset.extraLines)) cs.extraLines = preset.extraLines.slice();
+    updateReadout(X_MIN);
+    syncPlayLabels();
   }
 
   function startCoursePlay(which) {
@@ -9137,7 +10906,7 @@ body:has(.modal-backdrop.open){overflow:hidden}
     const resume=state.step.paused && state.step.playWhich===which;
     if(state.step.onAudioObserved)state.step.onAudioObserved();
     stopAllAudio();
-    if(!resume) Object.assign(state.step,{currentX:X_MIN,displayX:X_MIN});
+    if(!resume) Object.assign(state.step,{currentX:X_MIN,displayX:X_MIN,verticalTriggered:false,hitPinnedSet:new Set()});
     Object.assign(state.step, { playWhich: which, lastStepInt: -999, lastBeatInt: -999, isPlaying: true });
     const stage = $('courseStage');
     if (stage) stage.classList.add('is-playing');
@@ -9177,7 +10946,16 @@ body:has(.modal-backdrop.open){overflow:hidden}
         if (beatInt !== cs.lastBeatInt) { cs.lastBeatInt = beatInt; audio.playBeatPulse(beatInt); }
 
         const isDuetPlay = cs.playWhich === 'duet' || (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && st.duetQuiz) || (state.warmupActive && cs.warmupDuet)) && cs.playWhich === 'A');
-        if (isDuetPlay) {
+        if (cs.verticalLine && !cs.fnA) {
+          cs.displayX = cs.currentX;
+          audio.updateVoice(0, { active: false });
+          audio.updateVoice(1, { active: false });
+          if (prevX < cs.verticalLine.x && cs.currentX >= cs.verticalLine.x) {
+            audio.playVerticalChord(cs.verticalLine.x);
+            courseRenderer.addRipple(cs.verticalLine.x, 0, cs.verticalLine.color || '#22c55e');
+            cs.verticalTriggered = true;
+          }
+        } else if (isDuetPlay) {
           const yA = cs.fnA ? cs.fnA(cs.currentX) : NaN;
           const fnB = st.type === 'tune' ? cs.yourFn : cs.fnB;
           const yB = fnB ? fnB(cs.currentX) : NaN;
@@ -9235,6 +11013,20 @@ body:has(.modal-backdrop.open){overflow:hidden}
                 }
               }
             }
+            if (Array.isArray(cs.pinnedPoints) && cs.pinnedPoints.length && cs.playWhich === 'A') {
+              if (!cs.hitPinnedSet) cs.hitPinnedSet = new Set();
+              for (let i = 0; i < cs.pinnedPoints.length; i++) {
+                if (cs.hitPinnedSet.has(i)) continue;
+                const pt = cs.pinnedPoints[i];
+                if (pt && prevX < pt.x && cs.currentX >= pt.x && Math.abs(cs.fnA(pt.x) - pt.y) < 0.1) {
+                  cs.hitPinnedSet.add(i);
+                  if (NS.viewportGainFactor(pt.y) > 0) {
+                    audio.playEarcon('intersection', pt.x);
+                    courseRenderer.addRipple(pt.x, pt.y, pt.color || '#facc15');
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -9260,6 +11052,10 @@ body:has(.modal-backdrop.open){overflow:hidden}
         fnB: (!state.warmupActive && st.type === 'tune') ? cs.yourFn : ((cs.revealed || !isBlind) ? cs.fnB : null),
         keyPoints: isBlind ? null : cs.keyPoints,
         intersections: isBlind || (st.predict && !cs.predictionRevealed) ? null : cs.intersections,
+        pinnedPoints: isBlind ? null : cs.pinnedPoints,
+        verticalLine: isBlind ? null : cs.verticalLine,
+        extraLines: isBlind ? null : cs.extraLines,
+        overlayKey: [state.lessonId, state.stepIdx, cs.galleryIdx, cs.revealed ? 1 : 0, cs.verticalLine ? cs.verticalLine.x : '', cs.pinnedPoints ? cs.pinnedPoints.length : 0, cs.extraLines ? cs.extraLines.length : 0].join('|'),
         currentX: cs.currentX,
         displayX: cs.displayX,
         stepSnap: cs.playMode === 'steps',
@@ -9314,7 +11110,15 @@ body:has(.modal-backdrop.open){overflow:hidden}
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
         const isDuetScrub = (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
-        if (isDuetScrub) {
+        if (cs.verticalLine && !cs.fnA) {
+          audio.updateVoice(0, { active: false });
+          audio.updateVoice(1, { active: false });
+          if (Math.abs(x - cs.verticalLine.x) <= 0.25) {
+            audio.playVerticalChord(cs.verticalLine.x);
+            courseRenderer.addRipple(cs.verticalLine.x, 0, cs.verticalLine.color || '#22c55e');
+            cs.verticalTriggered = true;
+          }
+        } else if (isDuetScrub) {
           const fnB = (!state.warmupActive && st.type === 'tune') ? cs.yourFn : cs.fnB;
           const yA = cs.fnA ? cs.fnA(x) : NaN;
           const yB = fnB ? fnB(x) : NaN;
@@ -9341,7 +11145,15 @@ body:has(.modal-backdrop.open){overflow:hidden}
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
         const isDuetScrub = (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
-        if (isDuetScrub) {
+        if (cs.verticalLine && !cs.fnA) {
+          audio.updateVoice(0, { active: false });
+          audio.updateVoice(1, { active: false });
+          if ((prevX < cs.verticalLine.x && x >= cs.verticalLine.x) || (prevX > cs.verticalLine.x && x <= cs.verticalLine.x)) {
+            audio.playVerticalChord(cs.verticalLine.x);
+            courseRenderer.addRipple(cs.verticalLine.x, 0, cs.verticalLine.color || '#22c55e');
+            cs.verticalTriggered = true;
+          }
+        } else if (isDuetScrub) {
           const fnB = (!state.warmupActive && st.type === 'tune') ? cs.yourFn : cs.fnB;
           const yA = cs.fnA ? cs.fnA(x) : NaN;
           const yB = fnB ? fnB(x) : NaN;
@@ -9441,6 +11253,8 @@ body:has(.modal-backdrop.open){overflow:hidden}
     $('btnCourseReset').addEventListener('click', function () {
       stopAllAudio();
       state.step.currentX = X_MIN; state.step.displayX = X_MIN; state.step.traced = false;
+      state.step.verticalTriggered = false;
+      state.step.hitPinnedSet = new Set();
       updateReadout(X_MIN);
     });
     $('btnCourseClearSketch').addEventListener('click', function () { state.step.userSketch = []; });
@@ -9531,13 +11345,22 @@ body:has(.modal-backdrop.open){overflow:hidden}
         hideDragHint();
         audio.ensureContext();
         stopAllAudio();
+        const prevKeyX = cs.currentX;
         const stepSize = cs.playMode === 'steps' ? 1 : 0.5;
         const nextX = NS.clamp(Math.round((cs.currentX + dir * stepSize) * 100) / 100, X_MIN, X_MAX);
         cs.currentX = nextX;
         cs.displayX = nextX;
         cs.traced = true;
         const isDuet = (!state.warmupActive && st.type === 'duet_listen') || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
-        if (isDuet) {
+        if (cs.verticalLine && !cs.fnA) {
+          if ((prevKeyX < cs.verticalLine.x && nextX >= cs.verticalLine.x) ||
+              (prevKeyX > cs.verticalLine.x && nextX <= cs.verticalLine.x) ||
+              Math.abs(nextX - cs.verticalLine.x) <= 0.1) {
+            audio.playVerticalChord(cs.verticalLine.x);
+            courseRenderer.addRipple(cs.verticalLine.x, 0, cs.verticalLine.color || '#22c55e');
+            cs.verticalTriggered = true;
+          }
+        } else if (isDuet) {
           const yA = cs.fnA ? cs.fnA(nextX) : NaN;
           const fnB = (!state.warmupActive && st.type === 'tune') ? cs.yourFn : cs.fnB;
           const yB = fnB ? fnB(nextX) : NaN;
@@ -9575,6 +11398,14 @@ body:has(.modal-backdrop.open){overflow:hidden}
     else goToLessonStep(state.lessonId, state.stepIdx);
     requestAnimationFrame(tick);
   }
+
+  NS.CourseApp = {
+    applyBoardPreset: applyBoardPreset,
+    goToLessonStep: goToLessonStep,
+    enterLesson: enterLesson,
+    computeTrackStats: computeTrackStats,
+    getState: function () { return state; }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

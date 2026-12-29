@@ -25,7 +25,10 @@
     sound:'M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2',
     headset:'M3 14v-2a9 9 0 1 1 18 0v2M3 14q0-2 2-2h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5q-2 0-2-2Zm18 0q0-2-2-2h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2q2 0 2-2Z',
     idea:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9.8 21h4.4',
-    lock:'M7 10V8a5 5 0 0 1 10 0v2M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM12 14v3'
+    lock:'M7 10V8a5 5 0 0 1 10 0v2M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM12 14v3',
+    board:'M3 4h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm9 12v4m-5 0h10',
+    eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+    eyeOff:'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C4 8.3 2 12 2 12s3.5 7 10 7a10.4 10.4 0 0 0 4.4-1'
   };
   function icon(name) {
     const fill = name === 'play' || name === 'pause' ? 'currentColor' : 'none';
@@ -97,6 +100,243 @@
   }
 
   let grid = true;
+  function initTeacherMode() {
+    const btnTeacher = $('btnTeacherMode');
+    const bar = $('teacherBar');
+    const voiceRow = $('teacherVoiceRow');
+    const btnReveal = $('btnTeacherReveal');
+    const btnExit = $('btnExitTeacher');
+    if (!btnTeacher || !bar) return;
+
+    let boardPresetActive = false;
+    let savedLessonId = 1;
+    let savedStepIdx = 0;
+
+    function clearPresetHighlights() {
+      bar.querySelectorAll('.teacher-preset-btn').forEach(function (b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    function setRevealUI(hidden) {
+      document.body.classList.toggle('teacher-hide-answers', !!hidden);
+      if (!btnReveal) return;
+      btnReveal.setAttribute('aria-pressed', String(!!hidden));
+      btnReveal.innerHTML = icon(hidden ? 'eyeOff' : 'eye') + '<span>' + (hidden ? 'חשיפת תשובות לכיתה' : 'הסתרת תשובות לכיתה') + '</span>';
+    }
+
+    function resetTeacherBoardLayers() {
+      const app = NS.CourseApp;
+      if (!app) return;
+      const cs = app.getState().step;
+      cs.playMode = 'continuous';
+      cs.layers.showSignZones = false;
+      cs.layers.showSteps = false;
+      cs.layers.showKeyPoints = false;
+      cs.keyPoints = null;
+      cs.predictionLocked = false;
+    }
+
+    function loadFourLinesVoice(voice, autoPlay) {
+      const app = NS.CourseApp;
+      if (!app) return;
+      const lines = {
+        pos: { fn: function (x) { return x + 1; }, color: '#a39aff', label: 'm > 0 · y = x + 1' },
+        neg: { fn: function (x) { return -x + 2; }, color: '#38bdf8', label: 'm < 0 · y = −x + 2' },
+        zero: { fn: function () { return 4; }, color: '#facc15', label: 'm = 0 · y = 4' }
+      };
+      const vLine = { x: 5, color: '#22c55e', label: 'x = 5 · אינו פונקציה' };
+
+      if (voice === 'vert') {
+        app.applyBoardPreset({
+          lessonId: 2,
+          stepIdx: 2,
+          verticalLineX: 5,
+          color: vLine.color,
+          label: vLine.label,
+          extraLines: [lines.pos, lines.neg, lines.zero]
+        });
+      } else {
+        const presetMap = {
+          pos: { presetId: 'linear_inc', params: { m: 1, b: 1 } },
+          neg: { presetId: 'linear_dec', params: { m: -1, b: 2 } },
+          zero: { presetId: 'constant', params: { c: 4 } }
+        };
+        const chosen = presetMap[voice] || presetMap.pos;
+        const others = Object.keys(lines).filter(function (k) { return k !== voice; }).map(function (k) { return lines[k]; });
+        app.applyBoardPreset({
+          lessonId: 2,
+          stepIdx: 2,
+          presetId: chosen.presetId,
+          params: chosen.params,
+          extraLines: others,
+          verticalLineX: undefined
+        });
+        app.getState().step.verticalLine = vLine;
+      }
+
+      resetTeacherBoardLayers();
+      $('stageEqA').innerHTML = 'רביעיית הקווים על הלוח';
+      $('stageEqB').style.display = 'block';
+      $('stageEqB').innerHTML =
+        '<span style="color:#a39aff">m &gt; 0</span> · ' +
+        '<span style="color:#38bdf8">m &lt; 0</span> · ' +
+        '<span style="color:#facc15">m = 0</span> · ' +
+        '<span style="color:#22c55e">x = 5 (<bdi dir="rtl">אינו פונקציה</bdi>)</span>';
+
+      if (voiceRow) {
+        voiceRow.querySelectorAll('.teacher-voice-btn').forEach(function (vb) {
+          const on = vb.dataset.voice === voice;
+          vb.classList.toggle('active', on);
+          vb.setAttribute('aria-pressed', String(on));
+        });
+      }
+      if (autoPlay) {
+        NS.audio.ensureContext();
+        if (voice === 'vert') {
+          NS.audio.playVerticalChord(5);
+        } else {
+          $('btnCoursePlay').click();
+        }
+      }
+    }
+
+    function applyBoard(boardId, triggerBtn) {
+      const app = NS.CourseApp;
+      if (!app) return;
+      if (!boardPresetActive) {
+        const stNow = app.getState();
+        savedLessonId = stNow.lessonId;
+        savedStepIdx = stNow.stepIdx;
+      }
+      clearPresetHighlights();
+      if (triggerBtn) {
+        triggerBtn.classList.add('active');
+        triggerBtn.setAttribute('aria-pressed', 'true');
+      }
+
+      if (boardId === 'four_lines') {
+        boardPresetActive = true;
+        if (voiceRow) voiceRow.hidden = false;
+        loadFourLinesVoice('pos', false);
+      } else if (boardId === 'three_forms') {
+        boardPresetActive = true;
+        if (voiceRow) voiceRow.hidden = true;
+        app.applyBoardPreset({
+          lessonId: 2,
+          stepIdx: 2,
+          presetId: 'linear_inc',
+          params: { m: 1, b: 2 },
+          extraLines: [
+            { fn: function (x) { return x; }, color: '#38bdf8', label: 'y = x (b = 0)', dashed: true },
+            { fn: function () { return 3; }, color: '#facc15', label: 'y = 3 (m = 0)' }
+          ],
+          pinnedPoints: [
+            { x: 0, y: 2, label: '(0, 2)', color: '#a39aff' },
+            { x: 0, y: 0, label: '(0, 0)', color: '#38bdf8' },
+            { x: 0, y: 3, label: '(0, 3)', color: '#facc15' }
+          ]
+        });
+        resetTeacherBoardLayers();
+        $('stageEqA').innerHTML = 'שלוש תבניות של ישר על הלוח';
+        $('stageEqB').style.display = 'block';
+        $('stageEqB').innerHTML =
+          '<span style="color:#a39aff">y = mx + b (b ≠ 0)</span> · ' +
+          '<span style="color:#38bdf8">y = mx</span> · ' +
+          '<span style="color:#facc15">y = b</span>';
+      } else if (boardId === 'symmetry') {
+        boardPresetActive = false;
+        if (voiceRow) voiceRow.hidden = true;
+        app.goToLessonStep(5, 0);
+      } else if (boardId === 'shift_left') {
+        boardPresetActive = false;
+        if (voiceRow) voiceRow.hidden = true;
+        app.goToLessonStep(5, 2);
+      }
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    function setTeacherMode(enabled) {
+      document.body.classList.toggle('teacher-mode', enabled);
+      btnTeacher.setAttribute('aria-pressed', String(enabled));
+      bar.hidden = !enabled;
+      if (enabled) {
+        const courseView = $('courseView');
+        if (courseView && !courseView.classList.contains('active')) {
+          $('btnCourseTab').click();
+        }
+      } else {
+        setRevealUI(false);
+        clearPresetHighlights();
+        if (voiceRow) voiceRow.hidden = true;
+        if (boardPresetActive && NS.CourseApp) {
+          boardPresetActive = false;
+          NS.CourseApp.goToLessonStep(savedLessonId, savedStepIdx);
+        }
+      }
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 30);
+    }
+
+    btnTeacher.addEventListener('click', function () {
+      setTeacherMode(!document.body.classList.contains('teacher-mode'));
+    });
+    if (btnExit) {
+      btnExit.addEventListener('click', function () {
+        setTeacherMode(false);
+        btnTeacher.focus();
+      });
+    }
+    if (btnReveal) {
+      btnReveal.addEventListener('click', function () {
+        setRevealUI(!document.body.classList.contains('teacher-hide-answers'));
+      });
+    }
+    bar.querySelectorAll('.teacher-preset-btn').forEach(function (pb) {
+      pb.addEventListener('click', function () {
+        applyBoard(pb.dataset.board, pb);
+      });
+    });
+    if (voiceRow) {
+      voiceRow.querySelectorAll('.teacher-voice-btn').forEach(function (vb) {
+        vb.addEventListener('click', function () {
+          loadFourLinesVoice(vb.dataset.voice, true);
+        });
+      });
+    }
+    // Clear preset highlight when teacher navigates normally via step pills or map
+    const stepPills = $('stepPills');
+    if (stepPills) {
+      stepPills.addEventListener('click', function (e) {
+        if (e.target.closest('.step-node')) {
+          boardPresetActive = false;
+          clearPresetHighlights();
+          if (voiceRow) voiceRow.hidden = true;
+        }
+      });
+    }
+    const mapGrid = $('mapUnitsGrid');
+    if (mapGrid) {
+      mapGrid.addEventListener('click', function (e) {
+        if (e.target.closest('.map-lesson-btn')) {
+          boardPresetActive = false;
+          clearPresetHighlights();
+          if (voiceRow) voiceRow.hidden = true;
+        }
+      });
+    }
+    ['btnPrevStep', 'btnNextStep'].forEach(function (navId) {
+      const navBtn = $(navId);
+      if (navBtn) {
+        navBtn.addEventListener('click', function () {
+          boardPresetActive = false;
+          clearPresetHighlights();
+          if (voiceRow) voiceRow.hidden = true;
+        });
+      }
+    });
+  }
+
   function init() {
     document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
     const screen=matchMedia('(max-width:710px)');
@@ -158,6 +398,7 @@
       else if(document.body.classList.contains('graph-only'))$('btnGraphFocus').click();
     });
     updateVolume();
+    initTeacherMode();
   }
 
   function setTime(ratio) {

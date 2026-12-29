@@ -83,6 +83,7 @@
     this.secondaryTimbre = 'strings';
     this.lastEarconTimes = {};
     this.summaryTimers = [];
+    this._activeChords = [];
     this.initialized = false;
   }
 
@@ -451,6 +452,86 @@
     }
   };
 
+  /**
+   * Brief (0.42s) dissonant 5-voice cluster at y = -4, -2, 0, 2, 4 panned to x.
+   * Acoustically illustrates why a vertical line x = c violates the function definition.
+   */
+  AudioEngine.prototype.playVerticalChord = function (x) {
+    if (this.muted || this.volume <= 0 || !this.ensureContext() || !this.ctx || !this.masterGain) return;
+    const self = this;
+    const now = this.ctx.currentTime;
+    const duration = 0.42;
+    const ys = [-4, -2, 0, 2, 4];
+    const filter = this.ctx.createBiquadFilter();
+    const chordGain = this.ctx.createGain();
+    const panner = typeof this.ctx.createStereoPanner === 'function' ? this.ctx.createStereoPanner() : null;
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1650, now);
+    filter.Q.setValueAtTime(1.1, now);
+
+    // Smooth click-free attack/release envelope
+    chordGain.gain.setValueAtTime(0.0001, now);
+    chordGain.gain.linearRampToValueAtTime(0.28, now + 0.02);
+    chordGain.gain.exponentialRampToValueAtTime(0.16, now + 0.16);
+    chordGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    filter.connect(chordGain);
+    if (panner) {
+      panner.pan.setValueAtTime(NS.clamp((NS.isFiniteReal(x) ? x : 0) / 6, -0.82, 0.82), now);
+      chordGain.connect(panner);
+      panner.connect(this.masterGain);
+    } else {
+      chordGain.connect(this.masterGain);
+    }
+
+    const oscs = [];
+    for (let i = 0; i < ys.length; i++) {
+      const osc = this.ctx.createOscillator();
+      const voiceGain = this.ctx.createGain();
+      osc.type = i % 2 === 0 ? 'triangle' : 'sawtooth';
+      // Slight detune on upper/lower voices accentuates the clashing "many outputs at one x" texture
+      const detune = (i - 2) * 7;
+      osc.frequency.setValueAtTime(NS.yToFrequency(ys[i], 'continuous'), now);
+      osc.detune.setValueAtTime(detune, now);
+      voiceGain.gain.setValueAtTime(i % 2 === 0 ? 0.28 : 0.16, now);
+
+      osc.connect(voiceGain);
+      voiceGain.connect(filter);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+      oscs.push({ osc: osc, gain: voiceGain });
+    }
+
+    const handle = {
+      oscs: oscs,
+      gain: chordGain,
+      filter: filter,
+      panner: panner,
+      cleaned: false
+    };
+
+    function cleanupChord() {
+      if (handle.cleaned) return;
+      handle.cleaned = true;
+      try {
+        for (let i = 0; i < handle.oscs.length; i++) {
+          handle.oscs[i].osc.disconnect();
+          handle.oscs[i].gain.disconnect();
+        }
+        handle.filter.disconnect();
+        handle.gain.disconnect();
+        if (handle.panner) handle.panner.disconnect();
+      } catch (e) {}
+      const idx = self._activeChords.indexOf(handle);
+      if (idx !== -1) self._activeChords.splice(idx, 1);
+    }
+
+    handle.cleanup = cleanupChord;
+    this._activeChords.push(handle);
+    oscs[oscs.length - 1].osc.onended = cleanupChord;
+  };
+
   AudioEngine.prototype.stopAll = function () {
     this.clearSummaryTimers();
     if (!this.ctx) return;
@@ -462,6 +543,21 @@
       v.subGain.gain.cancelScheduledValues(now);
       v.subGain.gain.setTargetAtTime(0, now, 0.015);
       v.active = false;
+    }
+    if (this._activeChords && this._activeChords.length) {
+      const chords = this._activeChords.slice();
+      this._activeChords = [];
+      for (let i = 0; i < chords.length; i++) {
+        const ch = chords[i];
+        try {
+          ch.gain.gain.cancelScheduledValues(now);
+          ch.gain.gain.setTargetAtTime(0, now, 0.008);
+          for (let j = 0; j < ch.oscs.length; j++) {
+            try { ch.oscs[j].osc.stop(now + 0.02); } catch (e) {}
+          }
+        } catch (e) {}
+        if (ch.cleanup) ch.cleanup();
+      }
     }
     if (this.anchorGain) {
       this.anchorGain.gain.cancelScheduledValues(now);

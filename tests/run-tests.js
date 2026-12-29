@@ -232,12 +232,220 @@ function testPedagogicalLiteratureFeatures() {
   console.log(`PASS course structure and mathematical checks (${predictCount} POE, ${assessedCount} assessed, 6 warm-up sets)`);
 }
 
+function testMilestoneFeatures() {
+  const vm = require('vm');
+  const math = require(path.join(ROOT, 'js/core/math-engine.js'));
+  const course = require(path.join(ROOT, 'js/data/course-curriculum.js'));
+  const storage = require(path.join(ROOT, 'js/ui/storage.js'));
+
+  // 1. Storage key v3
+  assert.strictEqual(storage.Storage.STORAGE_KEY, 'soundFunctionsCourse_trial_v3');
+
+  // 2. computeLinearFromPoints
+  assert.deepStrictEqual(math.computeLinearFromPoints({ x: -2, y: -1 }, { x: 2, y: 3 }), { m: 1, b: 1 });
+  assert.deepStrictEqual(math.computeLinearFromPoints({ x: -1, y: 4 }, { x: 1, y: 0 }), { m: -2, b: 2 });
+  const horiz = math.computeLinearFromPoints({ x: -3, y: 5 }, { x: 4, y: 5 });
+  assert.deepStrictEqual(horiz, { m: 0, b: 5 });
+  assert.strictEqual(Object.is(horiz.m, -0), false);
+  const negZeroB = math.computeLinearFromPoints({ x: -1, y: -2 }, { x: 1, y: 2 });
+  assert.deepStrictEqual(negZeroB, { m: 2, b: 0 });
+  assert.strictEqual(Object.is(negZeroB.b, -0), false);
+  assert.strictEqual(math.computeLinearFromPoints({ x: 5, y: 1 }, { x: 5, y: 4 }), null);
+  assert.strictEqual(math.computeLinearFromPoints({ x: 0, y: 0 }, { x: 1e-100, y: 1e308 }), null);
+  assert.strictEqual(math.computeLinearFromPoints({ x: 1, y: NaN }, { x: 2, y: 3 }), null);
+
+  // 3. evaluateLinearBuilderAttempt
+  const okRes = math.evaluateLinearBuilderAttempt({ mode: 'two_points', p1: { x: -2, y: -1 }, p2: { x: 2, y: 3 } }, 1, 1);
+  assert.strictEqual(okRes.ok, true);
+  assert.strictEqual(okRes.passesOrigin, false);
+  assert.ok(okRes.feedbackB.includes('(0, 1)'));
+
+  const originRes = math.evaluateLinearBuilderAttempt({ mode: 'two_points', p1: { x: -1, y: -2 }, p2: { x: 2, y: 4 } }, 2, 0);
+  assert.strictEqual(originRes.ok, true);
+  assert.strictEqual(originRes.passesOrigin, true);
+
+  const invRes = math.evaluateLinearBuilderAttempt({ mode: 'two_points', p1: { x: 0, y: 0 }, p2: { x: 1, y: 2 } }, 0.5, 0);
+  assert.strictEqual(invRes.mOk, false);
+  assert.ok(invRes.feedbackM.includes('Δx / Δy'));
+
+  const signMRes = math.evaluateLinearBuilderAttempt({ mode: 'two_points', p1: { x: -1, y: 4 }, p2: { x: 1, y: 0 } }, 2, 2);
+  assert.strictEqual(signMRes.mOk, false);
+  assert.strictEqual(signMRes.bOk, true);
+  assert.ok(signMRes.feedbackM.includes('סימן'));
+
+  // Forgot sign flip on p1 (point_slope) and on p2 (two_points when p1.x === 0)
+  const flipP1 = math.evaluateLinearBuilderAttempt({ mode: 'point_slope', p1: { x: 2, y: 1 }, m: -1 }, -1, -1);
+  assert.strictEqual(flipP1.mOk, true);
+  assert.strictEqual(flipP1.bOk, false);
+  assert.ok(flipP1.feedbackB.includes('להפוך סימן'));
+
+  const flipP2 = math.evaluateLinearBuilderAttempt({ mode: 'two_points', p1: { x: 0, y: 1 }, p2: { x: 2, y: 5 } }, 2, 9);
+  assert.strictEqual(flipP2.mOk, true);
+  assert.strictEqual(flipP2.bOk, false);
+  assert.ok(flipP2.feedbackB.includes('להפוך סימן'));
+
+  const samePt = math.evaluateLinearBuilderAttempt({ mode: 'two_points', p1: { x: 2, y: 3 }, p2: { x: 2, y: 3 } }, 1, 1);
+  assert.strictEqual(samePt.ok, false);
+  assert.ok(samePt.feedbackM.includes('זהות'));
+  assert.ok(!samePt.feedbackM.includes('אנכי'));
+
+  const badP2 = math.evaluateLinearBuilderAttempt({ mode: 'two_points', p1: { x: 1, y: 2 }, p2: { x: 3, y: NaN } }, 1, 1);
+  assert.strictEqual(badP2.ok, false);
+  assert.ok(!badP2.feedbackM.includes('אנכי'));
+
+  const vertRes = math.evaluateLinearBuilderAttempt({ mode: 'two_points', p1: { x: 5, y: 1 }, p2: { x: 5, y: 4 } }, 0, 5);
+  assert.strictEqual(vertRes.ok, false);
+  assert.ok(vertRes.feedbackM.includes('אנכי'));
+
+  const psOk = math.evaluateLinearBuilderAttempt({ mode: 'point_slope', p1: { x: 2, y: 1 }, m: -1 }, -1, 3);
+  assert.strictEqual(psOk.ok, true);
+  assert.strictEqual(psOk.expectedM, -1);
+  assert.strictEqual(psOk.expectedB, 3);
+
+  const nanRes = math.evaluateLinearBuilderAttempt({ mode: 'two_points', p1: { x: -2, y: -1 }, p2: { x: 2, y: 3 } }, NaN, undefined);
+  assert.strictEqual(nanRes.ok, false);
+  assert.strictEqual(nanRes.mOk, false);
+  assert.strictEqual(nanRes.bOk, false);
+
+  // 4. getQuadraticSymmetricPairs
+  const sym = math.getQuadraticSymmetricPairs(0.5, -3, 1);
+  assert.deepStrictEqual(sym.vertex, { x: -3, y: 1 });
+  assert.deepStrictEqual(sym.pairs, [
+    { d: 1, xLeft: -4, xRight: -2, y: 1.5 },
+    { d: 2, xLeft: -5, xRight: -1, y: 3 },
+    { d: 3, xLeft: -6, xRight: 0, y: 5.5 }
+  ]);
+  const symHalf = math.getQuadraticSymmetricPairs(1, 0.5, -0, [-1, 0, NaN, Infinity, 1, 2]);
+  assert.deepStrictEqual(symHalf.vertex, { x: 0.5, y: 0 });
+  assert.strictEqual(Object.is(symHalf.vertex.y, -0), false);
+  assert.deepStrictEqual(symHalf.pairs, [
+    { d: 1, xLeft: -0.5, xRight: 1.5, y: 1 },
+    { d: 2, xLeft: -1.5, xRight: 2.5, y: 4 }
+  ]);
+  assert.strictEqual(math.getQuadraticSymmetricPairs(0, 1, 2), null);
+  assert.strictEqual(math.getQuadraticSymmetricPairs(NaN, 1, 2), null);
+
+  // 5. Curriculum track metadata & new Board 1–4 steps
+  for (let id = 1; id <= 5; id++) {
+    assert.strictEqual(course.getLessonById(id).track, 'core', `Lesson ${id} should be core`);
+  }
+  for (let id = 6; id <= 8; id++) {
+    assert.strictEqual(course.getLessonById(id).track, 'enrichment', `Lesson ${id} should be enrichment`);
+  }
+  assert.ok(course.getLessonById(2).objectives[1].includes('m ≠ 0'));
+  assert.ok(course.getLessonById(2).keyPoints[1].includes('m ≠ 0'));
+
+  const l2Gallery = course.getLessonById(2).steps[2];
+  assert.strictEqual(l2Gallery.type, 'explore_gallery');
+  assert.strictEqual(l2Gallery.items.length, 4);
+  assert.ok(l2Gallery.items.some(it => it.verticalLineX === 5));
+
+  const l3Build = course.getLessonById(3).steps[2];
+  assert.strictEqual(l3Build.type, 'build_linear');
+  assert.strictEqual(l3Build.challenges.length, 3);
+  const expected = [
+    { m: 1, b: 1 },
+    { m: -2, b: 2 },
+    { m: -1, b: 3 }
+  ];
+  l3Build.challenges.forEach((ch, idx) => {
+    const check = math.evaluateLinearBuilderAttempt(ch, expected[idx].m, expected[idx].b);
+    assert.strictEqual(check.ok, true, `Challenge ${ch.id} expected solution failed`);
+  });
+
+  const l5 = course.getLessonById(5);
+  assert.strictEqual(l5.steps[0].showSymmetryPairs, true);
+  assert.strictEqual(l5.steps[1].showSymmetryPairs, true);
+  assert.strictEqual(l5.steps[1].showMiniTable, true);
+  assert.strictEqual(l5.steps[2].type, 'duet_listen');
+  assert.strictEqual(l5.steps[2].fnA.params.a, 0.5);
+  assert.strictEqual(l5.steps[2].fnA.params.p, 0);
+  assert.strictEqual(l5.steps[2].fnB.params.a, 0.5);
+  assert.strictEqual(l5.steps[2].fnB.params.p, -3);
+  assert.strictEqual(l5.steps[2].predict.correctIndex, 0);
+
+  // 6. transfer.js: 10 topics / 20 items & Core vs Enrichment menu groups
+  function makeMockEl(tag) {
+    let _cls = '';
+    const el = {
+      tagName: tag.toUpperCase(),
+      textContent: '',
+      children: [],
+      dataset: {},
+      attributes: {},
+      listeners: {},
+      classList: {
+        _s: new Set(),
+        add(...cs) { cs.forEach(c => this._s.add(c)); _cls = [...this._s].join(' '); },
+        remove(...cs) { cs.forEach(c => this._s.delete(c)); _cls = [...this._s].join(' '); },
+        contains(c) { return this._s.has(c); }
+      },
+      addEventListener(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); },
+      click() { (this.listeners.click || []).forEach(fn => fn()); },
+      setAttribute(k, v) { this.attributes[k] = String(v); },
+      append(...xs) { xs.forEach(x => this.children.push(x)); },
+      replaceChildren(...xs) { this.children = xs; },
+      showModal() {},
+      close() {},
+      focus() {}
+    };
+    Object.defineProperty(el, 'className', {
+      get() { return _cls; },
+      set(v) { _cls = String(v || ''); el.classList._s = new Set(_cls.split(/\s+/).filter(Boolean)); }
+    });
+    return el;
+  }
+  const byId = {};
+  const sandbox = {
+    window: {
+      SoundMath: {
+        Storage: storage.Storage,
+        UI: { $: id => (byId[id] = byId[id] || makeMockEl('div')) },
+        shuffleQuestion: q => q
+      },
+      addEventListener() {}
+    },
+    document: {
+      createElement: makeMockEl,
+      querySelectorAll: () => [],
+      addEventListener() {},
+      body: makeMockEl('body')
+    },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    queueMicrotask,
+    console
+  };
+  sandbox.globalThis = sandbox.window;
+  const transferSrc = fs.readFileSync(path.join(ROOT, 'js/ui/transfer.js'), 'utf8');
+  // Verify exact item count (10 topics * 2 items = 20 items) via VM loading
+  vm.runInNewContext(transferSrc, sandbox);
+  sandbox.window.SoundMath.Transfer.init(() => {}, () => 1);
+  const dialogBody = sandbox.document.body.children[0].children[1];
+  const host = makeMockEl('div');
+  sandbox.window.SoundMath.Transfer.addSummary(host);
+  host.children[0].children.find(c => c.tagName === 'BUTTON').click();
+  const groupHeads = [];
+  const topicBtns = [];
+  (function walk(n) {
+    if (n.className === 'transfer-group-head') groupHeads.push(n.textContent);
+    if (n.className === 'choice-btn') topicBtns.push(n.textContent);
+    (n.children || []).forEach(walk);
+  })(dialogBody);
+  assert.deepStrictEqual(groupHeads, ['ליבת חט״ב (כיתות ז׳–ט׳)', 'העשרה לתיכון']);
+  assert.strictEqual(topicBtns.length, 10, `Expected 10 transfer topics, got ${topicBtns.length}`);
+  const itemMatches = transferSrc.match(/\[\s*['"][^'"]+['"],\s*['"][^'"]+['"],\s*['"][^'"]+['"],\s*['"][^'"]+['"],\s*['"][^'"]+['"],\s*['"][^'"]+['"]\s*\]/g);
+  assert.strictEqual(itemMatches && itemMatches.length, 20, 'Expected 20 transfer items (2 per topic)');
+
+  console.log('PASS milestone features (linear builder, symmetry pairs, tracks, 4-lines gallery, 10 transfer topics / 20 items)');
+}
+
 function main() {
   const jsRefs = testAssetGraph();
   testSyntax(jsRefs);
   testMathEngine();
   testCurriculumAndChallenges();
   testPedagogicalLiteratureFeatures();
+  testMilestoneFeatures();
   console.log('ALL TESTS PASSED');
 }
 
