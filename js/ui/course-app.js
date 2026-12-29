@@ -49,7 +49,6 @@
       symTimer: null,
       lastStepInt: -999,
       lastBeatInt: -999,
-      missionDone: false,
       answered: false,
       revealed: false,
       userSketch: [],
@@ -198,7 +197,7 @@
   function syncPlayLabels() {
     const cs=state.step;
     const st=state.warmupActive ? {type:'quiz'} : getCurrentStep();
-    const duet=st.type==='duet_listen'||(st.type==='calculate'&&!!st.fnB);
+    const duet=st.type==='duet_listen'||(['calculate','inquiry'].includes(st.type)&&!!st.fnB);
     const pair=st.type==='pairs';
     const tune=st.type==='tune';
     const playing = id => cs.isPlaying && cs.playWhich===id;
@@ -348,25 +347,6 @@
     renderStepPills();
   }
 
-  function checkMission() {
-    const st = getCurrentStep();
-    const cs = state.step;
-    if (state.warmupActive || !st.missionType || cs.missionDone) return;
-    let passed = false;
-    if (st.missionType === 'param_eq') passed = cs.params[st.missionParam] === st.missionTarget;
-    else if (st.missionType === 'param_lt') passed = typeof cs.params[st.missionParam] === 'number' && cs.params[st.missionParam] < st.missionTarget;
-    else if (st.missionType === 'param_gte') passed = typeof cs.params[st.missionParam] === 'number' && cs.params[st.missionParam] >= st.missionTarget;
-    else if (st.missionType === 'scrub_near_x') passed = Math.abs(cs.currentX - st.missionTarget) <= (st.missionTolerance || 0.4);
-    if (!passed) return;
-
-    cs.missionDone = true;
-    $('missionBanner').classList.add('done');
-    $('missionStatus').textContent = '✓ בוצע!';
-    $('missionStatus').className = 'badge badge-success';
-    audio.playEarcon('success', 0);
-    markStepDone();
-  }
-
   function refreshPianoHits() {
     const cs = state.step;
     if (typeof cs.activePianoY === 'number' && cs.fnA) {
@@ -395,7 +375,7 @@
     $('cTelSlopeWrap').hidden = cs.presetId === 'quadratic' || !!cs.fnB;
     $('cTelX').textContent = NS.formatSignedLTR(x, 2);
     const together = cs.fnA && cs.fnB && !state.warmupActive &&
-      ['duet_listen','calculate'].includes(getCurrentStep().type);
+      ['duet_listen','calculate','inquiry'].includes(getCurrentStep().type);
     $('cTelNote').parentElement.hidden = !!together;
     if (together) {
       const value = fn => NS.formatSignedLTR(fn(x), 2);
@@ -443,17 +423,10 @@
 
   function completedPlayback(st, cs) {
     if (state.warmupActive || !cs.traced) return false;
-    if (st.type === 'explore_gallery') {
-      cs.visited.add(cs.galleryIdx);
-      const btn = $('stepControls').querySelectorAll('.gallery-btn')[cs.galleryIdx];
-      if (btn) btn.classList.add('heard');
-      if (cs.visited.size < st.items.length) return false;
-    }
-    if (st.predict) return false;
+    if (st.predict || st.type === 'inquiry' || st.type === 'explore_gallery') return false;
     if (st.type === 'calculate' || st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'tune' || st.type === 'build_linear' || st.type === 'final_exam') {
       return false;
     }
-    if (st.missionText && !cs.missionDone) return false;
     return true;
   }
 
@@ -482,6 +455,8 @@
   function buildRendererContext() {
     return {
       step: state.step,
+      inquiryProgress: state.inquiryProgress,
+      saveInquiry: function () { NS.Storage.saveProgress(state); },
       renderer: courseRenderer,
       nextStep: function () { goToLessonStep(state.lessonId, state.stepIdx + 1); },
       completedLessons: state.completedLessons,
@@ -500,7 +475,6 @@
       countAid,
       finishWarmup: finishWarmup,
       updateReadout: updateReadout,
-      checkMission: checkMission,
       refreshPianoHits: refreshPianoHits,
       markStepDone: markStepDone,
       allActivitiesDone: function () { return !firstMissing() && state.lastExamTotal > 0; },
@@ -544,7 +518,7 @@
 
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
-      layers: {}, answered: false, revealed: false, missionDone: false, userSketch: [],
+      layers: {}, answered: false, revealed: false, userSketch: [],
       activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
       presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
@@ -571,7 +545,6 @@
     $('btnCourseReset').style.display = 'none';
     $('courseStage').style.display = 'block';
     $('courseReadout').style.display = 'none';
-    $('missionBanner').style.display = 'none';
 
     const ctrl = $('stepControls');
     ctrl.innerHTML = '';
@@ -655,7 +628,7 @@
 
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
-      answered: false, revealed: false, missionDone: false, userSketch: [],
+      answered: false, revealed: false, userSketch: [],
       activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
       presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
@@ -701,16 +674,6 @@
     $('btnCourseReset').style.display = 'none';
     $('courseStage').style.display = st.type === 'graduation' ? 'none' : 'block';
     $('courseReadout').style.display = (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'final_exam') ? 'none' : 'flex';
-
-    if (st.missionText) {
-      $('missionBanner').style.display = st.predict ? 'none' : 'flex';
-      $('missionText').textContent = 'משימה קצרה: ' + st.missionText;
-      $('missionBanner').classList.remove('done');
-      $('missionStatus').textContent = 'בביצוע';
-      $('missionStatus').className = 'badge';
-    } else {
-      $('missionBanner').style.display = 'none';
-    }
 
     const ctrl = $('stepControls');
     ctrl.innerHTML = '';
@@ -846,6 +809,8 @@
       goToLessonStep(preset.lessonId, typeof preset.stepIdx === 'number' ? preset.stepIdx : 0);
     }
     const cs = state.step;
+    const check=$('stepControls').querySelector('.gallery-check');
+    if(check) check.hidden=true;
     Object.assign(cs, {
       pinnedPoints: null,
       verticalLine: null,
@@ -940,7 +905,7 @@
         const beatInt = Math.floor(cs.currentX);
         if (beatInt !== cs.lastBeatInt) { cs.lastBeatInt = beatInt; audio.playBeatPulse(beatInt); }
 
-        const isDuetPlay = cs.playWhich === 'duet' || (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && st.duetQuiz) || (state.warmupActive && cs.warmupDuet)) && cs.playWhich === 'A');
+        const isDuetPlay = cs.playWhich === 'duet' || (!state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB))) || (((!state.warmupActive && st.duetQuiz) || (state.warmupActive && cs.warmupDuet)) && cs.playWhich === 'A');
         if (cs.verticalLine && !cs.fnA) {
           cs.displayX = cs.currentX;
           audio.updateVoice(0, { active: false });
@@ -1104,7 +1069,7 @@
         stopAllAudio();
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
-        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
+        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
         if (cs.verticalLine && !cs.fnA) {
           audio.updateVoice(0, { active: false });
           audio.updateVoice(1, { active: false });
@@ -1129,7 +1094,6 @@
           audio.updateVoice(0, { active: NS.isFiniteReal(y), y: y, x: x, timbre: 'warm' });
         }
         updateReadout(x);
-        checkMission();
       },
       onScrubMove: function (x) {
         const st = getCurrentStep();
@@ -1139,7 +1103,7 @@
         const prevX = cs.currentX;
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
-        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
+        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
         if (cs.verticalLine && !cs.fnA) {
           audio.updateVoice(0, { active: false });
           audio.updateVoice(1, { active: false });
@@ -1198,7 +1162,6 @@
           }
         }
         updateReadout(x);
-        checkMission();
       },
       onScrubEnd: function () { audio.stopAll(); }
     });
@@ -1240,7 +1203,7 @@
 
     $('btnCoursePlay').addEventListener('click', function () {
       const st = getCurrentStep();
-      const duet = !state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB));
+      const duet = !state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB));
       startCoursePlay(duet ? 'duet' : 'A');
     });
     $('btnCoursePlayB').addEventListener('click', function () {
@@ -1348,7 +1311,7 @@
         cs.currentX = nextX;
         cs.displayX = nextX;
         cs.traced = true;
-        const isDuet = (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
+        const isDuet = (!state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
         if (cs.verticalLine && !cs.fnA) {
           if ((prevKeyX < cs.verticalLine.x && nextX >= cs.verticalLine.x) ||
               (prevKeyX > cs.verticalLine.x && nextX <= cs.verticalLine.x) ||
@@ -1371,7 +1334,6 @@
           if (NS.isFiniteReal(y) && NS.viewportGainFactor(y) > 0) audio.playStepNote(y, nextX, { duration: 0.34, voice: 0 });
         }
         updateReadout(nextX);
-        checkMission();
       }
     });
 

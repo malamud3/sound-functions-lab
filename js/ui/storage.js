@@ -57,6 +57,7 @@
       completedSteps: {},
       completedLessons: {},
       completedWarmups: {},
+      inquiryProgress: {},
       exitTickets: {},
       lastExamScore: null,
       lastExamTotal: null,
@@ -92,6 +93,9 @@
         if (typeof parsed.lastExamTotal === 'number' && Number.isFinite(parsed.lastExamTotal) && parsed.lastExamTotal > 0) {
           progress.lastExamTotal = parsed.lastExamTotal;
         }
+        if (parsed.inquiryProgress && typeof parsed.inquiryProgress === 'object' && !Array.isArray(parsed.inquiryProgress)) {
+          progress.inquiryProgress = parsed.inquiryProgress;
+        }
         progress.analytics = mergeAnalytics(parsed.analytics);
       }
     } catch (_) {
@@ -121,6 +125,7 @@
         completedSteps: progress.completedSteps,
         completedLessons: progress.completedLessons,
         completedWarmups: progress.completedWarmups || {},
+        inquiryProgress: progress.inquiryProgress || {},
         exitTickets: progress.exitTickets || {},
         lastExamScore: typeof progress.lastExamScore === 'number' ? progress.lastExamScore : null,
         lastExamTotal: typeof progress.lastExamTotal === 'number' ? progress.lastExamTotal : null,
@@ -142,6 +147,7 @@
       completedSteps: {},
       completedLessons: {},
       completedWarmups: {},
+      inquiryProgress: {},
       exitTickets: {},
       lastExamScore: null,
       lastExamTotal: null,

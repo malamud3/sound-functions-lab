@@ -174,10 +174,10 @@ input[type=range]{direction:ltr;accent-color:#715bf4;width:100%;cursor:pointer;m
 .btn-secondary,.conf-btn,.chip-toggle,.exit-chip{color:var(--text-secondary);background:var(--bg-input)}
 .btn-secondary:hover,.conf-btn:hover,.exit-chip:hover,.chip-toggle:hover{background:var(--accent-soft);color:var(--accent)}
 .btn-primary:disabled,.btn-secondary:disabled{opacity:.5}
-.step-controls,.slider-list,.explore-split,.mastery-dashboard,.reel-layout{display:flex;flex-direction:column;gap:16px}
+.step-controls,.slider-list,.mastery-dashboard,.reel-layout{display:flex;flex-direction:column;gap:16px}
 .step-controls:empty{display:none}
 .sub-card,.grad-card,.card:not(.stage-card),.unit-box{border:1px solid var(--border-subtle);background:var(--bg-card);border-radius:var(--r);padding:24px;box-shadow:var(--panel-shadow)}
-.step-controls>.sub-card,.explore-split,.grad-card{animation:show .32s ease-out}
+.step-controls>.sub-card,.grad-card{animation:show .32s ease-out}
 .poe-card{padding:26px 29px 29px;display:flex;flex-direction:column;gap:20px}
 .poe-head{gap:9px;font-size:15px;font-weight:680;color:var(--accent)}
 .idea-icon{width:34px;height:34px;background:var(--accent-soft);border-radius:11px;display:grid;place-items:center}
@@ -397,7 +397,7 @@ input[type=range]{direction:ltr;accent-color:#715bf4;width:100%;cursor:pointer;m
 .badge-enrich{background:var(--accent-soft);color:var(--accent);font-size:12px;padding:3px 8px}
 .core-complete-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-radius:16px;background:var(--success-soft);border:1.5px solid var(--success);color:var(--text-primary);font-size:15px}
 .transfer-group-head{font-size:13.5px;font-weight:800;color:var(--accent);padding:10px 4px 4px;margin-top:8px;border-bottom:1px solid var(--border-subtle)}
-.explore-split>.sub-card,.step-controls>.sub-card{overflow-x:auto}
+.step-controls>.sub-card{overflow-x:auto}
 @media(max-width:600px){
  .track-summary-grid{grid-template-columns:1fr}
 }
@@ -459,8 +459,6 @@ input[type=range]{direction:ltr;accent-color:#715bf4;width:100%;cursor:pointer;m
 #stepHeaderWrap{margin:6px 0 18px}
 .step-heading{font-size:21px;letter-spacing:-.5px}
 .step-instruction{color:var(--text-secondary);max-width:900px;line-height:1.65}
-.mission-banner{align-items:center;justify-content:space-between;gap:12px;color:var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:15px;font-size:15px;font-weight:580;margin-bottom:18px}
-.mission-banner.done{background:var(--success-soft);color:var(--success)}
 .badge{display:inline-flex;color:var(--text-secondary);background:var(--bg-input);padding:5px 10px;border-radius:9px;font-weight:580;font-size:13px;flex-shrink:0}
 .badge-success{color:var(--success);background:var(--success-soft)}
 .activity-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -707,7 +705,6 @@ body:has(.modal-backdrop.open){overflow:hidden}
  .unit-head{font-size:15px}
  .map-lesson-btn{padding:9px 7px}
  .map-lesson-btn>.badge{display:none}
- .mission-banner{font-size:14px}
  .step-pills:has(.warmup-node) .step-node:not(.active){font-size:0;gap:0}
 }
 @media(max-width:380px){
@@ -939,6 +936,73 @@ body.teacher-hide-answers .silent-dialog .choice-btn.wrong::after{content:""}
 .silent-body .learning-aid{margin:12px 0}
 body.teacher-hide-answers .learning-aid{display:none}
 
+/* Guided investigations */
+.iq-card{display:flex;flex-direction:column;gap:15px;line-height:1.5;scroll-margin-top:12px}
+.iq-card p{margin:0}
+.iq-card .question{font-size:clamp(19px,1.55vw,23px);line-height:1.41;margin:0}
+.iq-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-bottom:1px solid var(--border-subtle)}
+.iq-steps button{padding:0 0 10px;min-height:38px;gap:5px;color:var(--text-secondary);font-size:14px;font-weight:650;border-bottom:3px solid transparent}
+.iq-steps button:disabled{color:var(--text-muted);opacity:1}
+.iq-steps button span:first-child{width:21px;height:21px;border-radius:100%;display:grid;place-items:center;background:var(--bg-input);font-size:13px;flex-shrink:0}
+.iq-steps button[aria-current]{border-color:var(--accent);color:var(--accent)}
+.iq-steps button[aria-current] span:first-child{background:var(--brand-gradient);color:white}
+.iq-steps button:hover:enabled{color:var(--accent)}
+.iq-muted,.iq-model p,.iq-guess{font-size:15px;color:var(--text-secondary)}
+.iq-card .choice-btn.poe-selected .choice-key:before{content:none}
+.iq-card .choice-btn.poe-selected .choice-key{background:var(--accent);color:var(--bg-card)}
+.iq-card .choice-btn:disabled{opacity:1}
+.iq-control{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;font-weight:650}
+.iq-control output{padding:4px 13px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font:600 17px Georgia,serif}
+.iq-control input[type=range]{grid-column:1/-1;--slider-ink:var(--accent);margin:0}
+.iq-table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:16px;font-variant-numeric:tabular-nums;text-align:center}
+.iq-table caption{color:var(--text-secondary);text-align:start;font-size:14px;margin-bottom:7px}
+.iq-table th,.iq-table td{border-bottom:1px solid var(--border-subtle);padding:6px 0}
+.iq-table thead th{font-weight:650;color:var(--text-secondary);font-size:15px;background:var(--bg-input)}
+.iq-table thead th:first-child{border-top-left-radius:10px}
+.iq-table thead th:last-child{border-top-right-radius:10px}
+.iq-table .iq-selected{background:var(--accent-soft);font-weight:700}
+.iq-table .iq-result,.iq-confirm{color:var(--success);font-weight:650}
+.iq-table tr:has(.iq-pick){cursor:pointer}
+.iq-table th:has(.iq-pick){padding:2px}
+.iq-pick{color:var(--accent);font-size:16px;border:1px solid var(--accent-border);border-radius:10px;width:88%;max-width:100px;min-height:36px}
+.iq-pick[aria-pressed=true]{background:var(--brand-gradient);color:white}
+.iq-model{background:var(--bg-input);border-radius:12px;padding:9px 13px;line-height:1.55}
+.iq-model summary{cursor:pointer;font-size:15px;font-weight:650;color:var(--accent)}
+.iq-model p{margin-top:5px}
+.iq-trial,.iq-application,.iq-note{display:flex;flex-direction:column;gap:12px}
+.iq-entry{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.iq-entry label,.iq-entry .iq-feedback{grid-column:1/-1}
+.iq-entry label,.iq-application label,.iq-note{font-weight:600}
+.iq-application label{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.iq-application input{flex-shrink:0}
+.iq-card [aria-invalid=true]{border-color:var(--danger)}
+.iq-card [aria-invalid=false]{border-color:var(--success)}
+.iq-feedback,.iq-guess{padding:10px 13px;border-inline-start:3px solid var(--accent);background:var(--accent-soft);border-radius:10px}
+.iq-feedback:empty{display:none}
+.iq-guess{background:var(--bg-input)}
+.iq-note textarea{width:100%;padding:11px;border-radius:12px;background:var(--bg-input);color:var(--text-primary);font:inherit;font-weight:400;font-size:16px;line-height:1.45;border:1px solid var(--border-strong);resize:vertical}
+.iq-card.sub-card .iq-proof{display:grid;gap:7px;margin:0}
+.iq-proof strong{color:var(--accent)}
+body.teacher-hide-answers .iq-card :is(.iq-feedback,.iq-note,.iq-model,.iq-confirm){visibility:hidden}
+@media(max-width:1140px) and (min-width:901px),(max-width:455px){
+  .iq-steps button{flex-direction:column;gap:3px;font-size:14px}
+  .iq-card{gap:12px;padding:15px}
+  .iq-table caption,.iq-table thead th{font-size:14px}
+  .iq-entry .btn-primary{padding-inline:8px}
+}
+
+.gallery-check:not([hidden]){display:grid;gap:14px}
+.gallery-check .iq-feedback{margin:0}
+body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
+
+.iq-tools{display:flex;flex-wrap:wrap;gap:8px}
+.iq-tools button{flex:1;white-space:nowrap;min-height:36px;font-size:14px;gap:6px;padding:6px 10px}
+.iq-tools .glyph{height:17px;width:17px}
+.iq-tools .iq-zoom{display:none}
+@media(max-width:900px){.iq-tools .iq-zoom{display:inline-flex}}
+.iq-card p.iq-outside{font-size:14px}
+.lesson-card[data-step="inquiry"] .eq-sub{color:#5ee5ef}
+
 </style>
 </head>
 <body>
@@ -1013,11 +1077,6 @@ body.teacher-hide-answers .learning-aid{display:none}
         <div id="stepHeaderWrap" class="step-animate">
           <h3 class="step-heading" id="stepHeading"></h3>
           <p class="step-instruction" id="stepInstruction"></p>
-        </div>
-        <!-- Optional Micro-Mission Banner -->
-        <div class="mission-banner" id="missionBanner" style="display:none">
-          <span id="missionText"></span>
-          <span class="badge" id="missionStatus">בביצוע</span>
         </div>
 
         <div class="activity-layout">
@@ -5637,10 +5696,8 @@ body.teacher-hide-answers .learning-aid{display:none}
       title, instruction:math(instruction), config:continuous, ...plot, ...extra,
       predict:{question:math(question), options:options.map(math), correctIndex, reveal:math(reveal)}};
   }
-  function explore(plot, title, instruction, key, target, missionText, extra = {}) {
-    return {type:'explore', label:'חקר', title, instruction:math(instruction), ...plot,
-      sliders:[key], showMiniTable:true, missionParam:key, missionTarget:target,
-      missionType:'param_eq', missionText:math(missionText), config:continuous, ...extra};
+  function inquiry(id, plot, title, instruction, config = continuous) {
+    return {type:'inquiry', label:'חקר מונחה', inquiryId:id, title, instruction:math(instruction), ...plot, config};
   }
   function calculate(plot, title, instruction, prompt, fields, solution) {
     return {type:'calculate', label:'חישוב', title, instruction:math(instruction), ...plot,
@@ -5665,9 +5722,7 @@ body.teacher-hide-answers .learning-aid{display:none}
           ['צליל קבוע ויציב','צליל שהולך ועולה','צליל שהולך ויורד'], 0,
           'למשל, @f(−1) = f(3) = 2@. על הישר האופקי כל הנקודות בגובה 2. לכן הצליל קבוע וגבוה מצליל הייחוס.',
           {showMiniTable:true, config:{...continuous,anchor:true}}),
-        explore(line(0,2), 'גובה הקו והשיפוע', 'עצרו באפס והשוו לציר האופקי. המשיכו לערך שלילי ובדקו בשתי שורות בטבלה מה השתנה ומה נשאר קבוע.',
-          'c', -2, 'הציבו @b = −2@. מהו ההפרש בין שני ערכים עוקבים?',
-          {config:{...continuous,anchor:true,layers:{showPianoAxis:true}}, tip:math('העמודה @Δy@ מציגה את הערך הנוכחי פחות הערך בשורה הקודמת. לחצו על שורה כדי לסמן את הנקודה.')}),
+        inquiry(1,line(0,2),'האם קו נמוך יותר גם יורד?', 'נשנה את הגובה של ישר אופקי ונשווה את הפלטים בשני קלטים קבועים.',{...continuous,anchor:true,layers:{showPianoAxis:true}}),
         {...calculate(line(1,2),'מטבלה חלקית למשוואה','נתונים שני ערכים של פונקציה קווית. היעזרו בטבלה ובגרף כדי למצוא את הערכים החסרים.',
           'כשמתקדמים יחידה ימינה, בכמה גדל הערך? השלימו גם את שני הערכים החסרים.',
           [['השינוי בכל צעד',1,'בין הנקודות יש שני צעדים שווים. חלקו את העלייה הכוללת במספר הצעדים.'],
@@ -5696,16 +5751,14 @@ body.teacher-hide-answers .learning-aid{display:none}
           'הישר @y = 2 − x@ יורד. מתי ערכי הפונקציה שליליים ולכן הגוון חם?',
           ['כאשר @x < 2@','כאשר @x > 2@','לכל @x@ כי הישר יורד'],1,
           'פותרים @2 − x = 0@ ומקבלים @x = 2@. משמאל לנקודה @(2, 0)@ הערכים חיוביים ומימין לה הם שליליים. השיפוע נשאר @−1@.'),
-        {type:'explore',label:'חקר',title:'שני חיתוכים שונים',...line(-1,2),sliders:[],showMiniTable:true,config:continuous,
-          instruction:math('מצאו בטבלה את השורה שבה @x = 0@ ואת השורה שבה @y = 0@. איזה שיעור שווה לאפס בכל חיתוך?'),
-          missionText:math('בחרו את השורה של נקודת האפס או עצרו לידה בגרף.'),missionType:'scrub_near_x',missionTarget:2,missionTolerance:0.15},
+        inquiry(2,line(-1,2),'מתי הערכים מחליפים סימן?', 'נעקוב אחרי הישר @y = 2 − x@ משמאל לימין ונבדוק מה קורה לפני המפגש עם ציר @x@ ואחריו.'),
         { type:'explore_gallery', label:'ארבעה ישרים', title:'אילו ישרים מייצגים פונקציה?',
-          instruction:math('נגנו כל ישר עד הסוף. לכל ישר שאלו כמה ערכי @y@ מתאימים לקלט @x = 5@.'),
+          instruction:math('בחרו כל אחד מארבעת הישרים ובדקו מה מתאים לקלט @x = 5@. תוכלו להיעזר בגרף או להאזין. לבסוף נסחו כלל.'),
           items:[
-            {...line(1,1),label:'y = x + 1',desc:math('עולה. הגרף חותך את ציר @y@ בנקודה @(0, 1)@.')},
-            {...line(-1,2),label:'y = −x + 2',desc:math('יורדת. ב־@x = 1@ הערך עדיין חיובי.')},
-            {...line(0,4),label:'y = 4',desc:math('קבועה. לכל קלט יש פלט יחיד, @4@.')},
-            {verticalLineX:5,label:'x = 5',desc:math('בישר אנכי לקלט @5@ יש אינסוף פלטים. האקורד מדגים כמה מהם. זו אינה פונקציה של @x@.')}
+            {...line(1,1),label:'y = x + 1',desc:'ישר עולה'},
+            {...line(-1,2),label:'y = −x + 2',desc:'ישר יורד'},
+            {...line(0,4),label:'y = 4',desc:'ישר אופקי'},
+            {verticalLineX:5,label:'x = 5',desc:'ישר אנכי'}
           ],config:continuous},
         {type:'pairs',label:'האזנה',title:'מה מסמן שיפוע שלילי?',
           instruction:'נגנו את שני הקטעים עד הסוף. השוו את כיוון השינוי בגובה בכל קטע.',
@@ -5737,8 +5790,7 @@ body.teacher-hide-answers .learning-aid{display:none}
           ['גדל ביחידה בכל צעד','קטן ביחידה בכל צעד','גדל ביותר ויותר בכל צעד'],0,
           'למשל, הערכים ב־@x = 0, 1, 2@ הם @−1, 0, 1@. ההפרש קבוע ולכן המרווח בין הצלילים הנשמעים קבוע. כאן @m = 1@ ו־@b = −1@.',
           {showMiniTable:true,config:steps}),
-        explore(line(1,0),'מה קורה כשמכפילים את השיפוע?', 'השוו בין השורות של @x = 0@ ושל @x = 2@ לפני שינוי השיפוע ואחריו. מה נשאר קבוע?',
-          'm',2,'כוונו ל־@m = 2@. בדקו את השינוי בשני צעדים.',{config:steps,tip:math('ב־@y = 2x@ מתקבל @Δy = 4@ כאשר @Δx = 2@. לכן @m = 4 / 2 = 2@. שני הישרים עוברים בראשית.')}),
+        inquiry(3,line(1,0),'מה משתנה כשמשנים את השיפוע?', 'נשנה את @m@ בישר @y = mx@. בכל פעם נתקדם מ־@x = 0@ ל־@x = 2@ ונמדוד את השינוי בגובה.',steps),
         {type:'build_linear',label:'בנייה',title:'בונים משוואה ובודקים בהצבה',
           instruction:math('פתרו את שלושת התרגילים. חשבו את @m@ אם אינו נתון, הציבו נקודה למציאת @b@ ובדקו את הישר שהתקבל.'),
           concept:'slope',challenges:[
@@ -5773,10 +5825,7 @@ body.teacher-hide-answers .learning-aid{display:none}
           'בישרים @y = 0.5x + 1@ ו־@y = 0.5x − 2@, מה יקרה להפרש בין הערכים?',
           ['יקטן עד לאפס','יישאר 3','יהיה אפס לכל קלט'],1,
           'כשמחסרים את הביטויים, האיברים עם @x@ מצטמצמים ונשאר @1 − (−2) = 3@. הישרים מקבילים ושונים. אין פתרון משותף.'),
-        predict(duet(line(0.5,1),line(1.5,-1)),'שוויון בגובה הצליל','השוו בין הביטויים ומצאו את הקלט שבו שני הפלטים שווים.',
-          'באיזו נקודה הגרפים של @f(x) = 0.5x + 1@ ושל @g(x) = 1.5x − 1@ נפגשים?',
-          ['@(0, 1)@','@(2, 0)@','@(2, 2)@'],2,
-          'מהשוויון @0.5x + 1 = 1.5x − 1@ מקבלים @x = 2@. בהצבה מתקבל @f(2) = g(2) = 2@. ברגע הזה שני הצלילים באותו גובה.'),
+        inquiry(4,duet(line(0.5,1),line(1.5,-1)),'איזה ישר גבוה יותר?', 'נשווה את הפלטים של @f(x) = 0.5x + 1@ ושל @g(x) = 1.5x − 1@ באותו קלט. אפשר גם להאזין לשני הקולות יחד.'),
         calculate(duet(line(-1,5),line(1,1)), 'פתרון בשני נעלמים','פתרו את המערכת @y = 5 − x@ וגם @y = x + 1@. בדקו את הפתרון בשתי המשוואות.',
           'מהם שיעורי נקודת החיתוך? בכמה הישר היורד גבוה מהישר העולה ב־@x = 0@?',
           [['@x@ בנקודת החיתוך',2,'השוו @5 − x = x + 1@. הוסיפו @x@ לשני האגפים.'],
@@ -5813,9 +5862,7 @@ body.teacher-hide-answers .learning-aid{display:none}
           ['שני צלילים בגבהים מנוגדים','אותו גובה בשתי הנקודות','צליל גבוה יותר ב־@x = 2@'],1,
           'מתקיים @(−2)² = 2² = 4@. הנקודות נמצאות במרחק שווה מציר הסימטריה. מ־0 ל־1 הערך גדל ב־1, ומ־1 ל־2 הוא גדל ב־3.',
           {config:steps,showMiniTable:true,showSymmetryPairs:true}),
-        explore(quad(1,0,0),'כיוון הפתיחה ורוחב הפרבולה','השוו את הערך ב־@x = 2@ כאשר @a = 1@, כאשר @a = 0.5@ וכאשר @a = −0.5@. מה קורה כשהמחוון עובר באפס?',
-          'a',-0.5,'צרו פרבולה עם מקסימום שעוברת בנקודה @(2, −2)@.',
-          {showSymmetryPairs:true,tip:math('הציבו @x = 2@ וקבלו @y = 4a@. כשהמקדם אפס מתקבלת הפונקציה הקבועה @y = 0@.')}),
+        inquiry(5,quad(1,0,0),'כיצד המקדם משנה את הגרף?', 'נשנה את @a@ בביטוי @y = ax²@ ונשווה את הגבהים בקלטים @−2@ ו־@2@. נבדוק גם את המקרה @a = 0@.'),
         calculate(quad(0.5,0,0),'משווים הפרשים','השתמשו בנוסחה @f(x) = 0.5x²@. בכל צעד מגדילים את הקלט ביחידה.',
           'חשבו את שני השינויים ואת הערך בקלט הנגדי.',
           [['@f(1) − f(0)@',0.5,'הציבו 1 ו־0 בנפרד.'],['@f(2) − f(1)@',1.5,'העלו תחילה בריבוע, הכפילו בחצי ואז חסרו.'],['@f(−2)@',2,'השתמשו בסימטריה של הגרף.']],
@@ -5842,8 +5889,7 @@ body.teacher-hide-answers .learning-aid{display:none}
           'כיצד מתקבל הגרף של @g(x) = 0.5(x + 3)²@ מהגרף של @f(x) = 0.5x²@?',
           ['הזזה של 3 יחידות שמאלה','הזזה של 3 יחידות ימינה','הזזה של 3 יחידות למעלה'],0,
           'הביטוי @x + 3@ מתאפס ב־@x = −3@. נקודת המינימום עוברת מ־@(0, 0)@ ל־@(−3, 0)@ ולכן שומעים אותה מוקדם יותר.'),
-        explore(quad(0.5,-3,0),'הזזה אנכית','הזיזו את הגרף כלפי מעלה. בדקו את הקלט שבו מתקבל המינימום לפני ההזזה ואחריה.',
-          'k',1,'הביאו את הקודקוד לנקודה @(−3, 1)@ בלי לשנות את ציר הסימטריה.',{showSymmetryPairs:true}),
+        inquiry(6,quad(0.5,-3,0),'לאן זז הקודקוד?', 'נשנה רק את @k@ ב־@y = 0.5(x + 3)² + k@ ונבדוק מה קורה לנקודת המינימום ולנקודה נוספת על הגרף.'),
         calculate(quad(-0.5,1,3),'הצגה קודקודית','נתונה @f(x) = −0.5(x − 1)² + 3@. סמנו את נקודת הקיצון ומצאו שני קלטים שנותנים אותו פלט.',
           'השלימו את פרטי הגרף.',
           [['@x@ של הקודקוד',1,'מתי הסוגריים מתאפסים?'],['הערך המרבי',3,'מה נשאר אחרי איפוס הריבוע?'],['הקלט הנוסף שנותן @f(−1)@',3,'המרחק של @−1@ מציר הסימטריה הוא שתי יחידות.']],
@@ -5871,9 +5917,7 @@ body.teacher-hide-answers .learning-aid{display:none}
           'מהן נקודות האפס של @y = (x − 1)² − 4@?',
           ['@(1, 0)@ בלבד','@(−1, 0)@ וגם @(3, 0)@','@(−3, 0)@ וגם @(1, 0)@'],1,
           'נפתור @(x − 1)² = 4@. נקבל @x − 1 = ±2@ ולכן @x = −1@ או @x = 3@. אפשר לראות זאת גם בפירוק @x² − 2x − 3 = (x + 1)(x − 3)@.',{showMiniTable:true,showSymmetryPairs:true}),
-        explore(quad(1,1,-4),'כמה נקודות אפס יש?', 'העלו את הקודקוד אל ציר @x@ ואז מעליו. מתי הגרף חותך את הציר, מתי הוא נוגע בו ומתי אינו פוגש אותו?',
-          'k',0,'חזרו למצב שבו למשוואה @f(x) = 0@ יש פתרון יחיד.',
-          {tip:math('במשפחה @(x − 1)² + k@ הערך הקטן ביותר הוא @k@. השוו אותו לאפס כדי לקבוע כמה פתרונות יש.')}),
+        inquiry(7,quad(1,1,-4),'מתי לפרבולה יש אפס אחד בדיוק?', 'נזיז את @y = (x − 1)² + k@ מעלה ומטה ונבדוק כמה נקודות משותפות יש לגרף ולציר @x@.'),
         calculate(quad(1,1,-3),'מוצאים שורשים גם בלי פירוק שלם','נתונה המשוואה @x² − 2x − 2 = 0@. הוסיפו 3 לשני הצדדים וכתבו ריבוע שלם.',
           'קיבלתם @(x − 1)² = 3@. מצאו את שני הפתרונות ועגלו למאיות.',
           [['הפתרון הקטן',-0.73,'חשבו @1 − √3@.'],['הפתרון הגדול',2.73,'חשבו @1 + √3@.']],
@@ -5895,12 +5939,9 @@ body.teacher-hide-answers .learning-aid{display:none}
         'בבעיית מקסימום בודקים שהקלט של הקודקוד שייך לתחום הנתון ושהפרבולה פתוחה כלפי מטה.',
         'יש להבחין בין הקלט שמביא למקסימום לבין הערך המרבי עצמו ולציין יחידות לכל אחד.'
       ],
-      exit:'מהן נקודות החיתוך של @y = x²@ עם @y = x + 2@? בדקו את שני הזוגות בשתי המשוואות.',
+      exit:'מהן נקודות החיתוך של @y = x²@ עם @y = 2 − x@? בדקו את שני הזוגות בשתי המשוואות.',
       steps:[
-        predict(duet(quad(1,0,0),line(1,2)), 'משווים פרבולה וישר','השוו @x² = x + 2@. מצאו גם את הערך המשותף בכל פתרון.',
-          'עבור אילו קלטים הגרף של @y = x + 2@ גבוה מהגרף של @y = x²@?',
-          ['@x < −1@ או @x > 2@','@−1 ≤ x ≤ 2@','@−1 < x < 2@'],2,
-          'פותרים @x² − x − 2 = (x + 1)(x − 2) = 0@. מתקבלות הנקודות @(−1, 1)@ ו־@(2, 4)@. ביניהן הישר גבוה יותר, למשל ב־@x = 0@ מתקיים @2 > 0@.'),
+        inquiry(8,duet(quad(1,0,0),line(1,2)),'מתי הישר מעל הפרבולה?', 'נשווה את @f(x) = x²@ ואת @g(x) = x + 2@. נאתר שני מפגשים ונבדוק מה קורה ביניהם ומחוץ להם.'),
         calculate(quad(-1,2,4),'איזה מלבן נותן את השטח הגדול ביותר?',
           'היקף מלבן הוא 8 מטרים. אם רוחבו @x@ מטרים, אורכו @4 − x@ מטרים. רק החלק של הגרף שבו @0 < x < 4@ מתאים למלבן.',
           'השטח הוא @A(x) = x(4 − x)@. מצאו את המקסימום ואת שני הרוחבים שנותנים שטח של 3 מ״ר.',
@@ -6049,6 +6090,225 @@ body.teacher-hide-answers .learning-aid{display:none}
     module.exports = NS;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/* === js/data/inquiries.js === */
+(function(root) {
+  'use strict';
+  const NS = root.SoundMath;
+  const fmt = n => NS.formatSignedLTR(n,2);
+  const line = (m,b) => ({presetId:m>0?'linear_inc':'linear_dec',params:{m,b}});
+  const quad = (a,p,k) => ({presetId:'quadratic',params:{a,p,k}});
+  const constant = c => ({presetId:'constant',params:{c}});
+  // First trial is modelled. The last column in each remaining row belongs to the learner.
+  // Independent claims and predictions deliberately use different option orders.
+  const investigations = {
+    1:{
+      question:'אם נוריד את הישר מגובה 2 לגובה @−2@, מה יקרה לשיפוע שלו?',
+      guesses:['השיפוע יהיה שלילי','השיפוע יישאר אפס','השיפוע יגדל'], expected:1,
+      key:'c',symbol:'b',range:[-4,4,1], values:[2,0,-2], points:()=>[-1,1],
+      columns:['b','f(−1)','f(1)','Δy'], measure:f=>[f(-1),f(1),f(1)-f(-1)],
+      model:'בגובה 2 מתחילים ומסיימים באותו גובה. השינוי הוא @2 − 2 = 0@.',
+      task:'בכמה השתנה הפלט כשעברנו מקלט @−1@ לקלט @1@?',
+      hint:'חסרו את הפלט השמאלי מהימני. השוו שתי נקודות על אותו ישר.',
+      calculation:v=>'חשבו @('+fmt(v)+') − ('+fmt(v)+')@. גם מספר שלילי יכול להיות הגובה בשתי הנקודות.',
+      ask:'איזה כלל מסביר את שלוש השורות?',
+      rules:[
+        ['כל ישר מתחת לציר יורד.','הסתכלו על שני הפלטים בשורה האחרונה. האם השני קטן יותר?'],
+        ['רק לישר שעובר בראשית יש שיפוע אפס.','בדקו את השינוי בשורה הראשונה, בגובה 2.'],
+        ['בישר אופקי הגובה קבוע לכל קלט, ולכן השיפוע אפס.']
+      ],
+      proof:'לכל שני קלטים שונים מתקבל @Δy = b − b = 0@. מחלקים בשינוי בקלט שאינו אפס ומקבלים שיפוע אפס.',
+      stem:'השוו בין השורה הראשונה לאחרונה. מה השתנה בין הישרים ומה נשאר קבוע בכל אחד?',
+      application:{
+        prompt:'ישר אופקי עובר בנקודה @(1, −5)@. מצאו את הפלט בקלט 3 ואת השיפוע.',
+        fields:[['@f(3)@',-5,'איזה שיעור של הנקודה קובע את הגובה?'],['השיפוע',0,'השוו את הגובה בקלטים 1 ו־3.']],
+        solution:'כל הנקודות בגובה @−5@. בשני צעדים הפלט השתנה ב־0 ולכן השיפוע @0 / 2 = 0@.',
+        plot:constant(-5), points:[1,3]
+      }
+    },
+    2:{
+      question:'כשמתקדמים ימינה מעבר לנקודת האפס, האם משתנה גם כיוון הישר?',
+      guesses:['הישר מתחיל לעלות','הישר נעשה אופקי','הישר ממשיך לרדת'],expected:2,
+      key:'x',symbol:'x',range:[-2,5,1],values:[0,1,2,3],points:v=>[v],
+      columns:['x','f(x)'],measure:(f,g,x)=>[f(x)],
+      model:'בקלט 0 גובה הישר הוא @2 − 0 = 2@. זו הנקודה @(0, 2)@ על הציר האנכי.',
+      task:'מהו הפלט בנקודה המסומנת על הישר?',
+      hint:'התחילו בגובה 2. בכל צעד ימינה הגובה קטן ביחידה.',
+      calculation:v=>'הציבו בנוסחה וחשבו @2 − '+fmt(v)+'@. השאירו את הסימן בתשובה.',
+      ask:'מה מראים הערכים משני צדי נקודת האפס?',
+      rules:[
+        ['בכל צעד הפלט קטן ביחידה. הסימן מתחלף והירידה נמשכת.'],
+        ['מרגע שהפלט שלילי הישר עולה.','השוו את הפלט בקלט 2 לפלט בקלט 3. מה קטן יותר?'],
+        ['בנקודת האפס גם השיפוע מתאפס.','בדקו את השינוי בין הקלטים 1 ו־2 ובין 2 ו־3.']
+      ],
+      proof:'השיפוע הוא @−1@ בכל הישר. הפלט חיובי עבור @x < 2@, אפס ב־@x = 2@ ושלילי עבור @x > 2@. החיתוך עם הציר האופקי הוא @(2, 0)@.',
+      stem:'בחרו שני קלטים שהפלטים שלהם שונים בסימנם. איך רואים שהישר יורד ביניהם?',
+      application:{
+        prompt:'בישר @y = 6 − 2x@ מצאו את החיתוכים עם שני הצירים.',
+        fields:[['הקלט כאשר @y = 0@',3,'פתרו @6 − 2x = 0@.'],['הפלט כאשר @x = 0@',6,'הציבו אפס במקום המשתנה.']],
+        solution:'החיתוך עם הציר האופקי הוא @(3, 0)@ ועם הציר האנכי @(0, 6)@. מימין ל־3 הפלט שלילי והישר ממשיך לרדת.',
+        plot:line(-2,6),points:[0,3]
+      }
+    },
+    3:{
+      question:'כששיפוע הישר הוא 2, בכמה ישתנה הפלט אם נתקדם שתי יחידות ימינה?',
+      guesses:['יעלה ב־4','יעלה ב־2','יעלה ביחידה אחת'],expected:0,
+      key:'m',symbol:'m',range:[-2,2,0.5],values:[1,2,0.5,-1],points:()=>[0,2],
+      columns:['m','f(0)','f(2)','Δy'],measure:f=>[f(0),f(2),f(2)-f(0)],
+      model:'בשיפוע 1 התקדמנו שתי יחידות. השינוי הכולל הוא @2 − 0 = 2@.',
+      task:'מה השינוי הכולל בפלט בשני הצעדים, כולל הסימן?',
+      hint:'חסרו את הערך בתחילת הדרך מהערך בסופה. אם ירדתם, השינוי שלילי.',
+      calculation:v=>'בכל אחד משני הצעדים משתנה הפלט ב־@'+fmt(v)+'@. חשבו @2 · ('+fmt(v)+')@.',
+      ask:'איך מסבירים את הקשר בין השיפוע לשינוי הכולל?',
+      rules:[
+        ['השיפוע שווה לכל שינוי כולל בגובה.','בשורה הראשונה השיפוע 1. בכמה עלינו בשני צעדים?'],
+        ['השיפוע מתאר שינוי ליחידה. בשתי יחידות השינוי הוא @2m@.'],
+        ['ככל שהשיפוע קטן יותר, נקודת ההתחלה נמוכה יותר.','השוו את כל הערכים בעמודה @f(0)@.']
+      ],
+      proof:'בישר @y = mx + b@ מתקיים @f(2) − f(0) = (2m + b) − b = 2m@. כדי למצוא את השיפוע מחלקים את השינוי הכולל ב־2.',
+      stem:'הסבירו בעזרת אחת השורות מדוע חשוב לדעת כמה צעדים התקדמנו.',
+      application:{
+        prompt:'ישר עובר דרך @(−1, −3)@ ו־@(2, 3)@. מצאו את השיפוע. מה יהיה השינוי בפלט בארבעה צעדים ימינה?',
+        fields:[['השיפוע',2,'חלקו את השינוי בגובה במרחק האופקי בין שתי הנקודות.'],['השינוי בארבעה צעדים',8,'הכפילו את השינוי ליחידה במספר הצעדים.']],
+        solution:'בשלושה צעדים עלינו ב־6, ולכן @m = 6 / 3 = 2@. בארבעה צעדים נעלה ב־@4 · 2 = 8@.',
+        plot:line(2,-1),points:[-1,2]
+      }
+    },
+    4:{
+      question:'בתחילה, בקלט אפס, הגרף של @f@ גבוה יותר. מה יקרה כשנגדיל את הקלט?',
+      guesses:['הפער יישאר קבוע','הפער יגדל לטובת @f@','הגרפים ייפגשו ואחר כך @g@ תהיה גבוהה יותר'],expected:2,
+      key:'x',symbol:'x',range:[-2,4,1],values:[0,1,2,3],points:v=>[v],
+      columns:['x','f(x)','g(x)','f − g'],measure:(f,g,x)=>[f(x),g(x),f(x)-g(x)],
+      model:'בקלט 0 ההפרש הוא @1 − (−1) = 2@. הסימן החיובי אומר שהגרף של @f@ גבוה יותר.',
+      task:'מהו ההפרש @f(x) − g(x)@ בקלט שבחרתם?',
+      hint:'הקפידו על סדר החיסור. אפס מציין שוויון והפרש שלילי מציין שהגרף השני גבוה יותר.',
+      calculation:(v,r)=>'חשבו @'+fmt(r[0])+' − ('+fmt(r[1])+')@. אפשר לקבל גם תוצאה שלילית.',
+      ask:'מה מסביר את חילוף הסדר בין הגרפים?',
+      rules:[
+        ['ל־@g@ שיפוע גדול יותר. בכל צעד היא מצמצמת את הפער ביחידה ועוברת את @f@ אחרי המפגש.'],
+        ['שני הישרים עולים ולכן אינם יכולים להיפגש.','מצאו בטבלה שורה שבה ההפרש הוא אפס.'],
+        ['כשההפרש מתאפס גם שני הפלטים אפס.','קראו את שני הפלטים בשורת השוויון.']
+      ],
+      proof:'ההפרש הוא @0.5x + 1 − (1.5x − 1) = 2 − x@. הוא מתאפס ב־2. בהצבה בשני הישרים מתקבל פלט 2, ולכן המפגש הוא @(2, 2)@.',
+      stem:'באילו שתי שורות אפשר לראות שהישרים החליפו סדר? מה סימן ההפרש בכל שורה?',
+      application:{
+        prompt:'היכן נפגשים הישרים @y = 7 − x@ ו־@y = x + 1@? מצאו את שני שיעורי הנקודה.',
+        fields:[['הקלט המשותף',3,'השוו את הביטויים והוסיפו @x@ לשני הצדדים.'],['הפלט המשותף',4,'הציבו את הקלט בכל אחד מהביטויים.']],
+        solution:'מ־@7 − x = x + 1@ מקבלים @2x = 6@. בשני הישרים הקלט 3 נותן פלט 4. נקודת המפגש היא @(3, 4)@.',
+        plot:line(-1,7),second:line(1,1),points:[3]
+      }
+    },
+    5:{
+      question:'נשנה את המקדם מ־@0.5@ ל־@−0.5@. מה יקרה לפלט בקלט 2?',
+      guesses:['הסימן יתחלף והמרחק מאפס יישמר','הפלט יישאר חיובי בגלל הריבוע','הפלט יתאפס'],expected:0,
+      key:'a',symbol:'a',range:[-1.5,1.5,0.5],values:[1,0.5,-0.5,0],points:()=>[-2,2],
+      columns:['a','f(−2)','f(0)','f(2)'],measure:f=>[f(-2),f(0),f(2)],
+      model:'במקדם 1 מתקבל @f(2) = 1 · 2² = 4@. גם הקלט @−2@ נותן 4 כי @(−2)² = 4@.',
+      task:'מהו הפלט בקלט 2 עבור המקדם שנבחר?',
+      hint:'העלו את הקלט בריבוע ורק אחר כך הכפילו במקדם. בדקו עם הקלט הנגדי.',
+      calculation:v=>'חשבו @('+fmt(v)+') · 4@. סימן המקדם משפיע על סימן המכפלה.',
+      ask:'איזה תיאור מתאים לכל המקרים שבדקתם?',
+      rules:[
+        ['כשהמקדם שלילי שני הקלטים המנוגדים נותנים פלטים מנוגדים.','השוו את הפלטים בשני קצות השורה של @a = −0.5@.'],
+        ['כשהמקדם אפס מתקבלת פרבולה צרה מאוד.','הציבו אפס במקום המקדם. מה יישאר לכל קלט?'],
+        ['החלפת סימן של מקדם שאינו אפס משקפת את הגרף ביחס לציר האופקי. במקדם אפס מתקבל ישר.']
+      ],
+      proof:'בשני הקלטים @±2@ הפלט הוא @4a@. הקטנת @|a|@ מקרבת את הנקודות לציר ומרחיבה את הפרבולה כל עוד @a ≠ 0@. כש־@a = 0@ מקבלים @y = 0@.',
+      stem:'בחרו שתי שורות שבהן ערכי המקדם מנוגדים. מה נשמר ומה התהפך?',
+      application:{
+        prompt:'פרבולה מהמשפחה @y = ax²@ עוברת דרך @(2, −6)@. מצאו את המקדם ואת הפלט בקלט הנגדי.',
+        fields:[['המקדם @a@',-1.5,'חלקו את הפלט הנתון בריבוע של הקלט.'],['@f(−2)@',-6,'השוו את הריבועים של שני הקלטים.']],
+        solution:'בהצבה מתקבל @4a = −6@, ולכן @a = −1.5@. גם בקלט @−2@ מקבלים @−6@. הפרבולה פתוחה כלפי מטה.',
+        plot:quad(-1.5,0,0),points:[-2,2]
+      }
+    },
+    6:{
+      question:'נוסיף 1 מחוץ לריבוע. לאן יעבור הקודקוד שנמצא עכשיו ב־@(−3, 0)@?',
+      guesses:['יחידה ימינה','יחידה למעלה','יחידה שמאלה'],expected:1,
+      key:'k',symbol:'k',range:[-3,3,1],values:[0,1,-2],points:()=>[-3,-1],
+      columns:['k','f(−1)','f(−3)'],measure:f=>[f(-1),f(-3)],
+      model:'כאשר @k = 0@, בהצבת @−3@ הסוגריים מתאפסים והגובה הוא 0. בקלט @−1@ הגובה הוא 2.',
+      task:'איזה גובה מתקבל בקלט @−3@ אחרי ההזזה?',
+      hint:'בדקו איזה חלק בביטוי מתאפס בקלט הזה ומה נשאר מחוץ לסוגריים.',
+      calculation:v=>'חשבו @0.5 · (−3 + 3)² + ('+fmt(v)+')@. השוו את התוצאה לפלט בקלט @−1@.',
+      ask:'מה מסביר את השינוי בשתי עמודות הפלט?',
+      rules:[
+        ['משנים את הגובה רק בקודקוד.','השוו גם את הפלטים בקלט @−1@ בכל השורות.'],
+        ['אותו מספר נוסף לכל הפלטים. הקלט של המינימום נשאר @−3@.'],
+        ['כל תוספת חיובית מזיזה את הפרבולה ימינה.','האם השתנה הקלט שמאפס את הסוגריים?']
+      ],
+      proof:'בכל קלט התוספת לפלט המקורי היא @k@. הביטוי @0.5(x + 3)²@ מקבל את ערכו הקטן ביותר ב־@x = −3@. לכן הקודקוד הוא @(−3, k)@.',
+      stem:'הראו בעזרת שני קלטים שונים כיצד השתנו הגבהים כשעברתם מהשורה הראשונה לאחרונה.',
+      application:{
+        prompt:'נתונה @y = 2(x − 4)² − 3@. מה הקלט שבו מתקבל המינימום ומה ערכו?',
+        fields:[['הקלט בקודקוד',4,'פתרו @x − 4 = 0@.'],['הערך הקטן ביותר',-3,'אחרי שהריבוע התאפס, מה נשאר?']],
+        solution:'הריבוע מתאפס בקלט 4. בכל קלט אחר מוסיפים מספר חיובי ל־@−3@. נקודת המינימום היא @(4, −3)@.',
+        plot:quad(2,4,-3),points:[3,4]
+      }
+    },
+    7:{
+      question:'אם המינימום יעלה בדיוק לגובה אפס, כמה נקודות אפס שונות יישארו?',
+      guesses:['אף נקודה','שתי נקודות','נקודה אחת'],expected:2,
+      key:'k',symbol:'k',range:[-4,3,1],values:[-4,0,1,-1],points:()=>[1],
+      columns:['k','f(1)','מספר אפסים'],measure:(f,g,k)=>[f(1),k>0?0:k===0?1:2],
+      model:'כשהמינימום בגובה @−4@ פותרים @(x − 1)² = 4@. שני הקלטים @−1@ ו־3 נותנים אפס.',
+      task:'בכמה נקודות שונות הגרף פוגש את הציר האופקי?',
+      hint:'בדקו אם הקודקוד מעל הציר, עליו או מתחתיו. גם נגיעה נחשבת למפגש.',
+      calculation:v=>'פתרו @(x − 1)² = '+fmt(-v)+'@. האם ריבוע יכול לקבל את הערך הזה? אם כן, כמה קלטים מתאימים?',
+      ask:'איזה כלל נכון לפרבולות במשפחה הזאת, הפתוחות כלפי מעלה?',
+      rules:[
+        ['מינימום שלילי נותן שתי נקודות אפס, מינימום אפס נותן אחת ומינימום חיובי אינו מאפשר נקודת אפס.'],
+        ['לכל פרבולה שתי נקודות אפס כי יש לה שני ענפים.','בדקו את השורה שבה המינימום חיובי. עד איזה גובה יורדים הענפים?'],
+        ['נגיעה בציר אינה נחשבת לנקודת אפס.','מה ערך הפונקציה בנקודת הנגיעה?']
+      ],
+      proof:'המשוואה היא @(x − 1)² = −k@. אם אגף ימין חיובי יש שני פתרונות, אם הוא אפס יש פתרון יחיד, ואם הוא שלילי אין פתרון ממשי.',
+      stem:'השוו בין נגיעה לחצייה. מה קורה לסימן הפונקציה משני צדי כל נקודת אפס?',
+      application:{
+        prompt:'פרבולה אחרת נתונה על ידי @y = (x + 2)² − 9@. מצאו את שני הקלטים שבהם היא חוצה את הציר האופקי.',
+        fields:[['הקלט הקטן',-5,'בודדו את הריבוע ובדקו את האפשרות @x + 2 = −3@.'],['הקלט הגדול',1,'בדקו גם את האפשרות @x + 2 = 3@.']],
+        solution:'מתקבל @x + 2 = ±3@. נקודות האפס הן @(−5, 0)@ ו־@(1, 0)@. הקלטים סימטריים סביב @−2@.',
+        plot:quad(1,-2,-9),points:[-5,1]
+      }
+    },
+    8:{
+      question:'לגרפים שני מפגשים. באיזה חלק, לדעתכם, הישר גבוה מהפרבולה?',
+      guesses:['בין שני המפגשים בלבד','מחוץ לשני המפגשים בלבד','בכל מקום חוץ מהמפגשים'],expected:0,
+      key:'x',symbol:'x',range:[-3,3,1],values:[-2,-1,0,2,3],points:v=>[v],
+      columns:['x','f(x)','g(x)','g − f'],measure:(f,g,x)=>[f(x),g(x),g(x)-f(x)],
+      model:'בקלט @−2@ גובה הישר הוא 0 וגובה הפרבולה 4. ההפרש @0 − 4 = −4@ שלילי, ולכן הישר נמוך יותר.',
+      task:'מהו גובה הישר פחות גובה הפרבולה, @g(x) − f(x)@?',
+      hint:'התחילו בגובה הישר. בדקו אם ההפרש שחישבתם מתאים לסדר הגרפים.',
+      calculation:(v,r)=>'חשבו @'+fmt(r[1])+' − '+fmt(r[0])+'@. בשוויון הגבהים ההפרש הוא אפס.',
+      ask:'איפה הישר גבוה ממש מהפרבולה?',
+      rules:[
+        ['@−1 ≤ x ≤ 2@, כולל נקודות המפגש.','בשורות שבהן ההפרש אפס, האם הישר גבוה יותר?'],
+        ['@−1 < x < 2@, כי ההפרש חיובי בין האפסים.'],
+        ['@x < −1@ או @x > 2@, כי הפרבולה פתוחה כלפי מעלה.','בדקו את סימן ההפרש בקלטים @−2@ ו־3.']
+      ],
+      proof:'פותרים @x² = x + 2@ ומקבלים @(x + 1)(x − 2) = 0@. נקודות המפגש הן @(−1, 1)@ ו־@(2, 4)@. ההפרש @g − f = (x + 1)(2 − x)@ חיובי רק בין שני האפסים.',
+      stem:'בחרו קלט בין נקודות המפגש וקלט מחוץ להן. כיצד סימן ההפרש תומך במסקנה?',
+      application:{
+        prompt:'כעת משווים את @y = x²@ לישר @y = 2x + 3@. מצאו את גבולות התחום שבו הישר גבוה יותר.',
+        fields:[['גבול שמאלי',-1,'מצאו את השורש הקטן של @x² − 2x − 3 = 0@.'],['גבול ימני',3,'פרקו את הביטוי למכפלה וחפשו את השורש הגדול.']],
+        solution:'השוויון מתקבל כש־@(x + 1)(x − 3) = 0@. בקלט 0 הישר גבוה יותר. ההפרש חיובי בתחום @−1 < x < 3@, ללא הקצוות.',
+        plot:quad(1,0,0),second:line(2,3),points:[-1,3]
+      }
+    }
+  };
+
+  function trial(step,value) {
+    const spec=investigations[step.inquiryId];
+    const source=step.fnA || step;
+    const plot={presetId:source.presetId,params:{...source.params}};
+    if(spec.key!=='x') plot.params[spec.key]=value;
+    const f=NS.makePresetFn(plot.presetId,plot.params);
+    const g=step.fnB && NS.makePresetFn(step.fnB.presetId,step.fnB.params);
+    return {plot,second:step.fnB,points:spec.points(value),row:spec.measure(f,g,value)};
+  }
+  NS.Inquiries={investigations,trial};
+})(typeof window!=='undefined'?window:globalThis);
 
 </script>
   <script>
@@ -6274,6 +6534,7 @@ body.teacher-hide-answers .learning-aid{display:none}
       completedSteps: {},
       completedLessons: {},
       completedWarmups: {},
+      inquiryProgress: {},
       exitTickets: {},
       lastExamScore: null,
       lastExamTotal: null,
@@ -6309,6 +6570,9 @@ body.teacher-hide-answers .learning-aid{display:none}
         if (typeof parsed.lastExamTotal === 'number' && Number.isFinite(parsed.lastExamTotal) && parsed.lastExamTotal > 0) {
           progress.lastExamTotal = parsed.lastExamTotal;
         }
+        if (parsed.inquiryProgress && typeof parsed.inquiryProgress === 'object' && !Array.isArray(parsed.inquiryProgress)) {
+          progress.inquiryProgress = parsed.inquiryProgress;
+        }
         progress.analytics = mergeAnalytics(parsed.analytics);
       }
     } catch (_) {
@@ -6338,6 +6602,7 @@ body.teacher-hide-answers .learning-aid{display:none}
         completedSteps: progress.completedSteps,
         completedLessons: progress.completedLessons,
         completedWarmups: progress.completedWarmups || {},
+        inquiryProgress: progress.inquiryProgress || {},
         exitTickets: progress.exitTickets || {},
         lastExamScore: typeof progress.lastExamScore === 'number' ? progress.lastExamScore : null,
         lastExamTotal: typeof progress.lastExamTotal === 'number' ? progress.lastExamTotal : null,
@@ -6359,6 +6624,7 @@ body.teacher-hide-answers .learning-aid{display:none}
       completedSteps: {},
       completedLessons: {},
       completedWarmups: {},
+      inquiryProgress: {},
       exitTickets: {},
       lastExamScore: null,
       lastExamTotal: null,
@@ -7127,6 +7393,439 @@ body.teacher-hide-answers .learning-aid{display:none}
 
 </script>
   <script>
+/* === js/ui/inquiry.js === */
+(function(root) {
+  'use strict';
+  const NS=root.SoundMath;
+  const $=NS.UI.$;
+  const fmt=n=>NS.formatSignedLTR(n,2);
+  const math=text=>text.replace(/@([^@]+)@/g,'\u2066$1\u2069');
+  function node(tag,cls,text) {
+    const el=document.createElement(tag);
+    if(cls) el.className=cls;
+    if(text) el.textContent=math(text);
+    return el;
+  }
+  function button(cls,text,action) {
+    const el=node('button',cls,text);
+    el.type='button';
+    el.onclick=action;
+    return el;
+  }
+  function reply() {
+    const el=node('p','iq-feedback');
+    el.setAttribute('role','status');
+    return el;
+  }
+  function answerInput(label) {
+    const field=node('input','build-num-input');
+    field.type='text';
+    field.autocomplete='off';
+    field.dir='ltr';
+    field.maxLength=16;
+    field.placeholder='?';
+    field.setAttribute('aria-label',math(label));
+    return field;
+  }
+
+  NS.renderInquiry=function(st,ctrl,ctx) {
+    const id=st.inquiryId;
+    const spec=NS.Inquiries.investigations[id];
+    const task=spec.application;
+    const cs=ctx.step;
+    const values=spec.values;
+    const trial=value=>NS.Inquiries.trial(st,value);
+    const [min,max,step]=spec.range;
+    const inRange=v=>Number.isFinite(v) && v>=min && v<=max && Number.isInteger((v-min)/step);
+    const saved=ctx.inquiryProgress[id] || {};
+    let guess=Number.isInteger(saved.guess) && spec.guesses[saved.guess] ? saved.guess : null;
+    let value=inRange(saved.value) ? saved.value : values[0];
+    const done=new Set([values[0]]);
+    if(guess!==null && Array.isArray(saved.done)) {
+      saved.done.forEach(v=>{if(inRange(v)) done.add(v);});
+    }
+    let explained=values.every(v=>done.has(v)) && saved.explained===true;
+    let applied=explained && saved.applied===true;
+    let note=typeof saved.note==='string' ? saved.note.slice(0,300) : '';
+    const pending=()=>values.find(v=>!done.has(v));
+    const unlocked=()=>guess===null?0:!explained?(pending()===undefined?2:1):3;
+    let phase=Number.isInteger(saved.phase) && saved.phase>=0 ? Math.min(saved.phase,unlocked()) : unlocked();
+    const drafts=new Map();
+    const attempts=new Map();
+    const finalDraft=['',''];
+    const card=node('section','sub-card iq-card');
+    card.setAttribute('aria-label','חקר מונחה');
+    ctrl.append(card);
+    $('btnCourseReset').style.display='inline-flex';
+
+    function save() {
+      ctx.inquiryProgress[id]={phase,guess,done:[...done],value,explained,note,applied};
+      ctx.saveInquiry();
+    }
+    function showGraph(data) {
+      ctx.stopAllAudio();
+      const {plot,second,points}=data;
+      const fn=p=>NS.makePresetFn(p.presetId,p.params);
+      const equation=(p,name)=>NS.formatPresetEquationHTML(p.presetId,p.params,name);
+      const x=points[0];
+      Object.assign(cs,{fnA:fn(plot),fnB:second?fn(second):null,presetId:plot.presetId,params:plot.params,
+        keyPoints:null,intersections:[],pinnedPoints:[],activePianoY:null,pianoHits:[],
+        currentX:x,displayX:x,traced:false,revealed:true});
+      $('coursePianoStatus').style.display='none';
+      $('stageEqA').innerHTML=equation(plot,'f');
+      $('stageEqB').style.display=second?'block':'none';
+      if(second) $('stageEqB').innerHTML=equation(second,'g');
+      if(phase>0) {
+        const mark=(x,y,color)=>cs.pinnedPoints.push({x,y,color,label:'('+fmt(x)+', '+fmt(y)+')'});
+        for(const pos of points) {
+          mark(pos,cs.fnA(pos),'#b8abff');
+          if(cs.fnB && cs.fnB(pos)!==cs.fnA(pos)) mark(pos,cs.fnB(pos),'#5ee5ef');
+        }
+      }
+      if(phase>=2 && cs.fnB) cs.intersections=NS.findIntersections(cs.fnA,cs.fnB,-6,6);
+      if(phase>=2 && !cs.fnB && plot.presetId==='quadratic' && plot.params.a!==0) cs.keyPoints=NS.findKeyPoints(cs.fnA,-6,6);
+      ctx.updateReadout(x);
+      ctx.syncPlayLabels();
+    }
+    function go(next) {
+      if(next>unlocked()) return;
+      if(next===1 && phase===0 && done.has(value) && pending()!==undefined) value=pending();
+      phase=next;
+      save();
+      draw(true);
+    }
+    function choices(labels,select,selected) {
+      const list=node('div','iq-choices');
+      const buttons=labels.map((label,i)=>{
+        const b=button('choice-btn','',()=>select(i,buttons));
+        b.append(node('span','choice-key',String.fromCharCode(1488+i)),node('span','',label));
+        b.setAttribute('aria-pressed',String(i===selected));
+        b.classList.toggle('poe-selected',i===selected);
+        list.append(b);
+        return b;
+      });
+      return list;
+    }
+    function highlight(buttons,i) {
+      buttons.forEach((b,j)=>{
+        b.setAttribute('aria-pressed',String(j===i));
+        b.classList.toggle('poe-selected',j===i);
+      });
+    }
+    function predict() {
+      card.append(node('h4','question',spec.question),
+        node('p','iq-muted','בחרו השערה. היא תישמר להשוואה עם התוצאות, ללא ציון.'));
+      let selection=guess;
+      const begin=button('btn-primary iq-begin','לניסוי ולבדיקת ההשערה',()=>{
+        guess=selection;
+        go(1);
+      });
+      begin.disabled=guess===null;
+      const list=choices(spec.guesses,(i,buttons)=>{
+        selection=i;
+        highlight(buttons,i);
+        begin.disabled=false;
+      },selection);
+      if(guess!==null) list.querySelectorAll('button').forEach(b=>b.disabled=true);
+      card.append(list,begin);
+    }
+
+    function journal(active) {
+      const table=node('table','iq-table');
+      table.dir='ltr';
+      const caption=table.createCaption();
+      caption.dir='rtl';
+      caption.textContent=active?'בחרו שורה, או נסו ערך משלכם במחוון':'מחברת הניסוי';
+      const head=table.createTHead().insertRow();
+      spec.columns.forEach(text=>{
+        const th=node('th','',text);
+        th.scope='col';
+        head.append(th);
+      });
+      const body=table.createTBody();
+      const ordered=new Set([...values,...done]);
+      if(active) ordered.add(value);
+      for(const v of ordered) {
+        const row=body.insertRow();
+        const isSelected=active && value===v;
+        const known=done.has(v);
+        row.classList.toggle('iq-selected',isSelected);
+        const first=node('th');
+        first.scope='row';
+        if(active) {
+          const pick=button('iq-pick',fmt(v),()=>choose(v));
+          pick.dataset.value=String(v);
+          pick.setAttribute('aria-pressed',String(isSelected));
+          pick.setAttribute('aria-label',math('@'+spec.symbol+' = '+fmt(v)+'@ · '+(known?'נרשם':'לבדיקה')));
+          row.onclick=e=>{if(!pick.contains(e.target)) choose(v)};
+          first.append(pick);
+        } else first.textContent=fmt(v);
+        row.append(first);
+        const data=trial(v).row;
+        data.forEach((n,i)=>{
+          const last=i===data.length-1;
+          const cell=row.insertCell();
+          cell.textContent=known || (isSelected && !last) ? fmt(n) : last?'?':'·';
+          if(last && known) cell.className='iq-result';
+        });
+      }
+      return table;
+    }
+
+    // Compare only the marked points. Moving to another row cancels the pending note.
+    function listen() {
+      ctx.stopAllAudio();
+      const [first,second]=spec.points(value);
+      function sound(x,fn,voice) {
+        const y=fn(x);
+        cs.currentX=x;
+        cs.displayX=x;
+        ctx.updateReadout(x);
+        if(NS.viewportGainFactor(y)>0) {
+          NS.audio.playStepNote(y,x,{duration:0.4,voice});
+          ctx.renderer.addRipple(x,y,voice?'#5ee5ef':'#b8abff');
+        }
+      }
+      sound(first,cs.fnA,0);
+      if(cs.fnB || second!==undefined) {
+        cs.symTimer=setTimeout(()=>{
+          cs.symTimer=null;
+          sound(second===undefined?first:second,cs.fnB || cs.fnA,cs.fnB?1:0);
+        },500);
+      }
+    }
+
+    function choose(v) {
+      value=v;
+      save();
+      const selected=trial(value);
+      showGraph(selected);
+      const slider=card.querySelector('input[type=range]');
+      slider.value=String(value);
+      slider.style.setProperty('--amount',100*(value-min)/(max-min)+'%');
+      card.querySelector('output').textContent=spec.symbol+' = '+fmt(value);
+      const focus=document.activeElement;
+      const table=card.querySelector('.iq-table');
+      const replaceFocus=table && table.contains(focus);
+      table.replaceWith(journal(true));
+      if(replaceFocus) card.querySelector('.iq-pick[aria-pressed=true]').focus({preventScroll:true});
+      const area=card.querySelector('.iq-trial');
+      area.replaceChildren();
+      const outside=card.querySelector('.iq-outside');
+      outside.hidden=!cs.pinnedPoints.some(p=>Math.abs(p.y)>6);
+      const next=pending();
+      const data=selected.row;
+      if(!values.includes(value)) area.append(node('p','iq-muted','ניסוי משלכם · תוכלו להוסיף את המדידה למחברת או לחזור לשורות הנתונות.'));
+      if(done.has(value)) {
+        area.append(node('p','iq-confirm',value===values[0]?spec.model:
+          '✓ נרשם במחברת. עבור @'+spec.symbol+' = '+fmt(value)+'@ קיבלתם @'+fmt(data.at(-1))+'@.'));
+      } else {
+        const form=node('form','iq-entry');
+        const label=node('label','',spec.task);
+        label.htmlFor='trialAnswer';
+        const field=answerInput(spec.task);
+        field.id='trialAnswer';
+        field.value=drafts.get(value)||'';
+        const check=node('button','btn-primary','בדיקה ורישום');
+        check.type='submit';
+        const feedback=reply();
+        feedback.id='trialHint';
+        field.setAttribute('aria-describedby','trialHint');
+        field.oninput=()=>{
+          drafts.set(value,field.value);
+          field.removeAttribute('aria-invalid');
+          feedback.textContent='';
+        };
+        form.onsubmit=e=>{
+          e.preventDefault();
+          const n=NS.parseCourseNumber(field.value);
+          if(!Number.isFinite(n) || n!==data.at(-1)) {
+            field.setAttribute('aria-invalid','true');
+            if(!Number.isFinite(n)) feedback.textContent='הזינו מספר. אפשר גם לכתוב שבר כמו 1/2.';
+            else {
+              const count=(attempts.get(value)||0)+1;
+              attempts.set(value,count);
+              feedback.textContent=math(count===1?spec.hint:spec.calculation(value,data));
+            }
+            field.focus();
+            field.select();
+            return;
+          }
+          done.add(value);
+          card.querySelector('.iq-model').open=false;
+          choose(value);
+          card.querySelector('.iq-continue').focus();
+          NS.UI.announce('התוצאה נרשמה במחברת.');
+        };
+        form.append(label,field,check,feedback);
+        area.append(form);
+        if(values.includes(value)) return;
+      }
+      area.append(button('btn-primary iq-continue',next===undefined?'להשוואה ולהסקת מסקנה':'לשורה הבאה לבדיקה',()=>{
+        if(next===undefined) go(2);
+        else {
+          choose(next);
+          card.querySelector('#trialAnswer').focus({preventScroll:true});
+        }
+      }));
+    }
+
+    function experiment() {
+      const control=node('div','iq-control slider-row');
+      const label=node('label','',spec.key==='x'?'בחרו קלט לניסוי':'שנו את @'+spec.symbol+'@ וצפו בגרף');
+      label.htmlFor='trialSlider';
+      const output=node('output');
+      output.dir='ltr';
+      const slider=node('input');
+      Object.assign(slider,{type:'range',min,max,step,dir:'ltr',id:'trialSlider'});
+      slider.oninput=()=>choose(Number(slider.value));
+      control.append(label,output,slider);
+      const intro=node('details','iq-model');
+      intro.append(node('summary','','איך חישבנו את השורה הראשונה?'),node('p','',spec.model));
+      intro.open=done.size===1;
+      const tools=node('div','iq-tools');
+      const audioText=st.fnB?'האזנה ל־@f@ ואז ל־@g@':spec.points(value).length===1?'האזנה לנקודה':'האזנה משמאל לימין';
+      const play=button('btn-secondary iq-listen',audioText,listen);
+      play.insertAdjacentHTML('afterbegin',NS.Studio.icon('headset'));
+      const zoom=button('btn-secondary iq-zoom','הצגת הגרף',()=>{
+        zoom.setAttribute('aria-expanded','true');
+        const back=$('btnGraphFocus');
+        back.click();
+        back.focus({preventScroll:true});
+      });
+      tools.append(play,zoom);
+      const outside=node('p','iq-muted iq-outside','אחת הנקודות מחוץ לחלון הגרף ולטווח השמע. השתמשו בערכים שבטבלה.');
+      card.append(control,tools,outside,journal(true),intro,node('div','iq-trial'));
+      choose(value);
+    }
+
+    function conclude() {
+      const correct=spec.rules.findIndex(pair=>!pair[1]);
+      const feedback=reply();
+      const list=choices(spec.rules.map(r=>r[0]),(i,buttons)=>{
+        highlight(buttons,i);
+        if(i!==correct) {
+          feedback.textContent=math(spec.rules[i][1]);
+          return;
+        }
+        explained=true;
+        save();
+        draw(false);
+        card.querySelector('.iq-proof').focus();
+      },explained?correct:null);
+      card.append(node('p','iq-guess','ההשערה שלכם · '+spec.guesses[guess]),journal(false),
+        node('h4','question',spec.ask));
+      if(!explained) {
+        card.append(list,feedback);
+        return;
+      }
+      const proof=node('div','iq-proof insight-box');
+      proof.tabIndex=-1;
+      proof.append(node('strong','',guess===spec.expected?'הנתונים תומכים בהשערה שלכם.':'הנתונים הובילו למסקנה אחרת.'),
+        node('p','',spec.rules[correct][0]),node('p','',spec.proof));
+      const label=node('label','iq-note',spec.stem);
+      const response=node('textarea');
+      response.rows=2;
+      response.maxLength=300;
+      response.placeholder='נימוק במילים שלכם · רשות, נשמר בדפדפן זה בלבד';
+      response.value=note;
+      response.oninput=()=>{note=response.value;save()};
+      label.append(response);
+      card.append(proof,label,button('btn-primary iq-apply','לבדיקה על מקרה חדש',()=>go(3)));
+    }
+
+    function apply() {
+      card.append(node('h4','question',task.prompt));
+      if(applied) {
+        const solution=node('div','iq-proof insight-box');
+        solution.tabIndex=-1;
+        solution.append(node('strong','','✓ החקר הושלם'),node('p','',task.solution));
+        if(note) {
+          const own=node('p','iq-guess');
+          own.textContent='הנימוק שלכם · '+note;
+          solution.append(own);
+        }
+        card.append(solution,button('btn-primary iq-finish','המשך לשלב הבא',ctx.nextStep),
+          button('btn-secondary iq-restart','חקר חוזר',()=>{
+            guess=null;explained=false;applied=false;note='';value=values[0];
+            done.clear();done.add(value);attempts.clear();drafts.clear();finalDraft.fill('');
+            go(0);
+          }));
+        return;
+      }
+      card.append(node('p','iq-muted','פתרו לפי הנתונים החדשים. הגרף מציג את הניסוי הקודם ויעבור למקרה החדש אחרי הפתרון.'));
+      const form=node('form','iq-application');
+      const feedback=reply();
+      const fields=task.fields.map(([title],i)=>{
+        const label=node('label','',title);
+        const input=answerInput(title);
+        input.value=finalDraft[i];
+        input.oninput=()=>{
+          input.removeAttribute('aria-invalid');
+          feedback.textContent='';
+          finalDraft[i]=input.value;
+        };
+        label.append(input);
+        form.append(label);
+        return input;
+      });
+      const submit=node('button','btn-primary','בדיקת הפתרון');
+      submit.type='submit';
+      form.append(submit,feedback);
+      form.onsubmit=e=>{
+        e.preventDefault();
+        let first=-1;
+        fields.forEach((field,i)=>{
+          const valid=NS.parseCourseNumber(field.value)===task.fields[i][1];
+          field.setAttribute('aria-invalid',String(!valid));
+          if(!valid && first<0) first=i;
+        });
+        if(first>=0) {
+          feedback.textContent=math(task.fields[first][0]+' · '+(Number.isFinite(NS.parseCourseNumber(fields[first].value))?
+            task.fields[first][2]:'הזינו מספר כדי להמשיך.'));
+          fields[first].focus();
+          return;
+        }
+        applied=true;
+        save();
+        ctx.markStepDone();
+        draw(false);
+        card.querySelector('.iq-proof').focus();
+      };
+      card.append(form);
+    }
+
+    function draw(focus) {
+      const bar=node('nav','iq-steps');
+      bar.setAttribute('aria-label','שלבי החקר');
+      ['השערה','ניסוי','מסקנה','יישום'].forEach((name,i)=>{
+        const b=button('','',()=>go(i));
+        b.append(node('span','',i<unlocked() || applied?'✓':String(i+1)),node('span','',name));
+        if(phase===i) b.setAttribute('aria-current','step');
+        b.disabled=i>unlocked();
+        bar.append(b);
+      });
+      $('stepInstruction').textContent=phase===3 ? (applied?
+        'הגרף מציג את הפתרון למקרה החדש. חזרו למחברת דרך ״ניסוי״ כדי להשוות לתוצאות הקודמות.':
+        'השתמשו בכלל שניסחתם כדי לפתור שאלה חדשה. תוכלו לחזור למחברת בכל שלב.') : st.instruction;
+      card.dataset.phase=String(phase);
+      card.replaceChildren(bar);
+      if(phase!==1) showGraph(phase===3 && applied?task:trial(phase===0?values[0]:value));
+      [predict,experiment,conclude,apply][phase]();
+      if(focus) {
+        const current=bar.querySelector('[aria-current]');
+        current.focus({preventScroll:true});
+        const bounds=card.getBoundingClientRect();
+        if(bounds.top<0 || bounds.top>window.innerHeight*0.55) card.scrollIntoView({block:'start'});
+        NS.UI.announce('שלב '+(phase+1)+' מתוך 4 בחקר');
+      }
+    }
+    draw(false);
+  };
+})(window);
+
+</script>
+  <script>
 /* === js/ui/step-renderers.js === */
 (function (root) {
   'use strict';
@@ -7153,7 +7852,6 @@ body.teacher-hide-answers .learning-aid{display:none}
     ctx.step.displayX = x;
     ctx.step.traced = true;
     ctx.updateReadout(x);
-    ctx.checkMission();
     if (NS.isFiniteReal(y) && NS.viewportGainFactor(y) > 0) {
       NS.audio.playStepNote(y, x, { duration: 0.35 });
       ctx.renderer.addRipple(x, y, 'var(--curve-1)');
@@ -7215,9 +7913,8 @@ body.teacher-hide-answers .learning-aid{display:none}
         cs.predictionRevealed = true;
         $('lessonCard').classList.remove('predicting');
         $('canvasDragHint').classList.remove('hidden');
-        if (st.missionText) $('missionBanner').style.display = 'flex';
         if (ctx.recordPrediction) ctx.recordPrediction(isCorrect);
-        if (!st.missionText) ctx.markStepDone();
+        ctx.markStepDone();
       }
     });
     cs.onAudioObserved = card.markListened;
@@ -7226,7 +7923,7 @@ body.teacher-hide-answers .learning-aid{display:none}
     ctx.syncPlayLabels();
   }
 
-  function renderListenOrExplore(st, ctrl, ctx) {
+  function renderListen(st, ctrl, ctx) {
     const cs = ctx.step;
     cs.presetId = st.presetId;
     cs.params = Object.assign({}, st.params);
@@ -7238,7 +7935,6 @@ body.teacher-hide-answers .learning-aid{display:none}
 
     attachPredictionCard(st, ctrl, ctx);
 
-    const hasSliders = Array.isArray(st.sliders) && st.sliders.length > 0;
     const tableHost = st.showMiniTable ? document.createElement('div') : null;
     const clearSymTimer = function () {
       if (cs.symTimer) {
@@ -7301,44 +7997,9 @@ body.teacher-hide-answers .learning-aid{display:none}
 
     attachScaffoldFadeBar(st, ctrl, ctx, tableHost);
 
-    const onParamChange = function () {
-      clearSymTimer();
-      if (st.showSymmetryPairs) cs.pinnedPoints = null;
-      cs.fnA = NS.makePresetFn(cs.presetId, cs.params);
-      cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
-      $('stageEqA').innerHTML = NS.formatPresetEquationHTML(cs.presetId, cs.params, 'f');
-      renderMiniTable();
-      ctx.refreshPianoHits();
-      ctx.updateReadout(cs.currentX);
-      ctx.checkMission();
-      if (!cs.isPlaying) {
-        NS.audio.ensureContext();
-        const yn = cs.fnA(cs.currentX);
-        if (NS.isFiniteReal(yn) && NS.viewportGainFactor(yn) > 0) {
-          NS.audio.playStepNote(yn, cs.currentX, { duration: 0.16 });
-        }
-      }
-    };
-
-    if (hasSliders && st.showMiniTable) {
-      const split = document.createElement('div');
-      split.className = 'explore-split';
-      split.appendChild(buildSliderPanel(cs.presetId, st.sliders, cs.params, onParamChange));
-      renderMiniTable();
-      split.appendChild(tableHost);
-      ctrl.appendChild(split);
-    } else if (hasSliders) {
-      ctrl.appendChild(buildSliderPanel(cs.presetId, st.sliders, cs.params, onParamChange));
-    } else if (st.showMiniTable) {
+    if(tableHost) {
       renderMiniTable();
       ctrl.appendChild(tableHost);
-    }
-
-    if (st.tip) {
-      const tip = document.createElement('div');
-      tip.className = 'insight-box insight-neuro';
-      tip.innerHTML = '<div class="insight-heading">שימו לב</div><div>' + st.tip + '</div>';
-      ctrl.appendChild(tip);
     }
   }
 
@@ -7369,7 +8030,66 @@ body.teacher-hide-answers .learning-aid{display:none}
     const cs = ctx.step;
     attachScaffoldFadeBar(st, ctrl, ctx, null);
 
-    cs.visited = new Set();
+    const solved=new Set();
+    const task=document.createElement('section');
+    task.className='sub-card gallery-check';
+    function ask(idx) {
+      task.replaceChildren();
+      task.hidden=false;
+      const question=document.createElement('h4');
+      question.className='question';
+      const options=document.createElement('div');
+      const feedback=document.createElement('p');
+      feedback.setAttribute('role','status');
+      feedback.className='iq-feedback';
+      task.append(question,options,feedback);
+      const final=solved.size===st.items.length;
+      if(solved.has(idx) && !final) {
+        question.textContent='בדקתם '+solved.size+' מתוך ארבעה ישרים. בחרו ישר שעוד לא בדקתם.';
+        feedback.textContent=typeof st.items[idx].verticalLineX==='number' ?
+          'כל נקודה שהשיעור הראשון שלה הוא 5 שייכת לישר האנכי הזה.' :
+          'בקלט 5 מתקבל פלט יחיד. הנקודה היא ⁦(5, '+NS.formatSignedLTR(cs.fnA(5),0)+')⁩.';
+        return;
+      }
+      const vertical=typeof st.items[idx].verticalLineX==='number';
+      question.textContent=final?'באיזה מקרה הגרף אינו מתאר פונקציה של הקלט?':
+        'אילו ערכי פלט מתאימים לקלט 5 בישר שבחרתם?';
+      const labels=final?['כשיותר מקלט אחד נותן אותו פלט','כשלאותו קלט יש כמה פלטים שונים','כשהשיפוע שלילי']:
+        ['רק 4','כל מספר ממשי','רק 6','רק מינוס שלוש'];
+      const correct=final?1:vertical?1:[4,null,6,-3].indexOf(cs.fnA(5));
+      labels.forEach((text,i)=>{
+        const b=document.createElement('button');
+        b.type='button';
+        b.className='choice-btn choice-btn-compact';
+        b.textContent=text;
+        b.onclick=()=>{
+          if(i!==correct) {
+            feedback.textContent=final?'בדקו את הישר האופקי ואת הישר היורד. כמה פלטים יש בהם לכל קלט בנפרד?':
+              vertical?'האם גם הנקודה ⁦(5, 0)⁩ וגם הנקודה ⁦(5, 1)⁩ שייכות לישר הזה?':
+              'הציבו 5 במקום המשתנה ובדקו את הגובה שבו הקו עובר.';
+            return;
+          }
+          if(final) {
+            b.classList.add('correct');
+            options.querySelectorAll('button').forEach(el=>el.disabled=true);
+            feedback.textContent='בישר האנכי הקלט 5 מתאים לכל פלט. בשלושת הישרים האחרים לכל קלט מתאים פלט יחיד, גם כששני קלטים מקבלים אותו פלט.';
+            ctx.markStepDone();
+            return;
+          }
+          solved.add(idx);
+          grid.children[idx].classList.add('heard');
+          ask(idx);
+          if(!task.querySelector('button')) {
+            const next=document.createElement('button');
+            next.className='btn-secondary';
+            next.textContent='לישר הבא';
+            next.onclick=()=>selectItem(st.items.findIndex((_,j)=>!solved.has(j)));
+            task.append(next);
+          }
+        };
+        options.append(b);
+      });
+    }
     const grid = document.createElement('div');
     grid.className = 'gallery-grid';
 
@@ -7392,9 +8112,9 @@ body.teacher-hide-answers .learning-aid{display:none}
         cs.verticalLine = {
           x: vx,
           color: '#22c55e',
-          label: 'x = ' + NS.formatSignedLTR(vx, 0) + ' · אינו פונקציה'
+          label: 'x = ' + NS.formatSignedLTR(vx, 0)
         };
-        $('stageEqA').innerHTML = '<bdi dir="ltr">x = ' + NS.formatSignedLTR(vx, 0) + '</bdi> · אינו פונקציה';
+        $('stageEqA').innerHTML = '<bdi dir="ltr">x = ' + NS.formatSignedLTR(vx, 0) + '</bdi>';
       } else {
         cs.verticalLine = null;
         cs.presetId = item.presetId;
@@ -7404,7 +8124,9 @@ body.teacher-hide-answers .learning-aid{display:none}
         $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
       }
       grid.querySelectorAll('.gallery-btn').forEach(function (b, i) { b.classList.toggle('active', i === idx); });
-      ctx.updateReadout(X_MIN);
+      cs.currentX=cs.displayX=5;
+      ctx.updateReadout(5);
+      ask(idx);
       if (ctx.syncPlayLabels) ctx.syncPlayLabels();
     }
 
@@ -7415,7 +8137,7 @@ body.teacher-hide-answers .learning-aid{display:none}
       btn.addEventListener('click', function () { selectItem(idx); });
       grid.appendChild(btn);
     });
-    ctrl.appendChild(grid);
+    ctrl.append(grid,task);
     selectItem(0);
   }
 
@@ -8444,8 +9166,8 @@ body.teacher-hide-answers .learning-aid{display:none}
    * Strategy map dispatching every course step type to a focused renderer.
    */
   NS.StepRenderers = {
-    listen: renderListenOrExplore,
-    explore: renderListenOrExplore,
+    listen: renderListen,
+    inquiry: NS.renderInquiry,
     duet_listen: renderDuetListen,
     explore_gallery: renderExploreGallery,
     build_linear: renderBuildLinear,
@@ -9656,7 +10378,11 @@ body.teacher-hide-answers .learning-aid{display:none}
       const full=document.body.classList.toggle('graph-only');
       label($('btnGraphFocus'),full?'shrink':'expand',full?'חזרה לשיעור':'הגדלת הגרף');
       $('btnGraphFocus').setAttribute('aria-pressed',String(full));
-      if(!full)$('btnGraphFocus').focus();
+      if(!full){
+        const origin=document.querySelector('.iq-zoom[aria-expanded="true"]');
+        if(origin) origin.removeAttribute('aria-expanded');
+        (origin || $('btnGraphFocus')).focus();
+      }
     };
     document.addEventListener('keydown',e=>{
       if(e.key!=='Escape')return;
@@ -9731,7 +10457,6 @@ body.teacher-hide-answers .learning-aid{display:none}
       symTimer: null,
       lastStepInt: -999,
       lastBeatInt: -999,
-      missionDone: false,
       answered: false,
       revealed: false,
       userSketch: [],
@@ -9880,7 +10605,7 @@ body.teacher-hide-answers .learning-aid{display:none}
   function syncPlayLabels() {
     const cs=state.step;
     const st=state.warmupActive ? {type:'quiz'} : getCurrentStep();
-    const duet=st.type==='duet_listen'||(st.type==='calculate'&&!!st.fnB);
+    const duet=st.type==='duet_listen'||(['calculate','inquiry'].includes(st.type)&&!!st.fnB);
     const pair=st.type==='pairs';
     const tune=st.type==='tune';
     const playing = id => cs.isPlaying && cs.playWhich===id;
@@ -10030,25 +10755,6 @@ body.teacher-hide-answers .learning-aid{display:none}
     renderStepPills();
   }
 
-  function checkMission() {
-    const st = getCurrentStep();
-    const cs = state.step;
-    if (state.warmupActive || !st.missionType || cs.missionDone) return;
-    let passed = false;
-    if (st.missionType === 'param_eq') passed = cs.params[st.missionParam] === st.missionTarget;
-    else if (st.missionType === 'param_lt') passed = typeof cs.params[st.missionParam] === 'number' && cs.params[st.missionParam] < st.missionTarget;
-    else if (st.missionType === 'param_gte') passed = typeof cs.params[st.missionParam] === 'number' && cs.params[st.missionParam] >= st.missionTarget;
-    else if (st.missionType === 'scrub_near_x') passed = Math.abs(cs.currentX - st.missionTarget) <= (st.missionTolerance || 0.4);
-    if (!passed) return;
-
-    cs.missionDone = true;
-    $('missionBanner').classList.add('done');
-    $('missionStatus').textContent = '✓ בוצע!';
-    $('missionStatus').className = 'badge badge-success';
-    audio.playEarcon('success', 0);
-    markStepDone();
-  }
-
   function refreshPianoHits() {
     const cs = state.step;
     if (typeof cs.activePianoY === 'number' && cs.fnA) {
@@ -10077,7 +10783,7 @@ body.teacher-hide-answers .learning-aid{display:none}
     $('cTelSlopeWrap').hidden = cs.presetId === 'quadratic' || !!cs.fnB;
     $('cTelX').textContent = NS.formatSignedLTR(x, 2);
     const together = cs.fnA && cs.fnB && !state.warmupActive &&
-      ['duet_listen','calculate'].includes(getCurrentStep().type);
+      ['duet_listen','calculate','inquiry'].includes(getCurrentStep().type);
     $('cTelNote').parentElement.hidden = !!together;
     if (together) {
       const value = fn => NS.formatSignedLTR(fn(x), 2);
@@ -10125,17 +10831,10 @@ body.teacher-hide-answers .learning-aid{display:none}
 
   function completedPlayback(st, cs) {
     if (state.warmupActive || !cs.traced) return false;
-    if (st.type === 'explore_gallery') {
-      cs.visited.add(cs.galleryIdx);
-      const btn = $('stepControls').querySelectorAll('.gallery-btn')[cs.galleryIdx];
-      if (btn) btn.classList.add('heard');
-      if (cs.visited.size < st.items.length) return false;
-    }
-    if (st.predict) return false;
+    if (st.predict || st.type === 'inquiry' || st.type === 'explore_gallery') return false;
     if (st.type === 'calculate' || st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'tune' || st.type === 'build_linear' || st.type === 'final_exam') {
       return false;
     }
-    if (st.missionText && !cs.missionDone) return false;
     return true;
   }
 
@@ -10164,6 +10863,8 @@ body.teacher-hide-answers .learning-aid{display:none}
   function buildRendererContext() {
     return {
       step: state.step,
+      inquiryProgress: state.inquiryProgress,
+      saveInquiry: function () { NS.Storage.saveProgress(state); },
       renderer: courseRenderer,
       nextStep: function () { goToLessonStep(state.lessonId, state.stepIdx + 1); },
       completedLessons: state.completedLessons,
@@ -10182,7 +10883,6 @@ body.teacher-hide-answers .learning-aid{display:none}
       countAid,
       finishWarmup: finishWarmup,
       updateReadout: updateReadout,
-      checkMission: checkMission,
       refreshPianoHits: refreshPianoHits,
       markStepDone: markStepDone,
       allActivitiesDone: function () { return !firstMissing() && state.lastExamTotal > 0; },
@@ -10226,7 +10926,7 @@ body.teacher-hide-answers .learning-aid{display:none}
 
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
-      layers: {}, answered: false, revealed: false, missionDone: false, userSketch: [],
+      layers: {}, answered: false, revealed: false, userSketch: [],
       activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
       presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
@@ -10253,7 +10953,6 @@ body.teacher-hide-answers .learning-aid{display:none}
     $('btnCourseReset').style.display = 'none';
     $('courseStage').style.display = 'block';
     $('courseReadout').style.display = 'none';
-    $('missionBanner').style.display = 'none';
 
     const ctrl = $('stepControls');
     ctrl.innerHTML = '';
@@ -10337,7 +11036,7 @@ body.teacher-hide-answers .learning-aid{display:none}
 
     Object.assign(cs, {
       currentX: X_MIN, displayX: X_MIN, traced: false, lastStepInt: -999, lastBeatInt: -999,
-      answered: false, revealed: false, missionDone: false, userSketch: [],
+      answered: false, revealed: false, userSketch: [],
       activePianoY: null, pianoHits: [], pinnedPoints: null, verticalLine: null, extraLines: null,
       verticalTriggered: false, hitPinnedSet: null, symTimer: null,
       presetId: null, params: {}, keyPoints: null, fnB: null, yourFn: null, intersections: [], galleryIdx: 0,
@@ -10383,16 +11082,6 @@ body.teacher-hide-answers .learning-aid{display:none}
     $('btnCourseReset').style.display = 'none';
     $('courseStage').style.display = st.type === 'graduation' ? 'none' : 'block';
     $('courseReadout').style.display = (st.type === 'quiz' || st.type === 'sketch_quiz' || st.type === 'pairs' || st.type === 'final_exam') ? 'none' : 'flex';
-
-    if (st.missionText) {
-      $('missionBanner').style.display = st.predict ? 'none' : 'flex';
-      $('missionText').textContent = 'משימה קצרה: ' + st.missionText;
-      $('missionBanner').classList.remove('done');
-      $('missionStatus').textContent = 'בביצוע';
-      $('missionStatus').className = 'badge';
-    } else {
-      $('missionBanner').style.display = 'none';
-    }
 
     const ctrl = $('stepControls');
     ctrl.innerHTML = '';
@@ -10528,6 +11217,8 @@ body.teacher-hide-answers .learning-aid{display:none}
       goToLessonStep(preset.lessonId, typeof preset.stepIdx === 'number' ? preset.stepIdx : 0);
     }
     const cs = state.step;
+    const check=$('stepControls').querySelector('.gallery-check');
+    if(check) check.hidden=true;
     Object.assign(cs, {
       pinnedPoints: null,
       verticalLine: null,
@@ -10622,7 +11313,7 @@ body.teacher-hide-answers .learning-aid{display:none}
         const beatInt = Math.floor(cs.currentX);
         if (beatInt !== cs.lastBeatInt) { cs.lastBeatInt = beatInt; audio.playBeatPulse(beatInt); }
 
-        const isDuetPlay = cs.playWhich === 'duet' || (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && st.duetQuiz) || (state.warmupActive && cs.warmupDuet)) && cs.playWhich === 'A');
+        const isDuetPlay = cs.playWhich === 'duet' || (!state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB))) || (((!state.warmupActive && st.duetQuiz) || (state.warmupActive && cs.warmupDuet)) && cs.playWhich === 'A');
         if (cs.verticalLine && !cs.fnA) {
           cs.displayX = cs.currentX;
           audio.updateVoice(0, { active: false });
@@ -10786,7 +11477,7 @@ body.teacher-hide-answers .learning-aid{display:none}
         stopAllAudio();
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
-        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
+        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
         if (cs.verticalLine && !cs.fnA) {
           audio.updateVoice(0, { active: false });
           audio.updateVoice(1, { active: false });
@@ -10811,7 +11502,6 @@ body.teacher-hide-answers .learning-aid{display:none}
           audio.updateVoice(0, { active: NS.isFiniteReal(y), y: y, x: x, timbre: 'warm' });
         }
         updateReadout(x);
-        checkMission();
       },
       onScrubMove: function (x) {
         const st = getCurrentStep();
@@ -10821,7 +11511,7 @@ body.teacher-hide-answers .learning-aid{display:none}
         const prevX = cs.currentX;
         cs.currentX = x; cs.displayX = x; cs.traced = true;
 
-        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
+        const isDuetScrub = (!state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
         if (cs.verticalLine && !cs.fnA) {
           audio.updateVoice(0, { active: false });
           audio.updateVoice(1, { active: false });
@@ -10880,7 +11570,6 @@ body.teacher-hide-answers .learning-aid{display:none}
           }
         }
         updateReadout(x);
-        checkMission();
       },
       onScrubEnd: function () { audio.stopAll(); }
     });
@@ -10922,7 +11611,7 @@ body.teacher-hide-answers .learning-aid{display:none}
 
     $('btnCoursePlay').addEventListener('click', function () {
       const st = getCurrentStep();
-      const duet = !state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB));
+      const duet = !state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB));
       startCoursePlay(duet ? 'duet' : 'A');
     });
     $('btnCoursePlayB').addEventListener('click', function () {
@@ -11030,7 +11719,7 @@ body.teacher-hide-answers .learning-aid{display:none}
         cs.currentX = nextX;
         cs.displayX = nextX;
         cs.traced = true;
-        const isDuet = (!state.warmupActive && (st.type === 'duet_listen' || (st.type === 'calculate' && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
+        const isDuet = (!state.warmupActive && (st.type === 'duet_listen' || (['calculate','inquiry'].includes(st.type) && st.fnB))) || (((!state.warmupActive && (st.duetQuiz || st.type === 'tune')) || (state.warmupActive && cs.warmupDuet)) && cs.revealed);
         if (cs.verticalLine && !cs.fnA) {
           if ((prevKeyX < cs.verticalLine.x && nextX >= cs.verticalLine.x) ||
               (prevKeyX > cs.verticalLine.x && nextX <= cs.verticalLine.x) ||
@@ -11053,7 +11742,6 @@ body.teacher-hide-answers .learning-aid{display:none}
           if (NS.isFiniteReal(y) && NS.viewportGainFactor(y) > 0) audio.playStepNote(y, nextX, { duration: 0.34, voice: 0 });
         }
         updateReadout(nextX);
-        checkMission();
       }
     });
 

@@ -5,10 +5,10 @@
 .btn-secondary,.conf-btn,.chip-toggle,.exit-chip{color:var(--text-secondary);background:var(--bg-input)}
 .btn-secondary:hover,.conf-btn:hover,.exit-chip:hover,.chip-toggle:hover{background:var(--accent-soft);color:var(--accent)}
 .btn-primary:disabled,.btn-secondary:disabled{opacity:.5}
-.step-controls,.slider-list,.explore-split,.mastery-dashboard,.reel-layout{display:flex;flex-direction:column;gap:16px}
+.step-controls,.slider-list,.mastery-dashboard,.reel-layout{display:flex;flex-direction:column;gap:16px}
 .step-controls:empty{display:none}
 .sub-card,.grad-card,.card:not(.stage-card),.unit-box{border:1px solid var(--border-subtle);background:var(--bg-card);border-radius:var(--r);padding:24px;box-shadow:var(--panel-shadow)}
-.step-controls>.sub-card,.explore-split,.grad-card{animation:show .32s ease-out}
+.step-controls>.sub-card,.grad-card{animation:show .32s ease-out}
 .poe-card{padding:26px 29px 29px;display:flex;flex-direction:column;gap:20px}
 .poe-head{gap:9px;font-size:15px;font-weight:680;color:var(--accent)}
 .idea-icon{width:34px;height:34px;background:var(--accent-soft);border-radius:11px;display:grid;place-items:center}
@@ -228,7 +228,7 @@
 .badge-enrich{background:var(--accent-soft);color:var(--accent);font-size:12px;padding:3px 8px}
 .core-complete-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-radius:16px;background:var(--success-soft);border:1.5px solid var(--success);color:var(--text-primary);font-size:15px}
 .transfer-group-head{font-size:13.5px;font-weight:800;color:var(--accent);padding:10px 4px 4px;margin-top:8px;border-bottom:1px solid var(--border-subtle)}
-.explore-split>.sub-card,.step-controls>.sub-card{overflow-x:auto}
+.step-controls>.sub-card{overflow-x:auto}
 @media(max-width:600px){
  .track-summary-grid{grid-template-columns:1fr}
 }

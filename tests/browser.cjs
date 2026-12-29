@@ -50,9 +50,36 @@ const assert=require('node:assert/strict');
     assert.ok(await find('.poe-card .insight-box').isVisible());
     if(l===5)assert.equal(await find('.val-table thead th').count(),5);
    }
-   if(kind==='explore'){
-    if(l===2)await find('.val-table tbody tr').nth(4).press('Enter');
-    else await slider(0,({1:-2,3:2,5:-0.5,6:1,7:0})[l]);
+   if(kind==='inquiry'){
+     const data=[
+       [[0,0],2,[-5,0]], [[1,0,-1],0,[3,6]], [[4,1,-2],1,[2,8]], [[1,0,-1],0,[3,4]],
+       [[2,-2,0],2,['-3/2',-6]], [[1,-2],1,[4,-3]], [[1,0,2],0,[-5,1]], [[0,2,0,-4],1,[-1,3]]
+     ][l-1];
+     const [values,rule,application]=data;
+     const notDone=async()=>assert.ok(!(await read()).completedSteps[l+':'+idx]);
+     assert.ok(await find('.iq-begin').isDisabled());
+     await click('.iq-choices button');await click('.iq-begin');
+     if(l===4)await play();
+     await notDone();
+     assert.ok(await find('.iq-steps button').nth(2).isDisabled());
+     for(const value of values){
+       await find('#trialAnswer').fill(String(value));
+       await click('.iq-entry button');
+       await click('.iq-continue');
+     }
+     await click('.iq-choices button',(rule+1)%3);
+     assert.ok(await find('.iq-feedback').isVisible());
+     await click('.iq-choices button',rule);
+     await click('.iq-apply');
+     const inputs=find('.iq-application input');
+     await inputs.first().fill(String(application[0]));
+     await inputs.last().fill('99');
+     await click('.iq-application button');
+     assert.equal(await find('.iq-application input[aria-invalid=true]').count(),1);
+     await notDone();
+     await inputs.last().fill(String(application[1]));
+     await click('.iq-application button');
+     assert.ok(await find('.iq-finish').isVisible());
    }
    if(kind==='calculate'){
      const expected = {1:['1','2','6'],4:['2','3','4'],5:['1/2','1.5','2'],6:['1','3','3'],7:['−0.73','2.73'],8:['2','4','1','3']}[l];
@@ -79,7 +106,15 @@ const assert=require('node:assert/strict');
        if(i<2)assert.ok(!(await read()).completedSteps[l+':'+idx]);
      }
    }
-   if(kind==='explore_gallery')for(let j=0;j<4;j++){await click('.gallery-btn',j);await play()}
+   if(kind==='explore_gallery'){
+     for(let j=0;j<4;j++){
+       await click('.gallery-btn',j);
+       if(j===3)await play();
+       await click('.gallery-check .choice-btn',[2,3,0,1][j]);
+     }
+     assert.ok(!(await read()).completedSteps[l+':'+idx]);
+     await click('.gallery-check .choice-btn',1);
+   }
    if(kind==='duet_listen'&&!poe)await play();
    if(kind==='tune'){
     await play();await slider(0,0.75);await slider(1,-1);

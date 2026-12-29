@@ -392,7 +392,11 @@
       const full=document.body.classList.toggle('graph-only');
       label($('btnGraphFocus'),full?'shrink':'expand',full?'חזרה לשיעור':'הגדלת הגרף');
       $('btnGraphFocus').setAttribute('aria-pressed',String(full));
-      if(!full)$('btnGraphFocus').focus();
+      if(!full){
+        const origin=document.querySelector('.iq-zoom[aria-expanded="true"]');
+        if(origin) origin.removeAttribute('aria-expanded');
+        (origin || $('btnGraphFocus')).focus();
+      }
     };
     document.addEventListener('keydown',e=>{
       if(e.key!=='Escape')return;

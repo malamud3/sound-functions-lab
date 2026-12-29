@@ -356,8 +356,35 @@ function testMilestoneFeatures() {
 
   const l5 = course.getLessonById(5);
   assert.strictEqual(l5.steps[0].showSymmetryPairs, true);
-  assert.strictEqual(l5.steps[1].showSymmetryPairs, true);
-  assert.strictEqual(l5.steps[1].showMiniTable, true);
+  require('../js/data/inquiries.js');
+  const checks=[
+    [[0,0,0],[-5,0]], [[2,1,0,-1],[3,6]], [[2,4,1,-2],[2,8]],
+    [[2,1,0,-1],[3,4]], [[4,2,-2,0],[-1.5,-6]], [[0,1,-2],[4,-3]],
+    [[2,1,0,2],[-5,1]], [[-4,0,2,0,-4],[-1,3]]
+  ];
+  for(const lesson of course.COURSE_LESSONS){
+    const items=lesson.steps.filter(st=>st.type==='inquiry');
+    assert.equal(items.length,1);
+    const st=items[0];
+    assert.equal(st.inquiryId,lesson.id);
+    const spec=course.Inquiries.investigations[lesson.id];
+    const [answers,applied]=checks[lesson.id-1];
+    assert.equal(spec.rules.filter(r=>!r[1]).length,1);
+    assert.ok(spec.guesses[spec.expected]);
+    assert.deepEqual(spec.application.fields.map(field=>field[1]),applied);
+    assert.equal(spec.values.length,answers.length);
+    spec.values.forEach((value,i)=>{
+      const [min,max,tick]=spec.range;
+      assert.ok(value>=min && value<=max && Number.isInteger((value-min)/tick));
+      const {row}=course.Inquiries.trial(st,value);
+      assert.equal(row.length,spec.columns.length-1);
+      assert.ok(row.every(Number.isFinite));
+      assert.equal(row.at(-1),answers[i]);
+      if(lesson.id===5)assert.equal(row[0],row.at(-1));
+      assert.ok(spec.calculation(value,row).length);
+    });
+  }
+  console.log('PASS 8 inquiries, trial values, unique conclusions, independent applications');
   assert.strictEqual(course.getLessonById(6).steps[0].type, 'duet_listen');
   assert.strictEqual(course.getLessonById(6).steps[0].fnA.params.a, 0.5);
   assert.strictEqual(course.getLessonById(6).steps[0].fnA.params.p, 0);
@@ -381,12 +408,6 @@ function testMilestoneFeatures() {
       assert.equal(item.optionFeedback.filter(Boolean).length,item.options.length-1);
       assert.equal(item.optionFeedback[item.correctIndex],null);
       assert.ok(item.explanation);
-    }
-    if(item.missionType==='param_eq'){
-      const sl=course.getPresetById(item.presetId).sliders.find(v=>v.key===item.missionParam);
-      assert.ok(item.missionTarget>=sl.min && item.missionTarget<=sl.max);
-      const ticks=(item.missionTarget-sl.min)/sl.step;
-      assert.ok(Math.abs(ticks-Math.round(ticks))<1e-8);
     }
   }
   const calculations=allItems.filter(item=>item.type==='calculate');

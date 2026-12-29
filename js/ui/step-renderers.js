@@ -23,7 +23,6 @@
     ctx.step.displayX = x;
     ctx.step.traced = true;
     ctx.updateReadout(x);
-    ctx.checkMission();
     if (NS.isFiniteReal(y) && NS.viewportGainFactor(y) > 0) {
       NS.audio.playStepNote(y, x, { duration: 0.35 });
       ctx.renderer.addRipple(x, y, 'var(--curve-1)');
@@ -85,9 +84,8 @@
         cs.predictionRevealed = true;
         $('lessonCard').classList.remove('predicting');
         $('canvasDragHint').classList.remove('hidden');
-        if (st.missionText) $('missionBanner').style.display = 'flex';
         if (ctx.recordPrediction) ctx.recordPrediction(isCorrect);
-        if (!st.missionText) ctx.markStepDone();
+        ctx.markStepDone();
       }
     });
     cs.onAudioObserved = card.markListened;
@@ -96,7 +94,7 @@
     ctx.syncPlayLabels();
   }
 
-  function renderListenOrExplore(st, ctrl, ctx) {
+  function renderListen(st, ctrl, ctx) {
     const cs = ctx.step;
     cs.presetId = st.presetId;
     cs.params = Object.assign({}, st.params);
@@ -108,7 +106,6 @@
 
     attachPredictionCard(st, ctrl, ctx);
 
-    const hasSliders = Array.isArray(st.sliders) && st.sliders.length > 0;
     const tableHost = st.showMiniTable ? document.createElement('div') : null;
     const clearSymTimer = function () {
       if (cs.symTimer) {
@@ -171,44 +168,9 @@
 
     attachScaffoldFadeBar(st, ctrl, ctx, tableHost);
 
-    const onParamChange = function () {
-      clearSymTimer();
-      if (st.showSymmetryPairs) cs.pinnedPoints = null;
-      cs.fnA = NS.makePresetFn(cs.presetId, cs.params);
-      cs.keyPoints = NS.findKeyPoints(cs.fnA, X_MIN, X_MAX);
-      $('stageEqA').innerHTML = NS.formatPresetEquationHTML(cs.presetId, cs.params, 'f');
-      renderMiniTable();
-      ctx.refreshPianoHits();
-      ctx.updateReadout(cs.currentX);
-      ctx.checkMission();
-      if (!cs.isPlaying) {
-        NS.audio.ensureContext();
-        const yn = cs.fnA(cs.currentX);
-        if (NS.isFiniteReal(yn) && NS.viewportGainFactor(yn) > 0) {
-          NS.audio.playStepNote(yn, cs.currentX, { duration: 0.16 });
-        }
-      }
-    };
-
-    if (hasSliders && st.showMiniTable) {
-      const split = document.createElement('div');
-      split.className = 'explore-split';
-      split.appendChild(buildSliderPanel(cs.presetId, st.sliders, cs.params, onParamChange));
-      renderMiniTable();
-      split.appendChild(tableHost);
-      ctrl.appendChild(split);
-    } else if (hasSliders) {
-      ctrl.appendChild(buildSliderPanel(cs.presetId, st.sliders, cs.params, onParamChange));
-    } else if (st.showMiniTable) {
+    if(tableHost) {
       renderMiniTable();
       ctrl.appendChild(tableHost);
-    }
-
-    if (st.tip) {
-      const tip = document.createElement('div');
-      tip.className = 'insight-box insight-neuro';
-      tip.innerHTML = '<div class="insight-heading">שימו לב</div><div>' + st.tip + '</div>';
-      ctrl.appendChild(tip);
     }
   }
 
@@ -239,7 +201,66 @@
     const cs = ctx.step;
     attachScaffoldFadeBar(st, ctrl, ctx, null);
 
-    cs.visited = new Set();
+    const solved=new Set();
+    const task=document.createElement('section');
+    task.className='sub-card gallery-check';
+    function ask(idx) {
+      task.replaceChildren();
+      task.hidden=false;
+      const question=document.createElement('h4');
+      question.className='question';
+      const options=document.createElement('div');
+      const feedback=document.createElement('p');
+      feedback.setAttribute('role','status');
+      feedback.className='iq-feedback';
+      task.append(question,options,feedback);
+      const final=solved.size===st.items.length;
+      if(solved.has(idx) && !final) {
+        question.textContent='בדקתם '+solved.size+' מתוך ארבעה ישרים. בחרו ישר שעוד לא בדקתם.';
+        feedback.textContent=typeof st.items[idx].verticalLineX==='number' ?
+          'כל נקודה שהשיעור הראשון שלה הוא 5 שייכת לישר האנכי הזה.' :
+          'בקלט 5 מתקבל פלט יחיד. הנקודה היא ⁦(5, '+NS.formatSignedLTR(cs.fnA(5),0)+')⁩.';
+        return;
+      }
+      const vertical=typeof st.items[idx].verticalLineX==='number';
+      question.textContent=final?'באיזה מקרה הגרף אינו מתאר פונקציה של הקלט?':
+        'אילו ערכי פלט מתאימים לקלט 5 בישר שבחרתם?';
+      const labels=final?['כשיותר מקלט אחד נותן אותו פלט','כשלאותו קלט יש כמה פלטים שונים','כשהשיפוע שלילי']:
+        ['רק 4','כל מספר ממשי','רק 6','רק מינוס שלוש'];
+      const correct=final?1:vertical?1:[4,null,6,-3].indexOf(cs.fnA(5));
+      labels.forEach((text,i)=>{
+        const b=document.createElement('button');
+        b.type='button';
+        b.className='choice-btn choice-btn-compact';
+        b.textContent=text;
+        b.onclick=()=>{
+          if(i!==correct) {
+            feedback.textContent=final?'בדקו את הישר האופקי ואת הישר היורד. כמה פלטים יש בהם לכל קלט בנפרד?':
+              vertical?'האם גם הנקודה ⁦(5, 0)⁩ וגם הנקודה ⁦(5, 1)⁩ שייכות לישר הזה?':
+              'הציבו 5 במקום המשתנה ובדקו את הגובה שבו הקו עובר.';
+            return;
+          }
+          if(final) {
+            b.classList.add('correct');
+            options.querySelectorAll('button').forEach(el=>el.disabled=true);
+            feedback.textContent='בישר האנכי הקלט 5 מתאים לכל פלט. בשלושת הישרים האחרים לכל קלט מתאים פלט יחיד, גם כששני קלטים מקבלים אותו פלט.';
+            ctx.markStepDone();
+            return;
+          }
+          solved.add(idx);
+          grid.children[idx].classList.add('heard');
+          ask(idx);
+          if(!task.querySelector('button')) {
+            const next=document.createElement('button');
+            next.className='btn-secondary';
+            next.textContent='לישר הבא';
+            next.onclick=()=>selectItem(st.items.findIndex((_,j)=>!solved.has(j)));
+            task.append(next);
+          }
+        };
+        options.append(b);
+      });
+    }
     const grid = document.createElement('div');
     grid.className = 'gallery-grid';
 
@@ -262,9 +283,9 @@
         cs.verticalLine = {
           x: vx,
           color: '#22c55e',
-          label: 'x = ' + NS.formatSignedLTR(vx, 0) + ' · אינו פונקציה'
+          label: 'x = ' + NS.formatSignedLTR(vx, 0)
         };
-        $('stageEqA').innerHTML = '<bdi dir="ltr">x = ' + NS.formatSignedLTR(vx, 0) + '</bdi> · אינו פונקציה';
+        $('stageEqA').innerHTML = '<bdi dir="ltr">x = ' + NS.formatSignedLTR(vx, 0) + '</bdi>';
       } else {
         cs.verticalLine = null;
         cs.presetId = item.presetId;
@@ -274,7 +295,9 @@
         $('stageEqA').innerHTML = NS.formatPresetEquationHTML(item.presetId, item.params, 'f');
       }
       grid.querySelectorAll('.gallery-btn').forEach(function (b, i) { b.classList.toggle('active', i === idx); });
-      ctx.updateReadout(X_MIN);
+      cs.currentX=cs.displayX=5;
+      ctx.updateReadout(5);
+      ask(idx);
       if (ctx.syncPlayLabels) ctx.syncPlayLabels();
     }
 
@@ -285,7 +308,7 @@
       btn.addEventListener('click', function () { selectItem(idx); });
       grid.appendChild(btn);
     });
-    ctrl.appendChild(grid);
+    ctrl.append(grid,task);
     selectItem(0);
   }
 
@@ -1314,8 +1337,8 @@
    * Strategy map dispatching every course step type to a focused renderer.
    */
   NS.StepRenderers = {
-    listen: renderListenOrExplore,
-    explore: renderListenOrExplore,
+    listen: renderListen,
+    inquiry: NS.renderInquiry,
     duet_listen: renderDuetListen,
     explore_gallery: renderExploreGallery,
     build_linear: renderBuildLinear,
