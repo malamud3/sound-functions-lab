@@ -861,7 +861,12 @@
     syncPlayLabels();
   }
 
+  function silentTransferOpen() {
+    return !!$('inquiryIntro').querySelector('.slope-compare[open] .sc-transfer');
+  }
+
   function startCoursePlay(which) {
+    if (silentTransferOpen()) return;
     if (!state.warmupActive && getCurrentStep().type === 'graduation') return;
     if (state.step.predictionLocked) {
       NS.UI.announce('בחרו קודם תחזית');
@@ -1298,6 +1303,7 @@
       }
       if ($('mapModal').classList.contains('open')) return;
       if (e.target.closest('#inquiryIntro')) return;
+      if (state.view === 'course' && silentTransferOpen()) return;
       if (e.code === 'Space' && e.target.closest('button, a, summary')) return;
       if (e.code === 'Space') {
         e.preventDefault();

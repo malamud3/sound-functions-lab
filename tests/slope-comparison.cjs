@@ -181,6 +181,8 @@ const path = require('node:path');
     await page.waitForFunction(()=>!SoundMath.audio.stopSequence);
     assert.equal(await examples.nth(3).getAttribute('aria-pressed'),'true');
     await el('.sc-next').click();
+    assert.equal(await examples.nth(4).getAttribute('aria-pressed'),'true');
+    await el('.sc-transfer .sc-next').click();
     assert.equal(await el('.slope-compare[open]').count(),0);
     await el('.iq-choices button').first().click();
     await el('.iq-begin').click();

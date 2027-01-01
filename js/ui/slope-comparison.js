@@ -9,6 +9,21 @@
 
   // Overlay the relevant comparison only after a correct response.
   function guide(type, rows) {
+    if (type === 'transfer') {
+      // The two slope triangles sit outside the lines so their legs never cross.
+      return `<g class="sc-guide sc-triangles" data-guide="transfer" visibility="hidden">
+        ${rows.map((row,i)=>{
+          const a = row[0], b = row.at(-1);
+          const corner = i ? X(a.x) : X(b.x);
+          const horizontal = i ? Y(b.y) : Y(a.y);
+          return `<g data-line="${i}">
+            <path d="M${X(a.x)} ${Y(a.y)}H${corner}V${Y(b.y)}H${X(b.x)}"/>
+            <text x="${(X(a.x)+X(b.x))/2}" y="${horizontal+(i?18:-8)}">Δx = ${b.x-a.x}</text>
+            <text class="sc-delta" x="${corner+(i?41:-41)}" y="${(Y(a.y)+Y(b.y))/2+5}">Δy = ?</text>
+          </g>`;
+        }).join('')}
+      </g>`;
+    }
     if (type === 'gap') {
       const [a,b] = rows.map(row => row.at(-1));
       const x = X(a.x) + 13;
@@ -54,7 +69,7 @@
     </svg>`;
   }
 
-  function graph(rows, questions) {
+  function graph(rows, questions, description) {
     const minY = Math.min(0, ...rows.flat().map(point => point.y));
     const bottom = Y(minY);
     const grid = Array.from({length:6-minY}, (_,i) => minY+i).map(y =>
@@ -76,7 +91,7 @@
       </g>`;
     }).join('');
     return `<svg class="sc-graph${minY < 0 ? ' sc-signed' : ''}" viewBox="0 0 424 ${bottom+32}" dir="ltr" role="img"
-      aria-label="${rows.length===1 ? 'ישר א׳ בלבד' : 'שני ישרים'} בקלטים 0, 1 ו־2. ערכי הנקודות בטבלה.">
+      aria-label="${description || (rows.length===1 ? 'ישר א׳ בלבד' : 'שני ישרים')+' בקלטים 0, 1 ו־2. ערכי הנקודות בטבלה.'}">
       <g class="sc-grid">${grid}${ticks}</g>
       <path class="sc-axes" d="M38 15L42 9L46 15M42 10V${bottom}M42 178H398M392 174L398 178L392 182"/>
       <text x="22" y="14">y</text><text x="412" y="183">x</text>
@@ -373,6 +388,157 @@
     });
   }
 
+  function renderTransfer(panel, spec, ctx, state, save, next) {
+    const rows = samples(spec.lines,spec.inputs);
+    const slopes = spec.lines.map(line=>line.params.m);
+    const changes = rows.map(row=>row.at(-1).y-row[0].y);
+    const expected = [...changes,...slopes];
+    const correct = slopes[0]===slopes[1] ? 2 : slopes[0]>slopes[1] ? 0 : 1;
+    const description = rows.map((row,i)=>names[i]+' עובר בנקודות '+
+      row.map(p=>'⁦('+p.x+', '+signed(p.y)+')⁩').join(', ')).join('. ');
+    const equations = spec.lines.map(({presetId,params},i)=>`
+      <div class="sc-equation" data-line="${i}">
+        <strong>${names[i]}</strong>
+        <bdi dir="ltr">${NS.formatPresetEquationHTML(presetId,params,i?'g':'f')}</bdi>
+      </div>`).join('');
+    const measurements = ['השינוי ב־⁦y⁩ בגרף', 'המקדם של ⁦x⁩ במשוואה'].map(label=>`
+      <tr><th scope="row">${label}</th>${names.map(name=>`
+        <td><input dir="ltr" inputmode="decimal" autocomplete="off" maxlength="16"
+          aria-label="${label} של ${name}" placeholder="?"></td>`).join('')}
+      </tr>`).join('');
+    panel.innerHTML = `
+      <p class="sc-intro">${spec.intro}</p>
+      <div class="activity-layout sc-layout sc-transfer">
+        <figure class="sc-player">
+          <div class="sc-solos">${equations}</div>
+          ${graph(rows,spec.questions,description)}
+          <figcaption>
+            <button type="button" class="sc-triangle-toggle" aria-pressed="false">${icon('idea')}הצגת משולשי שיפוע</button>
+            <p class="sc-triangle-tip" hidden></p>
+          </figcaption>
+        </figure>
+        <form class="sc-questions sub-card" aria-label="השוואת שיפועים והנמקה">
+          ${questionMarkup(spec)}
+          <table>
+            <caption>השוו את הישרים מ־<bdi dir="ltr">x = 0</bdi> עד <bdi dir="ltr">x = 2</bdi>.</caption>
+            <thead><tr><th scope="col">מה בודקים?</th>
+              ${names.map((name,i)=>`<th scope="col" data-line="${i}">${name}</th>`).join('')}
+            </tr></thead>
+            <tbody>${measurements}</tbody>
+          </table>
+          <label class="sc-reason">איך רואים בגרף ובמשוואות למי שיפוע גדול יותר?
+            <textarea rows="3" maxlength="300" placeholder="בגרף רואים ש… במשוואות רואים ש… לכן…"></textarea>
+          </label>
+          <button class="btn-primary sc-verify" type="submit">${icon('check')}בדיקת הבחירה והערכים</button>
+          <div class="sc-end">
+            <button type="button" class="sc-reset">${icon('replay')}ניסיון חוזר</button>
+            <button type="button" class="sc-next">${next.label} ${icon('left')}</button>
+          </div>
+        </form>
+      </div>`;
+
+    const form = panel.querySelector('form');
+    const choices = [...form.querySelectorAll('.sc-answers button')];
+    const fields = [...form.querySelectorAll('input')];
+    const reason = form.querySelector('textarea');
+    const feedback = form.querySelector('.sc-feedback');
+    form.querySelector('.sc-verify').after(feedback);
+    const toggle = panel.querySelector('.sc-triangle-toggle');
+    function labelTriangles(solved) {
+      panel.querySelectorAll('.sc-delta').forEach((el,i)=>{
+        el.textContent = 'Δy = '+(solved?signed(changes[i]):'?');
+      });
+      panel.querySelector('.sc-triangle-tip').textContent = solved
+        ? 'חלקו את השינוי האנכי בכל משולש ב־2 כדי לקבל את השיפוע.'
+        : 'בשני המשולשים מתקדמים 2 יחידות ימינה. בכמה יחידות עולים בכל אחד מהם?';
+    }
+    toggle.onclick = ()=>{
+      const show = toggle.getAttribute('aria-pressed')!=='true';
+      toggle.setAttribute('aria-pressed',String(show));
+      toggle.innerHTML = icon('idea')+(show?'הסתרת משולשי שיפוע':'הצגת משולשי שיפוע');
+      panel.querySelector('.sc-triangles').setAttribute('visibility',show?'visible':'hidden');
+      panel.querySelector('.sc-triangle-tip').hidden = !show;
+    };
+
+    function markChoice() {
+      choices.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===state.choice)));
+    }
+    function edit() {
+      if (state.checked) labelTriangles(false);
+      state.checked = false;
+      feedback.textContent = '';
+      feedback.classList.remove('sc-correct');
+      form.querySelectorAll('[aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));
+      save();
+    }
+    choices.forEach((btn,i)=>{
+      btn.onclick = ()=>{state.choice=i;markChoice();edit();};
+    });
+    fields.forEach((field,i)=>{
+      field.value = state.fields[i];
+      field.oninput = ()=>{state.fields[i]=field.value;edit();};
+    });
+    reason.value = state.reason;
+    reason.oninput = ()=>{state.reason=reason.value;edit();};
+    markChoice();
+
+    function check(focus) {
+      const invalid = fields.findIndex((field,i)=>NS.parseCourseNumber(field.value)!==expected[i]);
+      const question = spec.questions[0];
+      let target, message;
+      if (state.choice===null) {
+        target = choices[0];
+        message = 'בחרו קודם למי יש שיפוע גדול יותר או אם השיפועים שווים.';
+      } else if (invalid!==-1) {
+        target = fields[invalid];
+        const name = names[invalid%2];
+        const value = NS.parseCourseNumber(target.value);
+        if (!Number.isFinite(value)) {
+          message = 'השלימו במספר את '+target.getAttribute('aria-label')+'.';
+        } else if (invalid<2) {
+          message = name+' · חשבו את השינוי לאורך שתי יחידות. חסרו מהערך ב־⁦x = 2⁩ את הערך ב־⁦x = 0⁩, כולל הסימן שלו.';
+        } else {
+          message = name+' · במשוואה ⁦y = mx + b⁩ חפשו את המספר שמכפיל את ⁦x⁩. בדקו אם הוא שווה לשינוי שמצאתם בגרף חלקי 2.';
+        }
+      } else if (!reason.value.trim()) {
+        target = reason;
+        message = 'נמקו את הבחירה בעזרת השינוי בגרף והמקדמים של ⁦x⁩ במשוואות.';
+      } else if (state.choice!==correct) {
+        target = choices[state.choice];
+        message = question.hint;
+      }
+      // Grade only the comparison and the four values. The learner reviews the prose.
+      const solved = !target;
+      labelTriangles(solved);
+      const anchor = target?.closest('.sc-question,table,.sc-reason') || form.querySelector('.sc-verify');
+      anchor.after(feedback);
+      feedback.classList.toggle('sc-correct',solved);
+      feedback.textContent = solved ? 'הבחירה והערכים נכונים. השוו את הנימוק שלכם לדוגמה. '+question.explanation : message;
+      if (target && target.matches('input,textarea')) target.setAttribute('aria-invalid','true');
+      if (focus && target) target.focus();
+      if (focus) feedback.scrollIntoView({block:'nearest'});
+    }
+    form.onsubmit = event=>{
+      event.preventDefault();
+      state.checked = true;
+      check(true);
+      save();
+    };
+    if (state.checked) check(false);
+    else labelTriangles(false);
+    form.querySelector('.sc-reset').onclick = ()=>{
+      state.choice = null;
+      markChoice();
+      state.fields.fill('');
+      fields.forEach(field=>{field.value='';});
+      reason.value = state.reason = '';
+      if (toggle.getAttribute('aria-pressed')==='true') toggle.click();
+      edit();
+      choices[0].focus();
+    };
+    form.querySelector('.sc-next').onclick = next.action;
+  }
+
   NS.mountSlopeComparison = function (examples, ctx, progress, save) {
     const panel = document.createElement('details');
     const query = new URLSearchParams(location.hash.slice(1));
@@ -381,7 +547,7 @@
     panel.open = !progress.collapsed || !!examples[linked];
     panel.className = 'slope-compare';
     panel.innerHTML = `
-      <summary>${NS.Studio.icon('headset')}<span>שני ישרים, שלוש פעימות</span>${NS.Studio.icon('down')}</summary>
+      <summary></summary>
       <div class="sc-switch" role="group" aria-label="בחירת דוגמה">
         ${examples.map((spec,i)=>`<button type="button" aria-controls="sc-example">
           <span>${i+1}</span>${spec.label}
@@ -401,11 +567,17 @@
     }
     function show(i) {
       controls.forEach((btn,j) => btn.setAttribute('aria-pressed',String(j === i)));
-      const next = examples[i+1]
-        ? {label:examples[i+1].prediction?'לשלב החיזוי':'לדוגמה הבאה', action:()=>select(i+1)}
+      const spec = examples[i];
+      const summary = panel.querySelector('summary');
+      summary.innerHTML = spec.transfer
+        ? icon('mute')+'<span>השוואת שיפועים ללא שמע</span>'+icon('down')
+        : icon('headset')+'<span>שני ישרים, שלוש פעימות</span>'+icon('down');
+      const following = examples[i+1];
+      const next = following
+        ? {label:following.transfer?'לשלב ההעברה':following.prediction?'לשלב החיזוי':'לדוגמה הבאה', action:()=>select(i+1)}
         : {label:'להמשך החקר', action:finish};
-      const render = examples[i].prediction ? renderPrediction : renderExample;
-      render(view,examples[i],ctx,progress.responses[i],save,next);
+      const render = spec.transfer ? renderTransfer : spec.prediction ? renderPrediction : renderExample;
+      render(view,spec,ctx,progress.responses[i],save,next);
     }
     function select(i) {
       if (i === progress.selected) return;
@@ -423,6 +595,7 @@
     controls.forEach((btn,i)=>{btn.onclick=()=>select(i);});
     panel.ontoggle = () => {
       if (!panel.isConnected) return;
+      if (panel.open && examples[progress.selected].transfer) ctx.stopAllAudio();
       if (!panel.open && panel.querySelector('.sc-playing')) ctx.stopAllAudio();
       if (progress.collapsed === !panel.open) return;
       progress.collapsed = !panel.open;

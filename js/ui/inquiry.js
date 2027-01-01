@@ -53,6 +53,15 @@
           const choice=choices?.[i];
           return Number.isInteger(choice) && choice>=0 && choice<(q.options?.length ?? 3) ? choice : null;
         });
+        if(example.transfer) {
+          const draft=(s,n)=>typeof s==='string' ? s.slice(0,n) : '';
+          return {
+            choice:restore([previous?.choice])[0],
+            fields:Array.from({length:4},(_,i)=>draft(previous?.fields?.[i],16)),
+            reason:draft(previous?.reason,300),
+            checked:previous?.checked===true
+          };
+        }
         if(!example.prediction) return restore(previous);
         const key=previous?.key==='m'?'m':'b';
         const values=example.prediction[key];
