@@ -3,8 +3,29 @@
 
   // The plot, table and notes all use the same three samples of each line.
   const X = x => 42 + 158 * x;
-  function graph(rows) {
-    const Y = y => 178 - 30 * y;
+  const Y = y => 178 - 30 * y;
+
+  // Label the vertical gap at the final input and each rise over the first unit.
+  function guide(type, rows) {
+    if (type === 'gap') {
+      const [a,b] = rows.map(row => row.at(-1));
+      const x = X(a.x) + 13;
+      const top = Y(b.y), bottom = Y(a.y);
+      return `<g class="sc-guide" data-guide="gap" visibility="hidden">
+        <path d="M${x-5} ${top}h5V${bottom}h-5"/>
+        <text x="${x+14}" y="${(top+bottom)/2+5}">${b.y-a.y}</text>
+      </g>`;
+    }
+    if (type === 'rise') {
+      return `<g class="sc-guide" data-guide="rise" visibility="hidden">
+        ${rows.map(([a,b]) => `<path stroke-dasharray="4 3" d="M${X(a.x)} ${Y(a.y)}H${X(b.x)}V${Y(b.y)}"/>
+          <text x="${X(b.x)+22}" y="${Y(a.y)-5}">+${b.y-a.y}</text>`).join('')}
+      </g>`;
+    }
+    return '';
+  }
+
+  function graph(rows, questions) {
     const grid = [0,1,2,3,4,5].map(y =>
       `<path d="M42 ${Y(y)}H358"/><text x="23" y="${Y(y)+5}">${y}</text>`).join('');
     const ticks = rows[0].map(({x}) =>
@@ -28,20 +49,18 @@
       <path class="sc-axes" d="M38 15L42 9L46 15M42 10V178H398M392 174L398 178L392 182"/>
       <text x="22" y="14">y</text><text x="412" y="183">x</text>
       <path class="sc-cursor" d="M0 16V184" visibility="hidden"/>
+      ${questions.map(q => guide(q.guide, rows)).join('')}
       ${curves}
     </svg>`;
   }
 
-  NS.mountSlopeComparison = function (spec, ctx, progress, save) {
+  function renderExample(panel, spec, ctx, answers, save, next) {
     const rows = spec.lines.map(({presetId,params},i) => {
       const fn = NS.makePresetFn(presetId, params);
       return spec.inputs.map((x,j) => ({x, y:fn(x), line:i, index:j}));
     });
     const names = ['ישר א׳', 'ישר ב׳'];
-    const panel = document.createElement('details');
     const icon = NS.Studio.icon;
-    panel.className = 'slope-compare';
-    panel.open = !progress.collapsed || new URLSearchParams(location.hash.slice(1)).get('compare') === '1';
     const players = spec.lines.map(({presetId,params},i) => {
       const equation = NS.formatPresetEquationHTML(presetId,params,i ? 'g' : 'f');
       return `<button type="button" class="sc-solo" data-line="${i}" aria-label="השמעת ${names[i]}">
@@ -52,12 +71,11 @@
       `<tr data-line="${i}"><th scope="row" dir="rtl">${names[i]}</th>${row.map(({y},j) =>
         `<td data-beat="${i}-${j}">${y}</td>`).join('')}</tr>`).join('');
     panel.innerHTML = `
-      <summary>${icon('headset')}<span>שני ישרים, שלוש פעימות</span>${icon('down')}</summary>
-      <p class="sc-intro">האזינו לכל ישר בנפרד. מתחילים ב־<bdi dir="ltr">x = 0</bdi> ומתקדמים יחידה אחת ימינה בכל פעימה. עקבו אחרי הנקודה המוארת והשוו את שני הרצפים.</p>
+      <p class="sc-intro">${spec.intro}</p>
       <div class="activity-layout sc-layout">
         <div class="sc-player">
           <div class="sc-solos">${players}</div>
-          ${graph(rows)}
+          ${graph(rows, spec.questions)}
           <div class="sc-transport">
             <button type="button" class="sc-both" aria-label="השמעת ישר א׳ ואז ישר ב׳"><span class="sc-icon">${icon('play')}</span>א׳ ואז ב׳</button>
             <span class="sc-status" role="status"></span>
@@ -71,16 +89,16 @@
           ${spec.questions.map((q,i)=>`
             <div class="sc-question" role="group" aria-labelledby="sc-title-${i}">
               <h4 id="sc-title-${i}">${q.prompt}</h4>
-              <div class="sc-answers">${[...names, 'שווים'].map(s=>`<button type="button" aria-pressed="false">${s}</button>`).join('')}</div>
+              <div class="sc-answers">${(q.options || [...names, 'שווים']).map(s=>`<button type="button" aria-pressed="false">${s}</button>`).join('')}</div>
               <p role="status" class="sc-feedback"></p>
             </div>`).join('')}
           <div class="sc-end">
-            <button type="button" class="btn-primary">להמשך החקר ${icon('left')}</button>
+            <button type="button" class="btn-primary">${next.label} ${icon('left')}</button>
             <button type="button" class="sc-reset">${icon('replay')}ניסיון חוזר</button>
           </div>
         </section>
       </div>`;
-    NS.UI.$('inquiryIntro').append(panel);
+
     const status = panel.querySelector('.sc-status');
     const cursor = panel.querySelector('.sc-cursor');
     const buttons = [...panel.querySelectorAll('.sc-solo,.sc-both')];
@@ -131,6 +149,9 @@
       const q = spec.questions[index];
       const feedback = question.querySelector('.sc-feedback');
       const correct = choice === q.correct;
+      if (q.guide) {
+        panel.querySelector('[data-guide="'+q.guide+'"]').setAttribute('visibility',correct ? 'visible' : 'hidden');
+      }
       question.querySelectorAll('button').forEach((btn,j)=>{
         btn.setAttribute('aria-pressed', String(j===choice));
       });
@@ -138,10 +159,10 @@
       feedback.textContent = choice===null ? '' : correct ? 'נכון. '+q.explanation : q.hint;
     }
     questions.forEach((question,i)=>{
-      showAnswer(i,progress.answers[i]);
+      showAnswer(i,answers[i]);
       question.querySelectorAll('button').forEach((btn,j)=>{
         btn.onclick = () => {
-          progress.answers[i] = j;
+          answers[i] = j;
           showAnswer(i,j);
           save();
         };
@@ -149,24 +170,68 @@
     });
     panel.querySelector('.sc-reset').onclick = () => {
       ctx.stopAllAudio();
-      progress.answers.fill(null);
+      answers.fill(null);
       questions.forEach((_,i)=>showAnswer(i,null));
       save();
       buttons[0].focus();
     };
-    panel.ontoggle = () => {
-      if (!panel.isConnected) return;
-      if (!panel.open && running) ctx.stopAllAudio();
-      if (progress.collapsed === !panel.open) return;
-      progress.collapsed = !panel.open;
-      save();
-    };
-    panel.querySelector('.sc-end .btn-primary').onclick = () => {
+    panel.querySelector('.sc-end .btn-primary').onclick = next.action;
+  }
+
+  NS.mountSlopeComparison = function (examples, ctx, progress, save) {
+    const panel = document.createElement('details');
+    const query = new URLSearchParams(location.hash.slice(1));
+    const linked = Number(query.get('compare')) - 1;
+    if (examples[linked]) progress.selected = linked;
+    panel.open = !progress.collapsed || !!examples[linked];
+    panel.className = 'slope-compare';
+    panel.innerHTML = `
+      <summary>${NS.Studio.icon('headset')}<span>שני ישרים, שלוש פעימות</span>${NS.Studio.icon('down')}</summary>
+      <div class="sc-switch" role="group" aria-label="בחירת דוגמה">
+        ${examples.map((spec,i)=>`<button type="button" aria-controls="sc-example">
+          <span>${i+1}</span>${spec.label}
+        </button>`).join('')}
+      </div>
+      <div id="sc-example"></div>`;
+    NS.UI.$('inquiryIntro').append(panel);
+    const controls = [...panel.querySelectorAll('.sc-switch button')];
+    const view = panel.querySelector('#sc-example');
+    function finish() {
+      ctx.stopAllAudio();
       panel.open = false;
       const title = NS.UI.$('stepHeading');
       title.tabIndex = -1;
       title.focus({preventScroll:true});
       title.scrollIntoView({block:'start'});
+    }
+    function show(i) {
+      controls.forEach((btn,j) => btn.setAttribute('aria-pressed',String(j === i)));
+      const next = examples[i+1]
+        ? {label:'לדוגמה הבאה', action:()=>select(i+1)}
+        : {label:'להמשך החקר', action:finish};
+      renderExample(view,examples[i],ctx,progress.responses[i],save,next);
+    }
+    function select(i) {
+      if (i === progress.selected) return;
+      ctx.stopAllAudio();
+      progress.selected = i;
+      save();
+      if (query.has('compare')) {
+        query.set('compare',String(i+1));
+        history.replaceState(history.state, '', '#'+query);
+      }
+      show(i);
+      controls[i].focus({preventScroll:true});
+      if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({block:'start'});
+    }
+    controls.forEach((btn,i)=>{btn.onclick=()=>select(i);});
+    panel.ontoggle = () => {
+      if (!panel.isConnected) return;
+      if (!panel.open && panel.querySelector('.sc-playing')) ctx.stopAllAudio();
+      if (progress.collapsed === !panel.open) return;
+      progress.collapsed = !panel.open;
+      save();
     };
+    show(progress.selected);
   };
 })(window.SoundMath);

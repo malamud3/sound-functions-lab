@@ -42,11 +42,14 @@
     const [min,max,step]=spec.range;
     const inRange=v=>Number.isFinite(v) && v>=min && v<=max && Number.isInteger((v-min)/step);
     const saved=ctx.inquiryProgress[id] || {};
-    const comparison=spec.comparison && {
-      collapsed:saved.comparison?.collapsed===true,
-      answers:spec.comparison.questions.map((_,i)=>{
-        const answer=saved.comparison?.answers?.[i];
-        return [0,1,2].includes(answer)?answer:null;
+    const comparison=spec.comparisons && {
+      collapsed:saved.comparison?.collapsed===true && !!saved.comparison.responses,
+      selected:Number.isInteger(saved.comparison?.selected) && spec.comparisons[saved.comparison.selected]
+        ? saved.comparison.selected : 0,
+      responses:spec.comparisons.map((example,index)=>{
+        // Before the parallel-lines activity, only the first pair had saved answers.
+        const previous=saved.comparison?.responses?.[index] ?? (index===0?saved.comparison?.answers:null);
+        return example.questions.map((_,i)=>[0,1,2].includes(previous?.[i])?previous[i]:null);
       })
     };
     let guess=Number.isInteger(saved.guess) && spec.guesses[saved.guess] ? saved.guess : null;
@@ -472,6 +475,6 @@
       }
     }
     draw(false);
-    if(comparison) NS.mountSlopeComparison(spec.comparison,ctx,comparison,save);
+    if(comparison) NS.mountSlopeComparison(spec.comparisons,ctx,comparison,save);
   };
 })(window);

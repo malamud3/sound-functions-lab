@@ -610,7 +610,18 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 .slope-compare summary .glyph{color:var(--accent)}
 .slope-compare summary .glyph:last-child{margin-inline-start:auto}
 .slope-compare[open] summary .glyph:last-child{transform:rotate(180deg)}
-.sc-intro{color:var(--text-secondary);margin:4px 0 16px}
+.sc-switch{display:flex;align-items:center;gap:5px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:15px;width:fit-content;margin:12px 0}
+.sc-switch button{border:1px solid transparent;min-height:42px;border-radius:14px;font-weight:650;padding:6px 16px;color:var(--text-secondary)}
+.sc-switch button span{display:grid;place-items:center;font-size:14px;border-radius:50%;background:var(--bg-card);width:23px;height:23px}
+.sc-switch button:hover{color:var(--accent)}
+.sc-switch [aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent)}
+.sc-switch [aria-pressed=true] span{background:var(--brand-gradient);color:white}
+@media(min-width:901px){
+  .slope-compare[open]{position:relative}
+  .slope-compare[open] summary{min-height:45px}
+  .sc-switch{position:absolute;inset-inline-end:46px;top:0;margin:0}
+}
+.sc-intro{color:var(--text-secondary);margin:4px 0 13px}
 .sc-layout{align-items:stretch;margin-bottom:9px}
 .sc-player{background:var(--canvas-bg);color:#f3f4ff;border-radius:var(--r);box-shadow:var(--plot-shadow);padding:18px 21px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:9px;--param-1:#b9acff;--param-2:#5ee5ef}
 .slope-compare [data-line="0"]{--ink:var(--param-1)}
@@ -625,6 +636,9 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 .sc-stop{width:12px;height:12px;background:currentColor;border-radius:2px}
 .sc-graph{display:block;width:100%;max-height:295px;align-self:center;direction:ltr;overflow:visible}
 .sc-graph text{fill:#d4daef;font:500 14px "Heebo Variable",sans-serif;text-anchor:middle}
+.sc-guide path{stroke:#ffda80;stroke-width:1.8;fill:none}
+.sc-guide text{font-weight:700;fill:#ffda80}
+.teacher-hide-answers .sc-guide{display:none}
 .sc-grid path{stroke:#ffffff24}
 .sc-axes{fill:none;stroke:var(--canvas-axis);stroke-width:1.25}
 .sc-line text{font-weight:750;font-size:17px;fill:var(--ink)}
@@ -664,6 +678,8 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 }
 @media(max-width:560px){
   .slope-compare summary{font-size:19px}
+  .sc-switch{width:100%;gap:2px}
+  .sc-switch button{flex:auto;font-size:14px;padding:6px 3px;gap:5px}
   .sc-intro{font-size:15px;margin:4px 0 11px}
   .sc-player{padding:12px;gap:7px}
   .sc-solos{gap:8px}
