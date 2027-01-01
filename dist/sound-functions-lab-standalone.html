@@ -1017,6 +1017,81 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 }
 @media(max-width:380px){#linePitch label{display:none}}
 
+/* Lesson 3. Keep the comparison separate from the variable-slope experiment. */
+.slope-compare{margin:0 0 26px;border-bottom:1px solid var(--border-strong);padding-bottom:16px}
+.slope-compare summary{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:730;letter-spacing:-.5px;cursor:pointer;list-style:none}
+.slope-compare summary::-webkit-details-marker{display:none}
+.slope-compare summary .glyph{color:var(--accent)}
+.slope-compare summary .glyph:last-child{margin-inline-start:auto}
+.slope-compare[open] summary .glyph:last-child{transform:rotate(180deg)}
+.sc-intro{color:var(--text-secondary);margin:4px 0 16px}
+.sc-layout{align-items:stretch;margin-bottom:9px}
+.sc-player{background:var(--canvas-bg);color:#f3f4ff;border-radius:var(--r);box-shadow:var(--plot-shadow);padding:18px 21px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:9px;--param-1:#b9acff;--param-2:#5ee5ef}
+.slope-compare [data-line="0"]{--ink:var(--param-1)}
+.slope-compare [data-line="1"]{--ink:var(--param-2)}
+.sc-solos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc-solo{min-width:0;gap:13px;padding:9px;color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent);border:1px solid color-mix(in srgb,var(--ink) 32%,transparent);border-radius:16px;font-weight:700;text-align:start}
+.sc-solo:hover,.sc-solo.sc-lit{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.sc-solo bdi{display:block;color:#fff;font:19px/1.32 Georgia,serif}
+.sc-solo bdi *{color:inherit}
+.sc-icon{display:grid;place-items:center;flex:none;background:var(--ink,#e2e4ff);color:#101429;border-radius:50%;width:37px;height:37px}
+.sc-icon .glyph{width:18px;height:18px}
+.sc-stop{width:12px;height:12px;background:currentColor;border-radius:2px}
+.sc-graph{display:block;width:100%;max-height:295px;align-self:center;direction:ltr;overflow:visible}
+.sc-graph text{fill:#d4daef;font:500 14px "Heebo Variable",sans-serif;text-anchor:middle}
+.sc-grid path{stroke:#ffffff24}
+.sc-axes{fill:none;stroke:var(--canvas-axis);stroke-width:1.25}
+.sc-line text{font-weight:750;font-size:17px;fill:var(--ink)}
+.sc-line polyline{stroke:var(--ink);stroke-width:3;fill:none}
+.sc-line [data-beat]{fill:var(--ink);stroke:#101429;stroke-width:1.5}
+.sc-line .sc-halo{fill:none;stroke:none}
+.sc-line .sc-lit .sc-halo{fill:var(--ink);fill-opacity:.28;stroke:var(--ink)}
+.sc-line .sc-lit{fill:#fff}
+.sc-cursor{stroke:#fff;stroke-opacity:.7;stroke-dasharray:3 3}
+.sc-transport,.sc-end{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.sc-transport{border-top:1px solid #ffffff21;padding-top:11px}
+.sc-both{min-height:40px;padding:6px 14px;font-weight:640;border-radius:24px;white-space:nowrap;background:#ffffff14}
+.sc-both:hover,.sc-both.sc-playing{background:#ffffff28}
+.sc-both .sc-icon{width:23px;height:23px}
+.sc-both .glyph,.sc-both .sc-stop{width:12px;height:12px}
+.sc-status{font-size:15px;color:#d6dcf2;font-variant-numeric:tabular-nums;text-align:end}
+.sc-questions{display:flex;flex-direction:column;justify-content:space-between;gap:15px;padding:20px}
+.sc-questions table{width:100%;border-collapse:collapse;text-align:center;table-layout:fixed;font-size:17px;font-variant-numeric:tabular-nums}
+.sc-questions th,.sc-questions td{padding:4px;border-bottom:1px solid var(--border-subtle)}
+.sc-questions thead{background:var(--bg-input);color:var(--text-secondary);font-size:15px}
+.sc-questions tbody th{color:var(--ink)}
+.sc-questions td.sc-lit{background:var(--ink);color:var(--bg-card);font-weight:750}
+.sc-question h4{font-size:17px;line-height:1.4;letter-spacing:-.25px}
+.sc-answers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:7px}
+.sc-answers button{border:1px solid var(--border-strong);border-radius:12px;min-height:40px;font-weight:600}
+.sc-answers button:hover,.sc-answers [aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.sc-feedback:not(:empty){font-size:15px;padding:8px 11px;margin-top:7px;background:var(--accent-soft);border-radius:10px}
+.sc-feedback.sc-correct{background:var(--success-soft);color:var(--success)}
+.teacher-hide-answers .sc-feedback{display:none}
+.sc-end{border-top:1px solid var(--border-subtle);padding-top:13px}
+.sc-reset{color:var(--text-secondary);font-size:14px;min-height:38px;gap:5px}
+.sc-reset .glyph{width:16px}
+.graph-only #inquiryIntro{visibility:hidden}
+@media(max-width:900px){
+  .sc-layout{gap:14px}
+  .sc-graph{max-height:247px}
+}
+@media(max-width:560px){
+  .slope-compare summary{font-size:19px}
+  .sc-intro{font-size:15px;margin:4px 0 11px}
+  .sc-player{padding:12px;gap:7px}
+  .sc-solos{gap:8px}
+  .sc-solo{font-size:15px;padding:7px 3px;gap:7px;border-radius:13px}
+  .sc-icon{width:29px;height:29px}
+  .sc-solo bdi{font-size:16px}
+  .sc-graph text{font-size:16px}
+  .sc-transport{gap:5px;padding-top:8px}
+  .sc-status{font-size:13px}
+  .sc-both{font-size:14px;padding:5px 10px}
+  .sc-questions{padding:15px;gap:13px}
+  .sc-end .btn-primary{padding-inline:11px}
+}
+
 </style>
 </head>
 <body>
@@ -1088,6 +1163,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
             <ul class="objectives-list" id="lessonObjectivesList"></ul>
           </div>
         </div>
+        <div id="inquiryIntro"></div>
         <div id="stepHeaderWrap" class="step-animate">
           <h3 class="step-heading" id="stepHeading"></h3>
           <p class="step-instruction" id="stepInstruction"></p>
@@ -2863,7 +2939,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     const vpGain = o.ignoreViewport ? 1 : NS.viewportGainFactor(y);
     if (vpGain <= 0) return;
 
-    const now = this.ctx.currentTime;
+    const now = o.when ?? this.ctx.currentTime;
     const scaleToUse = o.forceScaleMode || this.scaleMode;
     const freq = NS.yToFrequency(y, scaleToUse);
     const duration = typeof o.duration === 'number' ? o.duration : 0.36;
@@ -2902,7 +2978,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     } else {
       filter.connect(gain);
     }
-    gain.connect(this.masterGain);
+    gain.connect(o.destination || this.masterGain);
 
     // A fast pitch drag should sound like one changing note.
     if(o.linePreview) {
@@ -2913,6 +2989,42 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     overtone.start(now);
     osc.stop(now + duration + 0.04);
     overtone.stop(now + duration + 0.04);
+  };
+
+  // Use the audio clock for the notes. A slow display frame must not move the beat.
+  AudioEngine.prototype.playStepSequence = function (beats, seconds, onBeat, onEnd) {
+    if (this.stopSequence) this.stopSequence();
+    const audible = !this.muted && this.volume > 0 && this.ensureContext();
+    const clock = audible ? () => this.ctx.currentTime : () => performance.now() / 1000;
+    const start = clock() + 0.025;
+    const bus = audible && this.ctx.createGain();
+    if (bus) {
+      bus.connect(this.masterGain);
+      beats.forEach(({x, y}, i) => this.playStepNote(y, x, {
+        when: start + i * seconds, duration: seconds * 0.8,
+        destination: bus, forceScaleMode: 'continuous'
+      }));
+    }
+    let frame, last = -1;
+    const update = () => {
+      const i = Math.floor((clock() - start) / seconds);
+      if (i >= beats.length) return this.stopSequence();
+      if (i >= 0 && i !== last) {
+        last = i;
+        onBeat(beats[i], audible);
+      }
+      frame = requestAnimationFrame(update);
+    };
+    this.stopSequence = () => {
+      cancelAnimationFrame(frame);
+      this.stopSequence = null;
+      if (bus) {
+        bus.gain.linearRampToValueAtTime(0, clock() + 0.012);
+        setTimeout(() => bus.disconnect(), 40);
+      }
+      onEnd();
+    };
+    frame = requestAnimationFrame(update);
   };
 
   /**
@@ -3163,6 +3275,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
   };
 
   AudioEngine.prototype.stopAll = function () {
+    if (this.stopSequence) this.stopSequence();
     this.clearSummaryTimers();
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
@@ -6236,6 +6349,24 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       }
     },
     3:{
+      comparison:{
+        inputs:[0,1,2],
+        lines:[line(1,3),line(2,0)],
+        questions:[
+          {
+            prompt:'באיזה ישר הצליל גבוה יותר בכל שלוש הפעימות?',
+            correct:0,
+            hint:'השוו את שני הערכים באותה עמודה. בפעימה האחרונה איזה ערך גדול יותר, 5 או 4?',
+            explanation:'בכל עמודה ערך הפונקציה של א׳ גדול יותר. למשל, בפעימה האחרונה הגובה של א׳ הוא 5 ושל ב׳ הוא 4.'
+          },
+          {
+            prompt:'באיזה ישר הצליל עולה יותר מפעימה לפעימה?',
+            correct:1,
+            hint:'עברו לאורך כל שורה. כמה מוסיפים כדי להגיע מ־3 ל־4? וכמה כדי להגיע מ־0 ל־2?',
+            explanation:'בכל צעד ב׳ עולה בשתי יחידות (טון שלם) וא׳ ביחידה אחת (חצי טון). השיפוע של ב׳ גדול יותר אף שהוא נמוך יותר בשלוש הפעימות.'
+          }
+        ]
+      },
       question:'כששיפוע הישר הוא 2, בכמה ישתנה הפלט אם נתקדם שתי יחידות ימינה?',
       guesses:['יעלה ב־4','יעלה ב־2','יעלה ביחידה אחת'],expected:0,
       key:'m',symbol:'m',range:[-2,2,0.5],values:[1,2,0.5,-1],points:()=>[0,2],
@@ -7489,6 +7620,182 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 
 </script>
   <script>
+/* === js/ui/slope-comparison.js === */
+(function (NS) {
+  'use strict';
+
+  // The plot, table and notes all use the same three samples of each line.
+  const X = x => 42 + 158 * x;
+  function graph(rows) {
+    const Y = y => 178 - 30 * y;
+    const grid = [0,1,2,3,4,5].map(y =>
+      `<path d="M42 ${Y(y)}H358"/><text x="23" y="${Y(y)+5}">${y}</text>`).join('');
+    const ticks = rows[0].map(({x}) =>
+      `<path d="M${X(x)} 28V178"/><text x="${X(x)}" y="201">${x}</text>`).join('');
+    const curves = rows.map((row,i) => {
+      const points = row.map(p => X(p.x)+','+Y(p.y)).join(' ');
+      const marks = row.map(({x,y},j) =>
+        `<g transform="translate(${X(x)},${Y(y)})" data-beat="${i}-${j}">
+          <circle class="sc-halo" r="12"/>
+          ${i ? '<path d="M0 -7L7 0L0 7L-7 0Z"/>' : '<circle r="5.7"/>'}
+        </g>`).join('');
+      return `<g class="sc-line" data-line="${i}">
+        <polyline points="${points}" ${i ? 'stroke-dasharray="8 6"' : ''}/>
+        ${marks}
+        <text x="382" y="${Y(row[2].y)+5}">${i ? 'ב׳' : 'א׳'}</text>
+      </g>`;
+    }).join('');
+    return `<svg class="sc-graph" viewBox="0 0 424 210" dir="ltr" role="img"
+      aria-label="שני ישרים בקלטים 0, 1 ו־2. כל ערכי הנקודות בטבלה.">
+      <g class="sc-grid">${grid}${ticks}</g>
+      <path class="sc-axes" d="M38 15L42 9L46 15M42 10V178H398M392 174L398 178L392 182"/>
+      <text x="22" y="14">y</text><text x="412" y="183">x</text>
+      <path class="sc-cursor" d="M0 16V184" visibility="hidden"/>
+      ${curves}
+    </svg>`;
+  }
+
+  NS.mountSlopeComparison = function (spec, ctx, progress, save) {
+    const rows = spec.lines.map(({presetId,params},i) => {
+      const fn = NS.makePresetFn(presetId, params);
+      return spec.inputs.map((x,j) => ({x, y:fn(x), line:i, index:j}));
+    });
+    const names = ['ישר א׳', 'ישר ב׳'];
+    const panel = document.createElement('details');
+    const icon = NS.Studio.icon;
+    panel.className = 'slope-compare';
+    panel.open = !progress.collapsed || new URLSearchParams(location.hash.slice(1)).get('compare') === '1';
+    const players = spec.lines.map(({presetId,params},i) => {
+      const equation = NS.formatPresetEquationHTML(presetId,params,i ? 'g' : 'f');
+      return `<button type="button" class="sc-solo" data-line="${i}" aria-label="השמעת ${names[i]}">
+        <span class="sc-icon">${icon('play')}</span><span>${names[i]}<bdi dir="ltr">${equation}</bdi></span>
+      </button>`;
+    }).join('');
+    const cells = rows.map((row,i) =>
+      `<tr data-line="${i}"><th scope="row" dir="rtl">${names[i]}</th>${row.map(({y},j) =>
+        `<td data-beat="${i}-${j}">${y}</td>`).join('')}</tr>`).join('');
+    panel.innerHTML = `
+      <summary>${icon('headset')}<span>שני ישרים, שלוש פעימות</span>${icon('down')}</summary>
+      <p class="sc-intro">האזינו לכל ישר בנפרד. מתחילים ב־<bdi dir="ltr">x = 0</bdi> ומתקדמים יחידה אחת ימינה בכל פעימה. עקבו אחרי הנקודה המוארת והשוו את שני הרצפים.</p>
+      <div class="activity-layout sc-layout">
+        <div class="sc-player">
+          <div class="sc-solos">${players}</div>
+          ${graph(rows)}
+          <div class="sc-transport">
+            <button type="button" class="sc-both" aria-label="השמעת ישר א׳ ואז ישר ב׳"><span class="sc-icon">${icon('play')}</span>א׳ ואז ב׳</button>
+            <span class="sc-status" role="status"></span>
+          </div>
+        </div>
+        <section class="sc-questions sub-card" aria-label="השוואת גובה ושיפוע">
+          <table dir="ltr" aria-label="ערכי הפונקציות בשלוש הפעימות">
+            <thead><tr><th scope="col">x</th>${spec.inputs.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead>
+            <tbody>${cells}</tbody>
+          </table>
+          ${spec.questions.map((q,i)=>`
+            <div class="sc-question" role="group" aria-labelledby="sc-title-${i}">
+              <h4 id="sc-title-${i}">${q.prompt}</h4>
+              <div class="sc-answers">${[...names, 'שווים'].map(s=>`<button type="button" aria-pressed="false">${s}</button>`).join('')}</div>
+              <p role="status" class="sc-feedback"></p>
+            </div>`).join('')}
+          <div class="sc-end">
+            <button type="button" class="btn-primary">להמשך החקר ${icon('left')}</button>
+            <button type="button" class="sc-reset">${icon('replay')}ניסיון חוזר</button>
+          </div>
+        </section>
+      </div>`;
+    NS.UI.$('inquiryIntro').append(panel);
+    const status = panel.querySelector('.sc-status');
+    const cursor = panel.querySelector('.sc-cursor');
+    const buttons = [...panel.querySelectorAll('.sc-solo,.sc-both')];
+    const solos = panel.querySelectorAll('.sc-solo');
+    const sequences = [...rows, rows.flat()];
+    let running = null;
+
+    function clearHighlights() {
+      panel.querySelectorAll('.sc-lit').forEach(el=>el.classList.remove('sc-lit'));
+      cursor.setAttribute('visibility','hidden');
+    }
+    function markBeat({line,index,x,y}, audible) {
+      clearHighlights();
+      panel.querySelectorAll('[data-beat="'+line+'-'+index+'"]').forEach(el=>el.classList.add('sc-lit'));
+      solos[line].classList.add('sc-lit');
+      cursor.setAttribute('transform','translate('+X(x)+' 0)');
+      cursor.setAttribute('visibility','visible');
+      status.textContent = (audible ? names[line] : 'ללא שמע')+' · פעימה '+(index+1)+' · ⁦y = '+y+'⁩';
+    }
+    function resetPlayer() {
+      clearHighlights();
+      status.textContent = 'כל יחידה בגובה שווה לחצי טון';
+      if (running) {
+        running.querySelector('.sc-icon').innerHTML = icon('play');
+        running.setAttribute('aria-label',running.dataset.label);
+        running.classList.remove('sc-playing');
+        running = null;
+      }
+    }
+    resetPlayer();
+    buttons.forEach((btn,i)=>{
+      btn.dataset.label = btn.getAttribute('aria-label');
+      btn.onclick = () => {
+        const stop = btn === running;
+        ctx.stopAllAudio();
+        if (stop) return;
+        running = btn;
+        btn.classList.add('sc-playing');
+        btn.setAttribute('aria-label','עצירת ההשמעה');
+        btn.querySelector('.sc-icon').innerHTML = '<span class="sc-stop"></span>';
+        NS.audio.playStepSequence(sequences[i], 0.72, markBeat, resetPlayer);
+      };
+    });
+
+    const questions = [...panel.querySelectorAll('.sc-question')];
+    function showAnswer(index, choice) {
+      const question = questions[index];
+      const q = spec.questions[index];
+      const feedback = question.querySelector('.sc-feedback');
+      const correct = choice === q.correct;
+      question.querySelectorAll('button').forEach((btn,j)=>{
+        btn.setAttribute('aria-pressed', String(j===choice));
+      });
+      feedback.classList.toggle('sc-correct',correct);
+      feedback.textContent = choice===null ? '' : correct ? 'נכון. '+q.explanation : q.hint;
+    }
+    questions.forEach((question,i)=>{
+      showAnswer(i,progress.answers[i]);
+      question.querySelectorAll('button').forEach((btn,j)=>{
+        btn.onclick = () => {
+          progress.answers[i] = j;
+          showAnswer(i,j);
+          save();
+        };
+      });
+    });
+    panel.querySelector('.sc-reset').onclick = () => {
+      ctx.stopAllAudio();
+      progress.answers.fill(null);
+      questions.forEach((_,i)=>showAnswer(i,null));
+      save();
+      buttons[0].focus();
+    };
+    panel.ontoggle = () => {
+      if (!panel.isConnected) return;
+      if (!panel.open && running) ctx.stopAllAudio();
+      if (progress.collapsed === !panel.open) return;
+      progress.collapsed = !panel.open;
+      save();
+    };
+    panel.querySelector('.sc-end .btn-primary').onclick = () => {
+      panel.open = false;
+      const title = NS.UI.$('stepHeading');
+      title.tabIndex = -1;
+      title.focus({preventScroll:true});
+      title.scrollIntoView({block:'start'});
+    };
+  };
+})(window.SoundMath);
+
+</script>
+  <script>
 /* === js/ui/inquiry.js === */
 (function(root) {
   'use strict';
@@ -7534,6 +7841,13 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     const [min,max,step]=spec.range;
     const inRange=v=>Number.isFinite(v) && v>=min && v<=max && Number.isInteger((v-min)/step);
     const saved=ctx.inquiryProgress[id] || {};
+    const comparison=spec.comparison && {
+      collapsed:saved.comparison?.collapsed===true,
+      answers:spec.comparison.questions.map((_,i)=>{
+        const answer=saved.comparison?.answers?.[i];
+        return [0,1,2].includes(answer)?answer:null;
+      })
+    };
     let guess=Number.isInteger(saved.guess) && spec.guesses[saved.guess] ? saved.guess : null;
     let value=inRange(saved.value) ? saved.value : values[0];
     const done=new Set([values[0]]);
@@ -7587,7 +7901,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     }
 
     function save() {
-      ctx.inquiryProgress[id]={phase,guess,done:[...done],value,explained,note,applied};
+      ctx.inquiryProgress[id]={phase,guess,done:[...done],value,explained,note,applied,comparison};
       ctx.saveInquiry();
     }
     function showGraph(data) {
@@ -7957,6 +8271,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
       }
     }
     draw(false);
+    if(comparison) NS.mountSlopeComparison(spec.comparison,ctx,comparison,save);
   };
 })(window);
 
@@ -11100,6 +11415,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 
     $('lessonCard').classList.remove('predicting', 'has-prediction', 'is-summary');
     $('lessonCard').dataset.step='warmup';
+    $('inquiryIntro').replaceChildren();
     $('lessonReview').replaceChildren();
     $('lessonReview').hidden = true;
     $('stepHeading').textContent = 'חזרה משולבת — לפני שמתחילים את שיעור ' + lesson.id;
@@ -11225,6 +11541,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
     $('lessonTitle').textContent = lesson.title;
     renderLessonObjectives(lesson, false);
     card.dataset.step=st.type;
+    $('inquiryIntro').replaceChildren();
     card.classList.toggle('predicting', !!st.predict);
     card.classList.toggle('has-prediction', !!st.predict);
     card.classList.toggle('is-summary', st.type === 'graduation');
@@ -11862,6 +12179,7 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
         return;
       }
       if ($('mapModal').classList.contains('open')) return;
+      if (e.target.closest('#inquiryIntro')) return;
       if (e.code === 'Space' && e.target.closest('button, a, summary')) return;
       if (e.code === 'Space') {
         e.preventDefault();

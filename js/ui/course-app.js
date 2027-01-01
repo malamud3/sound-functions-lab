@@ -533,6 +533,7 @@
 
     $('lessonCard').classList.remove('predicting', 'has-prediction', 'is-summary');
     $('lessonCard').dataset.step='warmup';
+    $('inquiryIntro').replaceChildren();
     $('lessonReview').replaceChildren();
     $('lessonReview').hidden = true;
     $('stepHeading').textContent = 'חזרה משולבת — לפני שמתחילים את שיעור ' + lesson.id;
@@ -658,6 +659,7 @@
     $('lessonTitle').textContent = lesson.title;
     renderLessonObjectives(lesson, false);
     card.dataset.step=st.type;
+    $('inquiryIntro').replaceChildren();
     card.classList.toggle('predicting', !!st.predict);
     card.classList.toggle('has-prediction', !!st.predict);
     card.classList.toggle('is-summary', st.type === 'graduation');
@@ -1295,6 +1297,7 @@
         return;
       }
       if ($('mapModal').classList.contains('open')) return;
+      if (e.target.closest('#inquiryIntro')) return;
       if (e.code === 'Space' && e.target.closest('button, a, summary')) return;
       if (e.code === 'Space') {
         e.preventDefault();

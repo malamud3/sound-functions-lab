@@ -42,6 +42,13 @@
     const [min,max,step]=spec.range;
     const inRange=v=>Number.isFinite(v) && v>=min && v<=max && Number.isInteger((v-min)/step);
     const saved=ctx.inquiryProgress[id] || {};
+    const comparison=spec.comparison && {
+      collapsed:saved.comparison?.collapsed===true,
+      answers:spec.comparison.questions.map((_,i)=>{
+        const answer=saved.comparison?.answers?.[i];
+        return [0,1,2].includes(answer)?answer:null;
+      })
+    };
     let guess=Number.isInteger(saved.guess) && spec.guesses[saved.guess] ? saved.guess : null;
     let value=inRange(saved.value) ? saved.value : values[0];
     const done=new Set([values[0]]);
@@ -95,7 +102,7 @@
     }
 
     function save() {
-      ctx.inquiryProgress[id]={phase,guess,done:[...done],value,explained,note,applied};
+      ctx.inquiryProgress[id]={phase,guess,done:[...done],value,explained,note,applied,comparison};
       ctx.saveInquiry();
     }
     function showGraph(data) {
@@ -465,5 +472,6 @@
       }
     }
     draw(false);
+    if(comparison) NS.mountSlopeComparison(spec.comparison,ctx,comparison,save);
   };
 })(window);

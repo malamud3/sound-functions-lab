@@ -236,7 +236,7 @@
     const vpGain = o.ignoreViewport ? 1 : NS.viewportGainFactor(y);
     if (vpGain <= 0) return;
 
-    const now = this.ctx.currentTime;
+    const now = o.when ?? this.ctx.currentTime;
     const scaleToUse = o.forceScaleMode || this.scaleMode;
     const freq = NS.yToFrequency(y, scaleToUse);
     const duration = typeof o.duration === 'number' ? o.duration : 0.36;
@@ -275,7 +275,7 @@
     } else {
       filter.connect(gain);
     }
-    gain.connect(this.masterGain);
+    gain.connect(o.destination || this.masterGain);
 
     // A fast pitch drag should sound like one changing note.
     if(o.linePreview) {
@@ -286,6 +286,42 @@
     overtone.start(now);
     osc.stop(now + duration + 0.04);
     overtone.stop(now + duration + 0.04);
+  };
+
+  // Use the audio clock for the notes. A slow display frame must not move the beat.
+  AudioEngine.prototype.playStepSequence = function (beats, seconds, onBeat, onEnd) {
+    if (this.stopSequence) this.stopSequence();
+    const audible = !this.muted && this.volume > 0 && this.ensureContext();
+    const clock = audible ? () => this.ctx.currentTime : () => performance.now() / 1000;
+    const start = clock() + 0.025;
+    const bus = audible && this.ctx.createGain();
+    if (bus) {
+      bus.connect(this.masterGain);
+      beats.forEach(({x, y}, i) => this.playStepNote(y, x, {
+        when: start + i * seconds, duration: seconds * 0.8,
+        destination: bus, forceScaleMode: 'continuous'
+      }));
+    }
+    let frame, last = -1;
+    const update = () => {
+      const i = Math.floor((clock() - start) / seconds);
+      if (i >= beats.length) return this.stopSequence();
+      if (i >= 0 && i !== last) {
+        last = i;
+        onBeat(beats[i], audible);
+      }
+      frame = requestAnimationFrame(update);
+    };
+    this.stopSequence = () => {
+      cancelAnimationFrame(frame);
+      this.stopSequence = null;
+      if (bus) {
+        bus.gain.linearRampToValueAtTime(0, clock() + 0.012);
+        setTimeout(() => bus.disconnect(), 40);
+      }
+      onEnd();
+    };
+    frame = requestAnimationFrame(update);
   };
 
   /**
@@ -536,6 +572,7 @@
   };
 
   AudioEngine.prototype.stopAll = function () {
+    if (this.stopSequence) this.stopSequence();
     this.clearSummaryTimers();
     if (!this.ctx) return;
     const now = this.ctx.currentTime;

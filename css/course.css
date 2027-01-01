@@ -602,3 +602,78 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
   #linePitch select{max-width:none}
 }
 @media(max-width:380px){#linePitch label{display:none}}
+
+/* Lesson 3. Keep the comparison separate from the variable-slope experiment. */
+.slope-compare{margin:0 0 26px;border-bottom:1px solid var(--border-strong);padding-bottom:16px}
+.slope-compare summary{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:730;letter-spacing:-.5px;cursor:pointer;list-style:none}
+.slope-compare summary::-webkit-details-marker{display:none}
+.slope-compare summary .glyph{color:var(--accent)}
+.slope-compare summary .glyph:last-child{margin-inline-start:auto}
+.slope-compare[open] summary .glyph:last-child{transform:rotate(180deg)}
+.sc-intro{color:var(--text-secondary);margin:4px 0 16px}
+.sc-layout{align-items:stretch;margin-bottom:9px}
+.sc-player{background:var(--canvas-bg);color:#f3f4ff;border-radius:var(--r);box-shadow:var(--plot-shadow);padding:18px 21px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:9px;--param-1:#b9acff;--param-2:#5ee5ef}
+.slope-compare [data-line="0"]{--ink:var(--param-1)}
+.slope-compare [data-line="1"]{--ink:var(--param-2)}
+.sc-solos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc-solo{min-width:0;gap:13px;padding:9px;color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent);border:1px solid color-mix(in srgb,var(--ink) 32%,transparent);border-radius:16px;font-weight:700;text-align:start}
+.sc-solo:hover,.sc-solo.sc-lit{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.sc-solo bdi{display:block;color:#fff;font:19px/1.32 Georgia,serif}
+.sc-solo bdi *{color:inherit}
+.sc-icon{display:grid;place-items:center;flex:none;background:var(--ink,#e2e4ff);color:#101429;border-radius:50%;width:37px;height:37px}
+.sc-icon .glyph{width:18px;height:18px}
+.sc-stop{width:12px;height:12px;background:currentColor;border-radius:2px}
+.sc-graph{display:block;width:100%;max-height:295px;align-self:center;direction:ltr;overflow:visible}
+.sc-graph text{fill:#d4daef;font:500 14px "Heebo Variable",sans-serif;text-anchor:middle}
+.sc-grid path{stroke:#ffffff24}
+.sc-axes{fill:none;stroke:var(--canvas-axis);stroke-width:1.25}
+.sc-line text{font-weight:750;font-size:17px;fill:var(--ink)}
+.sc-line polyline{stroke:var(--ink);stroke-width:3;fill:none}
+.sc-line [data-beat]{fill:var(--ink);stroke:#101429;stroke-width:1.5}
+.sc-line .sc-halo{fill:none;stroke:none}
+.sc-line .sc-lit .sc-halo{fill:var(--ink);fill-opacity:.28;stroke:var(--ink)}
+.sc-line .sc-lit{fill:#fff}
+.sc-cursor{stroke:#fff;stroke-opacity:.7;stroke-dasharray:3 3}
+.sc-transport,.sc-end{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.sc-transport{border-top:1px solid #ffffff21;padding-top:11px}
+.sc-both{min-height:40px;padding:6px 14px;font-weight:640;border-radius:24px;white-space:nowrap;background:#ffffff14}
+.sc-both:hover,.sc-both.sc-playing{background:#ffffff28}
+.sc-both .sc-icon{width:23px;height:23px}
+.sc-both .glyph,.sc-both .sc-stop{width:12px;height:12px}
+.sc-status{font-size:15px;color:#d6dcf2;font-variant-numeric:tabular-nums;text-align:end}
+.sc-questions{display:flex;flex-direction:column;justify-content:space-between;gap:15px;padding:20px}
+.sc-questions table{width:100%;border-collapse:collapse;text-align:center;table-layout:fixed;font-size:17px;font-variant-numeric:tabular-nums}
+.sc-questions th,.sc-questions td{padding:4px;border-bottom:1px solid var(--border-subtle)}
+.sc-questions thead{background:var(--bg-input);color:var(--text-secondary);font-size:15px}
+.sc-questions tbody th{color:var(--ink)}
+.sc-questions td.sc-lit{background:var(--ink);color:var(--bg-card);font-weight:750}
+.sc-question h4{font-size:17px;line-height:1.4;letter-spacing:-.25px}
+.sc-answers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:7px}
+.sc-answers button{border:1px solid var(--border-strong);border-radius:12px;min-height:40px;font-weight:600}
+.sc-answers button:hover,.sc-answers [aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.sc-feedback:not(:empty){font-size:15px;padding:8px 11px;margin-top:7px;background:var(--accent-soft);border-radius:10px}
+.sc-feedback.sc-correct{background:var(--success-soft);color:var(--success)}
+.teacher-hide-answers .sc-feedback{display:none}
+.sc-end{border-top:1px solid var(--border-subtle);padding-top:13px}
+.sc-reset{color:var(--text-secondary);font-size:14px;min-height:38px;gap:5px}
+.sc-reset .glyph{width:16px}
+.graph-only #inquiryIntro{visibility:hidden}
+@media(max-width:900px){
+  .sc-layout{gap:14px}
+  .sc-graph{max-height:247px}
+}
+@media(max-width:560px){
+  .slope-compare summary{font-size:19px}
+  .sc-intro{font-size:15px;margin:4px 0 11px}
+  .sc-player{padding:12px;gap:7px}
+  .sc-solos{gap:8px}
+  .sc-solo{font-size:15px;padding:7px 3px;gap:7px;border-radius:13px}
+  .sc-icon{width:29px;height:29px}
+  .sc-solo bdi{font-size:16px}
+  .sc-graph text{font-size:16px}
+  .sc-transport{gap:5px;padding-top:8px}
+  .sc-status{font-size:13px}
+  .sc-both{font-size:14px;padding:5px 10px}
+  .sc-questions{padding:15px;gap:13px}
+  .sc-end .btn-primary{padding-inline:11px}
+}
