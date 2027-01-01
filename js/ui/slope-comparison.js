@@ -5,7 +5,9 @@
   const X = x => 42 + 158 * x;
   const Y = y => 178 - 30 * y;
 
-  // Label the vertical gap at the final input and each rise over the first unit.
+  const signed = value => NS.formatSignedLTR(value, 0);
+
+  // Overlay the relevant comparison only after a correct response.
   function guide(type, rows) {
     if (type === 'gap') {
       const [a,b] = rows.map(row => row.at(-1));
@@ -22,20 +24,50 @@
           <text x="${X(b.x)+22}" y="${Y(a.y)-5}">+${b.y-a.y}</text>`).join('')}
       </g>`;
     }
+    if (type === 'drop') {
+      // Use opposite corners of the two slope triangles at their shared starting point.
+      return `<g class="sc-guide" data-guide="drop" visibility="hidden">
+        ${rows.map(([a,b],i) => {
+          const corner = i ? X(b.x) : X(a.x);
+          return `<path stroke-dasharray="4 3" d="M${X(a.x)} ${Y(a.y)}H${corner}V${Y(b.y)}H${X(b.x)}"/>
+            <text x="${corner+22}" y="${(Y(a.y)+Y(b.y))/2+5}">${signed(b.y-a.y)}</text>`;
+        }).join('')}
+      </g>`;
+    }
     return '';
   }
 
+  function numberLine(lines) {
+    const slopes = lines.map(line => line.params.m);
+    const ticks = [-4,-3,-2,-1,0].map((m,i) => {
+      const line = slopes.indexOf(m);
+      const marker = line < 0 ? '<path d="M0 -4V4" stroke="currentColor"/>' :
+        line === 0 ? '<circle r="5"/>' : '<path d="M0 -6L6 0L0 6L-6 0Z"/>';
+      return `<g data-line="${line}" transform="translate(${24+i*59},12)">
+        ${marker}<text y="25">${signed(m)}</text>
+      </g>`;
+    }).join('');
+    return `<svg class="sc-number-line" dir="ltr" viewBox="0 0 292 44" role="img"
+      aria-label="ציר המספרים משמאל לימין. מינוס ארבע, מינוס שלוש, מינוס שתיים, מינוס אחת, אפס.">
+      <path d="M6 12H285M279 7L285 12L279 17" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      ${ticks}
+    </svg>`;
+  }
+
   function graph(rows, questions) {
-    const grid = [0,1,2,3,4,5].map(y =>
-      `<path d="M42 ${Y(y)}H358"/><text x="23" y="${Y(y)+5}">${y}</text>`).join('');
+    const minY = Math.min(0, ...rows.flat().map(point => point.y));
+    const bottom = Y(minY);
+    const grid = Array.from({length:6-minY}, (_,i) => minY+i).map(y =>
+      `<path d="M42 ${Y(y)}H358"/><text x="20" y="${Y(y)+5}">${signed(y)}</text>`).join('');
     const ticks = rows[0].map(({x}) =>
-      `<path d="M${X(x)} 28V178"/><text x="${X(x)}" y="201">${x}</text>`).join('');
+      `<path d="M${X(x)} 28V${bottom}"/><text x="${X(x)}" y="201">${minY < 0 && x === 0 ? '' : x}</text>`).join('');
+    const sharedStart = rows[0][0].y === rows[1][0].y;
     const curves = rows.map((row,i) => {
       const points = row.map(p => X(p.x)+','+Y(p.y)).join(' ');
       const marks = row.map(({x,y},j) =>
         `<g transform="translate(${X(x)},${Y(y)})" data-beat="${i}-${j}">
           <circle class="sc-halo" r="12"/>
-          ${i ? '<path d="M0 -7L7 0L0 7L-7 0Z"/>' : '<circle r="5.7"/>'}
+          ${i ? '<path d="M0 -7L7 0L0 7L-7 0Z"/>' : '<circle r="'+(sharedStart && j===0 ? 9 : 5.7)+'"/>'}
         </g>`).join('');
       return `<g class="sc-line" data-line="${i}">
         <polyline points="${points}" ${i ? 'stroke-dasharray="8 6"' : ''}/>
@@ -43,12 +75,12 @@
         <text x="382" y="${Y(row[2].y)+5}">${i ? 'ב׳' : 'א׳'}</text>
       </g>`;
     }).join('');
-    return `<svg class="sc-graph" viewBox="0 0 424 210" dir="ltr" role="img"
+    return `<svg class="sc-graph${minY < 0 ? ' sc-signed' : ''}" viewBox="0 0 424 ${bottom+32}" dir="ltr" role="img"
       aria-label="שני ישרים בקלטים 0, 1 ו־2. כל ערכי הנקודות בטבלה.">
       <g class="sc-grid">${grid}${ticks}</g>
-      <path class="sc-axes" d="M38 15L42 9L46 15M42 10V178H398M392 174L398 178L392 182"/>
+      <path class="sc-axes" d="M38 15L42 9L46 15M42 10V${bottom}M42 178H398M392 174L398 178L392 182"/>
       <text x="22" y="14">y</text><text x="412" y="183">x</text>
-      <path class="sc-cursor" d="M0 16V184" visibility="hidden"/>
+      <path class="sc-cursor" d="M0 16V${bottom+6}" visibility="hidden"/>
       ${questions.map(q => guide(q.guide, rows)).join('')}
       ${curves}
     </svg>`;
@@ -69,7 +101,7 @@
     }).join('');
     const cells = rows.map((row,i) =>
       `<tr data-line="${i}"><th scope="row" dir="rtl">${names[i]}</th>${row.map(({y},j) =>
-        `<td data-beat="${i}-${j}">${y}</td>`).join('')}</tr>`).join('');
+        `<td data-beat="${i}-${j}">${signed(y)}</td>`).join('')}</tr>`).join('');
     panel.innerHTML = `
       <p class="sc-intro">${spec.intro}</p>
       <div class="activity-layout sc-layout">
@@ -91,6 +123,7 @@
               <h4 id="sc-title-${i}">${q.prompt}</h4>
               <div class="sc-answers">${(q.options || [...names, 'שווים']).map(s=>`<button type="button" aria-pressed="false">${s}</button>`).join('')}</div>
               <p role="status" class="sc-feedback"></p>
+              ${q.numberLine ? numberLine(spec.lines) : ''}
             </div>`).join('')}
           <div class="sc-end">
             <button type="button" class="btn-primary">${next.label} ${icon('left')}</button>
@@ -116,7 +149,7 @@
       solos[line].classList.add('sc-lit');
       cursor.setAttribute('transform','translate('+X(x)+' 0)');
       cursor.setAttribute('visibility','visible');
-      status.textContent = (audible ? names[line] : 'ללא שמע')+' · פעימה '+(index+1)+' · ⁦y = '+y+'⁩';
+      status.textContent = (audible ? names[line] : 'ללא שמע')+' · פעימה '+(index+1)+' · ⁦y = '+signed(y)+'⁩';
     }
     function resetPlayer() {
       clearHighlights();

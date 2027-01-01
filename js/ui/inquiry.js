@@ -43,7 +43,7 @@
     const inRange=v=>Number.isFinite(v) && v>=min && v<=max && Number.isInteger((v-min)/step);
     const saved=ctx.inquiryProgress[id] || {};
     const comparison=spec.comparisons && {
-      collapsed:saved.comparison?.collapsed===true && !!saved.comparison.responses,
+      collapsed:saved.comparison?.collapsed===true && saved.comparison.responses?.length===spec.comparisons.length,
       selected:Number.isInteger(saved.comparison?.selected) && spec.comparisons[saved.comparison.selected]
         ? saved.comparison.selected : 0,
       responses:spec.comparisons.map((example,index)=>{

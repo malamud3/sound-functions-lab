@@ -240,8 +240,8 @@
     const scaleToUse = o.forceScaleMode || this.scaleMode;
     const freq = NS.yToFrequency(y, scaleToUse);
     const duration = typeof o.duration === 'number' ? o.duration : 0.36;
-    const isNegative = y < 0;
-    const bassBoost = (this.signTimbreEnabled && isNegative) ? (1 + Math.min(0.35, Math.max(0, -y) * 0.075)) : 1;
+    const useBass = this.signTimbreEnabled && o.signTimbre !== false && y < 0;
+    const bassBoost = useBass ? (1 + Math.min(0.35, Math.max(0, -y) * 0.075)) : 1;
 
     const osc = this.ctx.createOscillator();
     const overtone = this.ctx.createOscillator();
@@ -254,11 +254,11 @@
     osc.type = isSecondary ? 'triangle' : 'sine';
     osc.frequency.setValueAtTime(freq, now);
     overtone.type = 'sine';
-    overtone.frequency.setValueAtTime(this.signTimbreEnabled && isNegative ? freq * 0.5 : freq * 2, now);
-    overtoneGain.gain.setValueAtTime(this.signTimbreEnabled && isNegative ? 0.28 : 0.14, now);
+    overtone.frequency.setValueAtTime(useBass ? freq * 0.5 : freq * 2, now);
+    overtoneGain.gain.setValueAtTime(useBass ? 0.28 : 0.14, now);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(this.signTimbreEnabled && isNegative ? 1120 : 2800, now);
+    filter.frequency.setValueAtTime(useBass ? 1120 : 2800, now);
 
     const peak = Math.min(0.75, (isSecondary ? 0.32 : 0.45) * bassBoost * vpGain);
     gain.gain.setValueAtTime(0.0001, now);
@@ -299,7 +299,8 @@
       bus.connect(this.masterGain);
       beats.forEach(({x, y}, i) => this.playStepNote(y, x, {
         when: start + i * seconds, duration: seconds * 0.8,
-        destination: bus, forceScaleMode: 'continuous'
+        // Crossing zero must not change the instrument or gain in a slope comparison.
+        destination: bus, forceScaleMode: 'continuous', signTimbre: false
       }));
     }
     let frame, last = -1;

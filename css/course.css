@@ -640,6 +640,8 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 .sc-guide text{font-weight:700;fill:#ffda80}
 .teacher-hide-answers .sc-guide{display:none}
 .sc-grid path{stroke:#ffffff24}
+.sc-grid text{paint-order:stroke;stroke:var(--canvas-bg);stroke-width:3px}
+@media(min-width:901px){.sc-graph.sc-signed{max-height:360px}}
 .sc-axes{fill:none;stroke:var(--canvas-axis);stroke-width:1.25}
 .sc-line text{font-weight:750;font-size:17px;fill:var(--ink)}
 .sc-line polyline{stroke:var(--ink);stroke-width:3;fill:none}
@@ -667,7 +669,10 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 .sc-answers button:hover,.sc-answers [aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
 .sc-feedback:not(:empty){font-size:15px;padding:8px 11px;margin-top:7px;background:var(--accent-soft);border-radius:10px}
 .sc-feedback.sc-correct{background:var(--success-soft);color:var(--success)}
-.teacher-hide-answers .sc-feedback{display:none}
+.sc-number-line{display:block;width:100%;max-width:330px;margin:6px auto 0;color:var(--text-secondary);direction:ltr}
+.sc-number-line g{fill:var(--ink,currentColor);text-anchor:middle;font-size:15px;font-weight:600}
+.sc-number-line g:not([data-line="-1"]){font-weight:800}
+.sc-feedback:empty + .sc-number-line,.teacher-hide-answers :is(.sc-feedback,.sc-number-line){display:none}
 .sc-end{border-top:1px solid var(--border-subtle);padding-top:13px}
 .sc-reset{color:var(--text-secondary);font-size:14px;min-height:38px;gap:5px}
 .sc-reset .glyph{width:16px}
@@ -678,8 +683,9 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
 }
 @media(max-width:560px){
   .slope-compare summary{font-size:19px}
-  .sc-switch{width:100%;gap:2px}
-  .sc-switch button{flex:auto;font-size:14px;padding:6px 3px;gap:5px}
+  .sc-switch{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-items:stretch}
+  .sc-switch button{flex-direction:column;font-size:14px;padding:6px 2px;gap:3px;line-height:1.2}
+  .sc-answers button{font-size:15px}
   .sc-intro{font-size:15px;margin:4px 0 11px}
   .sc-player{padding:12px;gap:7px}
   .sc-solos{gap:8px}
@@ -692,4 +698,15 @@ body.teacher-hide-answers .gallery-check .iq-feedback{visibility:hidden}
   .sc-both{font-size:14px;padding:5px 10px}
   .sc-questions{padding:15px;gap:13px}
   .sc-end .btn-primary{padding-inline:11px}
+}
+@media(max-width:425px){
+  .sc-solo{display:grid;grid-template-columns:auto auto;gap:3px 8px;justify-content:center;align-items:center}
+  .sc-solo>span:last-child{display:contents}
+  .sc-solo bdi{grid-column:1/-1;text-align:center;white-space:nowrap}
+  .sc-solo .sc-icon{width:25px;height:25px}
+  .sc-solo .glyph{width:14px;height:14px}
+}
+@media(max-width:365px){
+  .sc-switch button{font-size:13px;padding-inline:0}
+  .sc-answers button{font-size:14px}
 }
