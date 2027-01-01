@@ -47,28 +47,30 @@
 
   /**
    * Weber-Fechner perceptual pitch mapping with musical scaffolding modes:
-   * - 'continuous' (default): 2 semitones per 1 unit of y (fretless violin)
+   * - 'continuous' (default): one semitone per y unit, including fractional steps
    * - 'major': diatonic C major white keys (0=C4, 1=D4, 2=E4, 3=F4, 4=G4...)
    * - 'pentatonic': C major pentatonic degrees (consonant duet & exploration)
    */
   function yToFrequency(y, scaleMode) {
     const mode = scaleMode || 'continuous';
-    const yc = clamp(isFiniteReal(y) ? y : 0, -9, 9);
+    const value = isFiniteReal(y) ? y : 0;
+    const degree = clamp(value, -9, 9);
     let semitones;
     if (mode === 'major') {
-      semitones = degreeToSemitones(yc, MAJOR_OFFSETS);
+      semitones = degreeToSemitones(degree, MAJOR_OFFSETS);
     } else if (mode === 'pentatonic') {
-      semitones = degreeToSemitones(yc, PENTA_OFFSETS);
+      semitones = degreeToSemitones(degree, PENTA_OFFSETS);
     } else {
-      semitones = 2 * yc;
+      // Keep the existing ±18-semitone guard outside the audible viewport.
+      semitones = clamp(value, -18, 18);
     }
     return C4_HZ * Math.pow(2, semitones / 12);
   }
 
   function frequencyToY(hz) {
     if (!isFiniteReal(hz) || hz <= 0) return 0;
-    const semitones = 12 * Math.log2(hz / C4_HZ);
-    return semitones / 2;
+    // Inverse of the continuous mapping, before limiting the pitch range.
+    return 12 * Math.log2(hz / C4_HZ);
   }
 
   function yToNoteInfo(y, scaleMode) {

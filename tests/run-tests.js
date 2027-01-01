@@ -58,6 +58,15 @@ function testMathEngine() {
   assert.deepStrictEqual([0, 1, 2, 3, 4, 7].map(y => math.yToNoteInfo(y, 'major').latin), ['C4', 'D4', 'E4', 'F4', 'G4', 'C5']);
   assert.deepStrictEqual([0, 1, 2, 3, 4, 5].map(y => math.yToNoteInfo(y, 'pentatonic').latin), ['C4', 'D4', 'E4', 'G4', 'A4', 'C5']);
 
+  assert.deepStrictEqual([-12, -1, 0, 1, 2, 9, 12].map(y => math.yToNoteInfo(y).latin),
+    ['C3', 'B3', 'C4', 'C#4', 'D4', 'A4', 'C5']);
+  assert.strictEqual(math.yToFrequency(0), 261.6256);
+  for (let y = -6; y <= 6; y += 0.25) {
+    const hz = math.yToFrequency(y);
+    assert.ok(Math.abs(12 * Math.log2(hz / 261.6256) - y) < 1e-10);
+    assert.ok(Math.abs(math.frequencyToY(hz) - y) < 1e-10);
+  }
+
   assert.strictEqual(math.viewportGainFactor(0), 1);
   assert.strictEqual(math.viewportGainFactor(5.8), 1);
   assert.ok(math.viewportGainFactor(6.05) > 0 && math.viewportGainFactor(6.05) < 1);
@@ -226,7 +235,7 @@ function testPedagogicalLiteratureFeatures() {
   assert.deepStrictEqual(differences.map(Math.abs), [1.2, 0.4, 0.4, 1.2]);
   const mapping = course.getLessonById(3).steps[0].config.scaleMode;
   const interval = y => 12*Math.log2(math.yToFrequency(y+1,mapping)/math.yToFrequency(y,mapping));
-  assert.ok([-2, 0, 1, 2, 3].every(y => Math.abs(interval(y)-2) < 0.00001));
+  assert.ok([-2, 0, 1, 2, 3].every(y => Math.abs(interval(y)-1) < 0.00001));
   assert.deepStrictEqual(storage.Storage.createDefaultAnalytics().confidence, []);
   assert.strictEqual(storage.Storage.computeCalibration, undefined);
 

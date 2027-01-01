@@ -16,6 +16,18 @@
     }, 20);
   }
 
+  // Half-unit slider stops are halfway between two notes in continuous mode.
+  function pitchLabel(y, mode, includeLatin) {
+    const note = NS.yToNoteInfo(y, mode);
+    if (Math.abs(note.cents) === 50 && mode === 'continuous') {
+      const lower = NS.yToNoteInfo(Math.floor(y), mode).latin;
+      const upper = NS.yToNoteInfo(Math.ceil(y), mode).latin;
+      return 'בין \u2066' + lower + '\u2069 ל־\u2066' + upper + '\u2069';
+    }
+    const name = note.hebrew.replace(/(\d+)$/, ' $1');
+    return name + (includeLatin ? ' · \u2066' + note.latin + '\u2069' : '');
+  }
+
   function createSliderRow(presetId, slKey, paramsObj, onUpdate) {
     const preset = NS.getPresetById(presetId);
     const sl = preset.sliders.find(function (s) { return s.key === slKey; });
@@ -711,6 +723,7 @@
   }
 
   NS.UI = {
+    pitchLabel,
     createLearningAid,
     $: $,
     announce: announce,

@@ -495,10 +495,8 @@
       const osc = this.ctx.createOscillator();
       const voiceGain = this.ctx.createGain();
       osc.type = i % 2 === 0 ? 'triangle' : 'sawtooth';
-      // Slight detune on upper/lower voices accentuates the clashing "many outputs at one x" texture
-      const detune = (i - 2) * 7;
+      // Each output uses the same pitch as the corresponding graph point.
       osc.frequency.setValueAtTime(NS.yToFrequency(ys[i], 'continuous'), now);
-      osc.detune.setValueAtTime(detune, now);
       voiceGain.gain.setValueAtTime(i % 2 === 0 ? 0.28 : 0.16, now);
 
       osc.connect(voiceGain);

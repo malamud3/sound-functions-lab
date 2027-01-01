@@ -66,9 +66,9 @@
       const picker=$('linePitchSelect');
       picker.replaceChildren();
       for(let v=max;v>=min;v-=step) {
-        const note=NS.yToNoteInfo(v,cs.scaleMode);
+        const label=NS.UI.pitchLabel(v,cs.scaleMode,true);
         const hz=NS.yToFrequency(v,cs.scaleMode).toFixed(2);
-        const text=note.hebrew.replace(/(\d+)$/,' $1')+' · '+math('@'+note.latin+' · '+hz+' Hz@');
+        const text=label+' · '+math('@'+hz+' Hz@');
         picker.add(new Option(text,String(v)));
       }
       $('linePitch').hidden=false;

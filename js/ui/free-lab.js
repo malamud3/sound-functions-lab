@@ -82,7 +82,7 @@
       ' · y = ' + (NS.isFiniteReal(yNow) ? NS.formatSignedLTR(yNow, 2) : '—') + '</bdi>' +
       (!NS.isFiniteReal(yNow) ? ' · לא מוגדר' : NS.viewportGainFactor(yNow) === 0 ? ' · מוגדר, מחוץ לטווח השמע' : '');
     if(labState.presetId==='constant'){
-      el.append(' · '+NS.yToNoteInfo(yNow,labState.scaleMode).hebrew+' · ⁦'+NS.yToFrequency(yNow,labState.scaleMode).toFixed(2)+' Hz⁩');
+      el.append(' · '+NS.UI.pitchLabel(yNow,labState.scaleMode)+' · ⁦'+NS.yToFrequency(yNow,labState.scaleMode).toFixed(2)+' Hz⁩');
     }
   }
 

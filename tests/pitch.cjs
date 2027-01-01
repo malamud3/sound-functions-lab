@@ -29,7 +29,7 @@ const {chromium}=require('playwright-core');
       assert.deepEqual(data.slice(0,4),Array(4).fill(value));
       assert.ok(data[4].every(y=>y===value));
       assert.equal(Number(await el('#linePitchSelect').inputValue()),value);
-      const hz=261.6256*Math.pow(2,value/6);
+      const hz=261.6256*Math.pow(2,value/12);
       assert.ok((await el('#linePitchSelect option:checked').textContent()).includes(hz.toFixed(2)));
       assert.ok((await el('#stageEqA').textContent()).endsWith(String(value).replace('-', '−')));
       if(playing)assert.ok(Math.abs(data[5]-hz)<0.01);
@@ -45,8 +45,19 @@ const {chromium}=require('playwright-core');
     await page.evaluate(()=>{
       const engine=SoundMath.audio;
       const original=engine.playStepNote;
+      // Record the actual fundamental sent to the first Web Audio oscillator.
+      const createOsc=engine.ctx.createOscillator.bind(engine.ctx);
+      engine.ctx.createOscillator=function() {
+        const osc=createOsc();
+        const set=osc.frequency.setValueAtTime.bind(osc.frequency);
+        osc.frequency.setValueAtTime=function(hz,t) {
+          if(window.lastPitch===null) window.lastPitch=hz;
+          return set(hz,t);
+        };
+        return osc;
+      };
       engine.playStepNote=function(y,x,opts) {
-        window.lastPitch=SoundMath.yToFrequency(y,opts?.forceScaleMode||this.scaleMode);
+        window.lastPitch=null;
         return original.call(this,y,x,opts);
       };
     });
@@ -61,9 +72,16 @@ const {chromium}=require('playwright-core');
     await verify(-5);
     await tapKey(canvas,-5);
     await verify(-5);
+    const selected=async()=> (await el('#linePitchSelect option:checked').innerText()).replace(/[\u2066\u2069]/g,'');
+    for (const [height, label] of [[-1,'B3 · 246.94 Hz'],[0,'C4 · 261.63 Hz'],[1,'C#4 · 277.18 Hz'],[2,'D4 · 293.66 Hz']]) {
+      await el('#linePitchSelect').selectOption(String(height));
+      await verify(height);
+      assert.ok((await selected()).includes(label));
+    }
     await el('#linePitchSelect').selectOption('4.5');
     await verify(4.5);
-    assert.match(await el('#linePitchSelect option:checked').innerText(),/A4 · 440.00 Hz/);
+    assert.match(await selected(),/בין E4 ל־F4 · 339\.29 Hz/);
+    assert.match(await el('#cTelNote').textContent(),/בין .*E4.*F4/);
     await el('.iq-choices button').first().click();
     await el('.iq-begin').click();
     await tapKey(canvas,2);
@@ -104,13 +122,13 @@ const {chromium}=require('playwright-core');
     await tapKey(el('#freeCanvas'),-4);
     assert.equal(await el('#freeSliders input').inputValue(),'-4');
     assert.match(await el('#freeEqDisplay').innerText(),/−4/);
-    assert.match(await el('#freeReadout').innerText(),/164.81 Hz/);
+    assert.match(await el('#freeReadout').innerText(),/207\.65 Hz/);
     await el('#btnBackToCourse').click();
     await page.goto(url+'#lesson=1&step=2');
     await el('.calc-card').waitFor();
     assert.ok(await el('#linePitch').isHidden());
     assert.equal(await page.evaluate(()=>SoundMath.CourseApp.getState().step.selectLinePitch),null);
     assert.deepEqual(errors,[]);
-    console.log('PASS C4, key taps, 440 Hz selector, repeat, playback, vertical drag, table, mobile, persistence, free lab');
+    console.log('PASS C4, key taps, semitone selector, quarter tones, repeat, playback, vertical drag, table, mobile, persistence, free lab');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -352,11 +352,11 @@
     if (typeof cs.activePianoY === 'number' && cs.fnA) {
       const constant = cs.presetId === 'constant';
       cs.pianoHits = constant ? [] : NS.findHorizontalHits(cs.fnA, cs.activePianoY, X_MIN, X_MAX);
-      const info = NS.yToNoteInfo(cs.activePianoY, cs.scaleMode);
+      const label = NS.UI.pitchLabel(cs.activePianoY, cs.scaleMode);
       const el = $('coursePianoStatus');
       el.style.display = 'inline-flex';
       const txt = constant && cs.fnA(0) === cs.activePianoY ? 'כל ערך של x' : cs.pianoHits.length ? cs.pianoHits.map(function (p) { return NS.formatSignedLTR(p.x, 2); }).join(', ') : 'אין פתרון';
-      el.innerHTML = '' + info.hebrew + ' (<bdi dir="ltr">y=' + NS.formatSignedLTR(cs.activePianoY, 0) + '</bdi>) · <bdi dir="ltr">x: ' + txt + '</bdi>';
+      el.innerHTML = label + ' (<bdi dir="ltr">y=' + NS.formatSignedLTR(cs.activePianoY, 2) + '</bdi>) · <bdi dir="ltr">x: ' + txt + '</bdi>';
     } else {
       cs.pianoHits = [];
       $('coursePianoStatus').style.display = 'none';
@@ -410,7 +410,7 @@
       return;
     }
     $('cTelYWrap').innerHTML = '<bdi dir="ltr">y = <strong id="cTelY">' + NS.formatSignedLTR(y, 2) + '</strong></bdi>';
-    $('cTelNote').textContent = NS.viewportGainFactor(y) > 0 ? NS.yToNoteInfo(y, state.step.scaleMode).hebrew : 'מוגדר, מחוץ לטווח השמע';
+    $('cTelNote').textContent = NS.viewportGainFactor(y) > 0 ? NS.UI.pitchLabel(y, state.step.scaleMode) : 'מוגדר, מחוץ לטווח השמע';
     const dInfo = NS.analyzeDerivative(fn, x);
     if (fn === state.step.fnA && cs.presetId === 'wiggle' && x === 0) $('cTelSlope').textContent = 'אין נגזרת באפס';
     else if (dInfo.kind === 'corner') $('cTelSlope').textContent = 'שפיץ חד (אין שיפוע יחיד)';
