@@ -394,6 +394,21 @@ function testMilestoneFeatures() {
     });
   }
   console.log('PASS 8 inquiries, trial values, unique conclusions, independent applications');
+
+  const prediction = course.Inquiries.investigations[3].comparisons.find(c=>c.prediction).prediction;
+  const base = prediction.original;
+  assert.deepStrictEqual(base,{m:1,b:0});
+  for(const key of ['b','m']){
+    for(const n of prediction[key]){
+      assert.notEqual(n,base[key]);
+      const line = {...base,[key]:n};
+      const [start,interval] = prediction.feedback(line,base);
+      assert.equal(start.correct,line.b>0 ? 0 : line.b<0 ? 2 : 1);
+      assert.equal(interval.correct,Math.abs(line.m)>1 ? 0 : line.m===0 ? 2 : 1);
+      assert.ok(start.text.length && interval.text.length);
+    }
+  }
+  console.log('PASS first pitch and interval predictions for each slope and intercept');
   assert.strictEqual(course.getLessonById(6).steps[0].type, 'duet_listen');
   assert.strictEqual(course.getLessonById(6).steps[0].fnA.params.a, 0.5);
   assert.strictEqual(course.getLessonById(6).steps[0].fnA.params.p, 0);

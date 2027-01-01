@@ -5,6 +5,30 @@
   const line = (m,b) => ({presetId:m>0?'linear_inc':'linear_dec',params:{m,b}});
   const quad = (a,p,k) => ({presetId:'quadratic',params:{a,p,k}});
   const constant = c => ({presetId:'constant',params:{c}});
+  // All trials compare with y = x. Each unit of height is a semitone.
+  function predictionFeedback({m,b}, original) {
+    const distance = n=>Math.abs(n)===1 ? 'חצי טון' : 'טון שלם';
+    const first = b===original.b
+      ? 'הצליל הראשון נשאר דו 4. כשמציבים ⁦x = 0⁩ מקבלים ⁦y = b⁩, ובשני הישרים ⁦b = 0⁩.'
+      : 'הצליל הראשון '+(b>original.b?'גבוה':'נמוך')+' ב'+distance(b-original.b)+'. כשמציבים ⁦x = 0⁩ מקבלים ⁦y = b⁩. הגובה השתנה מ־0 ל־⁦'+fmt(b)+'⁩.';
+    const size = Math.abs(m)-Math.abs(original.m);
+    let interval;
+    if (m===original.m) {
+      interval = 'המרווח נשאר חצי טון. בשני הישרים ⁦m = 1⁩, לכן בכל צעד ימינה עולים ביחידה אחת.';
+    } else if (m===0) {
+      interval = 'המרווח קטן לאפס. בישר ב׳ ⁦m = 0⁩, ולכן שומעים את אותו צליל שלוש פעמים.';
+    } else if (size===0) {
+      interval = 'המרווח נשאר חצי טון כי ⁦|−1| = |1|⁩. הכיוון התהפך. בישר א׳ עולים ובישר ב׳ יורדים.';
+    } else {
+      interval = 'המרווח גדל מחצי טון לטון שלם. בישר ב׳ ⁦|m| = 2⁩, ולכן בכל צעד '+(m>0?'עולים':'יורדים')+' בשתי יחידות.';
+    }
+    // The three options in each question are ordered by increase, no change, decrease.
+    return [
+      {correct:1-Math.sign(b-original.b),text:first},
+      {correct:1-Math.sign(size),text:interval}
+    ];
+  }
+
   // First trial is modelled. The last column in each remaining row belongs to the learner.
   // Independent claims and predictions deliberately use different option orders.
   const investigations = {
@@ -123,6 +147,25 @@
               numberLine:true,
               hint:'כאן משווים את השיפועים עם הסימן שלהם. איזה מספר נמצא ימינה יותר על ציר המספרים, ⁦−3⁩ או ⁦−1⁩?',
               explanation:'השיפוע של ב׳ הוא ⁦−1⁩ ושל א׳ הוא ⁦−3⁩. על ציר המספרים ⁦−1⁩ נמצא מימין ל־⁦−3⁩. לכן ⁦−1 > −3⁩ והשיפוע של ב׳ גדול יותר.'
+            }
+          ]
+        },
+        {
+          label:'חיזוי',
+          intro:'ישר א׳ הוא ⁦y = x⁩. שנו רק את ⁦b⁩ או רק את ⁦m⁩ במשוואה ⁦y = mx + b⁩. לפני ההאזנה, אמרו בקול מה ישתנה בישר ב׳ וסמנו את שתי ההשערות.',
+          inputs:[0,1,2],
+          prediction:{
+            original:{m:1,b:0},
+            b:[-2,-1,1,2],
+            m:[-2,-1,0,2],
+            feedback:predictionFeedback
+          },
+          questions:[
+            {prompt:'מה יקרה לצליל הראשון כשהקלט הוא 0?',options:['יהיה גבוה יותר','יישאר באותו גובה','יהיה נמוך יותר']},
+            {
+              prompt:'מה יקרה לגודל המרווח בין צלילים עוקבים?',
+              clarify:'השוו את הפער בגובה בין שני צלילים, גם כשהם יורדים.',
+              options:['יגדל','יישאר זהה','יקטן']
             }
           ]
         }

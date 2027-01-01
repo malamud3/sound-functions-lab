@@ -306,21 +306,21 @@
     let frame, last = -1;
     const update = () => {
       const i = Math.floor((clock() - start) / seconds);
-      if (i >= beats.length) return this.stopSequence();
+      if (i >= beats.length) return this.stopSequence(true);
       if (i >= 0 && i !== last) {
         last = i;
         onBeat(beats[i], audible);
       }
       frame = requestAnimationFrame(update);
     };
-    this.stopSequence = () => {
+    this.stopSequence = (completed = false) => {
       cancelAnimationFrame(frame);
       this.stopSequence = null;
       if (bus) {
         bus.gain.linearRampToValueAtTime(0, clock() + 0.012);
         setTimeout(() => bus.disconnect(), 40);
       }
-      onEnd();
+      onEnd(completed);
     };
     frame = requestAnimationFrame(update);
   };

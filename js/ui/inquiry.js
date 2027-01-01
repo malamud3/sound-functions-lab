@@ -49,7 +49,17 @@
       responses:spec.comparisons.map((example,index)=>{
         // Before the parallel-lines activity, only the first pair had saved answers.
         const previous=saved.comparison?.responses?.[index] ?? (index===0?saved.comparison?.answers:null);
-        return example.questions.map((_,i)=>[0,1,2].includes(previous?.[i])?previous[i]:null);
+        const restore=choices=>example.questions.map((q,i)=>{
+          const choice=choices?.[i];
+          return Number.isInteger(choice) && choice>=0 && choice<(q.options?.length ?? 3) ? choice : null;
+        });
+        if(!example.prediction) return restore(previous);
+        const key=previous?.key==='m'?'m':'b';
+        const values=example.prediction[key];
+        const valid=values.includes(previous?.value);
+        const guesses=restore(valid ? previous.guesses : null);
+        return {key,value:valid ? previous.value : values.at(-1),guesses,
+          checked:previous?.checked===true && !guesses.includes(null)};
       })
     };
     let guess=Number.isInteger(saved.guess) && spec.guesses[saved.guess] ? saved.guess : null;
